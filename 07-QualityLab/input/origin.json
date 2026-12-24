@@ -1,0 +1,19 @@
+{
+  "source": "input/upstream/independent.csv",
+  "sha256": "ed636d266174561eb1fa2e82bc9c8e3ef257c0f7b00f177f3f1d471975a576b4",
+  "plan": {
+    "preselected": "hybrid",
+    "budget": 200,
+    "n": 1000,
+    "first": 20000,
+    "target_seed_base": 412000,
+    "noise_seed_base": 903000,
+    "limit_dB": 0.2,
+    "goal_pct": 95,
+    "reference": "unchanged search, includes final re-read",
+    "noise_mW": 0.002,
+    "gap_um": 0.18
+  },
+  "n": 1000,
+  "max_error": 4.9991169188186996e-09
+}

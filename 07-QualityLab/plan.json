@@ -1,0 +1,12 @@
+{
+  "seed": 20261224, "replicates": 4,
+  "loss_usl_db": 0.20, "cure_limits_um": [0.05,0.65],
+  "alpha": 0.05, "phase1_groups": 50, "subgroup_size": 5,
+  "baseline": [0.10,6,0.6,0.65],
+  "new_recipe_cure_um": 0.35, "offset_step_um": 0.01,
+  "levels": [[-0.45,0,0.45],[-8,0,8],[-1,0,1],[0.35,0.65,0.95]],
+  "sigma": [0.055,1.5,0.12,0.065],
+  "meter_sd_db": 0.003, "gauge_sd_um": 0.004,
+  "lever_um": 180, "fixed_loss_db": 0.025,
+  "fault_group": 61, "fault_shift_um": 0.85
+}

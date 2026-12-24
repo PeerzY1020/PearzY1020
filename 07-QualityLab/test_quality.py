@@ -1,0 +1,111 @@
+import unittest,csv,json,tempfile
+import numpy as np
+from pathlib import Path
+from build import ROOT,OUT,P,experiment,optical,samples,measure
+from quality import charts,capability,crossed
+from analyze_csv import read_groups
+
+def rows(name):
+    with (OUT/name).open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
+
+class Quality(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc=json.loads((OUT/'summary.json').read_text(encoding='utf8'))
+        cls.b=cls.doc['batches']
+        cls.good=read_groups(OUT/'after.csv','cure_read_um')
+    def test_01_reconstruction(self):
+        raw=np.loadtxt(ROOT/'input/residuals.csv',delimiter=',',skiprows=1)
+        self.assertEqual(len(raw),1000)
+        np.testing.assert_allclose(optical([0,0,0,0],raw[:,1:4])-P['fixed_loss_db'],raw[:,4],rtol=0,atol=5.1e-9)
+    def test_design(self):
+        e=rows('doe.csv')
+        self.assertEqual(len(e),324)
+        groups=np.bincount([int(r['cell']) for r in e])[1:]
+        self.assertTrue((groups==4).all() and len(groups)==81)
+        self.assertEqual([int(r['order']) for r in e],list(range(1,325)))
+    def test_independent_fit(self):
+        e=rows('doe.csv')
+        data=np.array([[float(r[k]) for k in ['A_um','B_um','C_mrad','D_um','observed_db']] for r in e])
+        a,b,c,d,y=data.T
+        X=np.column_stack([np.ones(len(y)),a,b,c,d,a*a,b*b,c*c,d*d,a*b,a*c,a*d,b*c,b*d,c*d])
+        fit=X@np.linalg.lstsq(X,y,rcond=None)[0]
+        np.testing.assert_allclose(fit,self.doc['doe']['fitted'],atol=1e-10,rtol=0)
+        total=np.sum((y-y.mean())**2)
+        m=self.doc['doe']['diagnostics']
+        self.assertAlmostEqual(total,m['model_ss']+m['lof_ss']+m['pure_ss'])
+        self.assertEqual(m['df'],m['lof_df']+m['pure_df'])
+    def test_holm(self):
+        terms=self.doc['doe']['terms']
+        self.assertTrue(all(r['p']<=r['holm']<=1 for r in terms))
+        self.assertEqual({r['term'] for r in terms if r['holm']<.05},{'A','C','D','A²','B²','C²','D²','A×C','A×D','C×D'})
+    def test_compensation(self):
+        self.assertAlmostEqual(optical([-.35,0,0,.35]),P['fixed_loss_db'])
+        self.assertAlmostEqual(experiment()['candidate'][0],-.35)
+    def test_pairing(self):
+        a,b=rows('before.csv'),rows('after.csv')
+        self.assertEqual([r['case'] for r in a],[r['case'] for r in b])
+        self.assertEqual(len(a),500)
+        self.assertEqual([sum(float(r['observed_db'])>.2 for r in x) for x in (a,b)],[333,0])
+        self.assertTrue(set(r['case'] for r in a).isdisjoint(r['case'] for r in rows('fix.csv')))
+    def test_gauge(self):
+        for k in ['loss','cure']:
+            a=rows('grr_'+k+'.csv')
+            self.assertEqual(len(set((r['part'],r['operator'],r['round']) for r in a)),90)
+            self.assertAlmostEqual(np.var([float(r['reading']) for r in a])*90,sum(self.doc['msa'][k]['ss']))
+            self.assertTrue(self.doc['msa'][k]['ok'])
+    def test_frozen_limits(self):
+        self.assertEqual(self.b['fix']['cure']['bounds'],self.b['fault']['cure']['bounds'])
+        s=self.b['fault']['cure']
+        self.assertEqual(s['flags'][0]['group'],61)
+        self.assertIsNone(s['index'])
+        self.assertEqual(s['reject'],200)
+    def test_intervention(self):
+        a,b=rows('fault.csv'),rows('fix.csv')
+        self.assertEqual(a[:300],b[:300])
+        for i,j in zip(a[300:],b[300:]):
+            self.assertAlmostEqual(float(i['D_um'])-float(j['D_um']),.85)
+            for key in ['A_um','B_um','C_mrad','case']:self.assertEqual(i[key],j[key])
+        self.assertEqual(self.doc['check']['fault_ng'],96)
+        self.assertEqual(self.doc['check']['fix_ng'],0)
+    def test_bilateral(self):
+        s=capability(self.good,50,.05,.65,True)
+        std=np.mean(np.ptp(self.good,axis=1))/2.326
+        self.assertAlmostEqual(s['index'],min(.65-self.good.mean(),self.good.mean()-.05)/3/std)
+        self.assertAlmostEqual(s['index'],1.54975,places=4)
+    def test_unilateral(self):
+        s=capability(self.good,50,None,.65,True)
+        self.assertEqual(s['label'],'Cpu')
+        self.assertAlmostEqual(s['index'],(.65-self.good.mean())/(3*s['sigma']))
+    def test_reject_specs(self):
+        for l,u in [(1,.65),(.5,.5),(None,None),(0,np.nan)]:
+            self.assertIsNone(capability(self.good,50,l,u,True)['index'])
+    def test_reject_msa(self):
+        self.assertIsNone(capability(self.good,50,.05,.65,False)['index'])
+    def test_reject_constant(self):
+        self.assertIsNone(capability(np.ones((60,5)),30,0,2,True)['index'])
+    def test_reject_dependency(self):
+        s=capability(np.sort(self.good.ravel()).reshape(-1,5),50,.05,.65,True)
+        self.assertIn('序列相关',s['reasons'])
+        self.assertIsNone(s['index'])
+    def test_reject_distribution(self):
+        a,b=[self.b[k]['loss'] for k in ['before','after']]
+        self.assertEqual(a['reasons'],['偏离正态'])
+        self.assertIsNone(a['index'])
+        self.assertIsNone(b['index'])
+        self.assertEqual(len(b['flags']),7)
+    def test_reject_data(self):
+        for a in (self.good[:24],self.good[:,:4],self.good*np.nan):
+            with self.assertRaises(ValueError):charts(a,50)
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t)/'test.csv'
+            p.write_text('case,group,within,value\n1,1,1,2\n1,1,2,3',encoding='utf8')
+            with self.assertRaisesRegex(ValueError,'Duplicate'):read_groups(p,'value')
+    def test_risk(self):
+        self.assertEqual(len(rows('8d.csv')),8)
+        for r in rows('pfmea.csv'): self.assertEqual(int(r['RPN']),int(r['S'])*int(r['O'])*int(r['D']))
+    def test_artifacts(self):
+        html=(ROOT/'index.html').read_text(encoding='utf8')
+        self.assertNotIn('@@',html)
+        self.assertIn((OUT/'summary.json').read_text(encoding='utf8'),html)
+if __name__=='__main__':unittest.main(verbosity=2)

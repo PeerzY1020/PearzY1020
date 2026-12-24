@@ -1,0 +1,13 @@
+{
+ "preselected": "hybrid",
+ "budget": 200,
+ "n": 1000,
+ "first": 20000,
+ "target_seed_base": 412000,
+ "noise_seed_base": 903000,
+ "limit_dB": 0.2,
+ "goal_pct": 95,
+ "reference": "unchanged search, includes final re-read",
+ "noise_mW": 0.002,
+ "gap_um": 0.18
+}
