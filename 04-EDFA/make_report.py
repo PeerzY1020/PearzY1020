@@ -1,0 +1,66 @@
+"""Render the reviewed report for the pinned COSMOS release only."""
+from pathlib import Path
+import pandas as pd
+from html import escape
+def read(name):
+    return pd.read_csv('results/'+name+'.csv')
+devices=read('drift_devices')
+conditions=read('settings')
+band=read('drift_channels')
+pairs=read('pairs')
+assert len(pairs)==18351 and len(devices)==16 and devices.n.sum()==18351
+def table(head,rows):
+    return '<div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(x)+'</th>' for x in head.split())+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table></div>'
+def num(x):
+    return '—' if pd.isna(x) else f'{x:.3f}'
+def name(x):
+    return x.replace('booster','功放').replace('preamp','前放')
+def chart():
+    a=band[band.device=='preamp / R5-CO1'].sort_values('nm')
+    assert len(a)==95
+    def x(n):return 54+(n-1529)/38*790
+    def y(v):return 57-v*305
+    svg=['<svg viewBox="0 0 880 278" role="img" aria-label="R5-CO1 前放各波长增益变化均值，单位 dB">']
+    for v in [0.1,0,-.1,-.2,-.3,-.4,-.5,-.6]:
+        svg.append(f'<path stroke="#d8e3ed" d="M54 {y(v)}h790"/><text x="39" y="{y(v)+4}" text-anchor="end">{v:.1f}</text>')
+    for n in range(1530,1567,5):
+        svg.append(f'<text x="{x(n)}" y="266" text-anchor="middle">{n}</text>')
+    svg.append(f'<rect fill="#f3a244" opacity=".16" x="{x(1541.95)}" y="20" width="52" height="219"/>')
+    svg.append('<polyline fill="none" stroke="#02827d" stroke-width="2.4" points="'+' '.join(f'{x(r.nm)},{y(r.mean)}' for r in a.itertuples())+'"/>')
+    for r in a.itertuples():
+        fill='#d2701b' if 57<=r.channel<=62 else '#00827c'
+        svg.append(f'<circle cx="{x(r.nm)}" cy="{y(r.mean)}" r="3.6" stroke="white" fill="{fill}"><title>CH {r.channel}　{r.nm:.2f} nm　{r.n} 对　均值 {r.mean:+.3f} dB　中位数 {r.median:+.2f} dB</title></circle>')
+    return ''.join(svg)+'</svg>'
+
+doc="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COSMOS EDFA 性能与复测分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;font:16px/1.8 'Microsoft YaHei UI',sans-serif;color:#193348}main{max-width:1030px;margin:auto;background:white;padding:4% 6%}header{background:#102e46;color:white;padding:32px 5%;border-radius:12px}
+h1{font-size:clamp(24px,4vw,37px);line-height:1.35;margin:.3em 0}small{color:#72e5d4;letter-spacing:2px}h2{margin:1.8em 0 .4em;font-size:22px;line-height:1.4}strong,a{color:#006f70}
+figure{margin:20px 0;border:1px solid #dae7ee;padding:14px;border-radius:9px}figcaption,footer,.note{color:#4c6276;font-size:14px}svg{width:100%;font:13px 'Segoe UI';fill:#4c6276}circle:hover{stroke:#f08a1f;stroke-width:4}
+.scroll{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}td,th{text-align:right;padding:6px 10px;border-bottom:1px solid #dce6ed}th{color:white;background:#1e475e}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(even){background:#f2f7fa}tbody tr:hover{background:#d5f4ee}footer{margin-top:2em;border-top:1px solid #ccdfe8;padding-top:12px;overflow-wrap:anywhere}
+@media print{main{padding:0}body{font-size:11pt}figure,tr{break-inside:avoid}th{background:#ddd;color:#112b3b}h2{break-after:avoid}td,th{font-size:9pt;padding:4px}header{color:#122d43;background:white;padding:0}small{color:teal}.scroll{overflow:visible}}
+</style><main><header><small>COSMOS　 /　 EDFA　　实验数据分析</small><h1>光放大器性能与复测分析</h1>16 台放大器　·　95 个波长通道　·　252,640 条测量　·　18,351 对可比记录</header>
+<h2>先复查前置放大器 R5-CO1 的 57–62 号通道</h2>
+<p>在这台前放的 1,085 对可比记录中，总增益变化中位数仅为 <strong>+0.010 dB</strong>，而每条记录的已开启通道平均增益（下称谱均）变化中位数为 <strong>−0.233 dB</strong>。只看总功率会漏掉一段连续的波长变化。57–62 号通道约对应 1542.14–1544.13 nm，增益变化中位数介于 −0.5 和 −0.4 dB 之间。以 58 号通道为例，248 对记录的中位数为 −0.5 dB。</p>
+<figure><strong>R5-CO1 前放各通道增益变化均值（dB）</strong>"""+chart()+"""<figcaption>横轴为波长（nm）。橙色标出 57–62 号通道。鼠标悬停可查看样本数、均值和中位数。每个点只统计两期都开启该通道的配对。各点的加载组合和样本数可能不同。</figcaption></figure>
+<p>这台前放的配对覆盖率为 34.36%。建议先在相同的输入功率和光谱下重测上述通道及两侧相邻通道，并核对测试光路、通道监测器校准和系统配置。两期记录无法区分这些因素与器件本身的变化，不能直接推断设备老化。</p>
+<h2>初测性能随增益档位和加载条件变化</h2><p>光电探测器（PD）的总增益等于输出总功率减输入总功率，减去目标增益后得到偏差。光通道监测器（OCM）按通道计算输出与输入功率之差。平坦度取开启通道增益的最大值减最小值，单通道留空。两种仪表的功率读数分辨率分别为 0.01 和 0.1 dB。</p>"""
+doc+=table('类型 目标/dB 有效记录 PD偏差中位数 绝对偏差P95 多通道数 平坦度中位数 平坦度P95',
+    [[name(r.module),r.target,f'{r.n:,}',f'{r.median:.2f}',f'{r.abs_p95:.2f}',f'{r.flat_n:,}',f'{r.flat_median:.2f}',f'{r.flat_p95:.2f}'] for r in conditions.itertuples()])
+doc+="""<p class="note">增益相关量均以 dB 计。P95 为第 95 百分位数。表中按记录加权，不同通道数下的峰谷差不能直接作为设备排名。</p>
+<p><strong>设备一致性。</strong>在 18 dB 固定加载集内，按相同通道集合、加载方式、衰减和重复序号比较同类设备，要求输入功率差不超过 0.20 dB。功放和前放分别得到 1,347 和 3,392 次两两比较，总增益绝对差中位数分别为 0.03 和 0.01 dB，P95 分别为 0.30 和 0.13 dB。同一记录可能参与多次设备间比较。</p>
+<p><strong>通道加载。</strong>在 18 dB 档，功放、前放的单通道总增益偏差中位数分别为 2.12、0.95 dB，满载时分别为 0.02、0.01 dB。输入功率也随加载变化，不能把差异全部归于通道数。</p>
+<p><strong>输入功率。</strong>固定设备、目标增益和已开启通道集合，在固定加载集内对每个衰减档取中位数，再比较实测输入功率的高低两端，保留跨度至少 1 dB 的组合。在 18 dB 档，功放和前放的输入功率跨度中位数分别为 4.00 和 4.08 dB，总增益偏差的变化中位数分别为 −0.280 和 −0.105 dB。</p>
+<h2>两期比较覆盖 13 台设备</h2>
+<p>以 50,528 条 18 dB 初测记录为分母。两期的设备、目标增益、控制模式、倾斜、加载集、加载方式、通道集合、衰减和重复序号必须唯一对应。32 条初测记录未通过唯一对应检查，另有 32,145 对实测输入功率差超过 0.20 dB，余下 <strong>18,351 对，覆盖率 36.32%</strong>。按文件时间戳计算，间隔为 123.684–322.605 天，中位数 273.205 天。</p>
+<p>变化量按复测减初测计算。总增益绝对变化的 P95 为 0.060 dB，谱均绝对变化的 P95 为 0.222 dB。功放和前放单通道总增益绝对变化 P95 分别为 0.10 和 0.12 dB，满载时分别为 0.020 和 0.026 dB。</p>"""
+doc+=table('设备 配对数 覆盖率 PD变化中位数 PD绝对变化P95 谱均变化中位数 谱均绝对变化P95',
+    [[name(r.device),f'{r.n:,}',f'{r.coverage:.2%}',num(r.median),num(r.abs_p95),num(r.channel_median),num(r.channel_abs_p95)] for r in devices.itertuples()])
+doc+="""<p class="note">单位为 dB。每台设备有 3,158 条初测记录。横线表示没有合格配对。</p>
+<p>功放 R5-CO1 和 R6-CO1 的谱均变化中位数分别为 −0.225 和 +0.233 dB，覆盖率仅为 9.97% 和 5.19%。建议补测未覆盖的工况。前放 R2-LG1、R4-CO1、R6-CO1 的输入功率差最小值分别为 0.84、0.84、1.03 dB，三台均无法估计同等输入下的变化。</p>
+<p>将输入功率容差从 0.10 放宽到 0.20、0.30 dB，可用记录从 10,534 对增加至 18,351、24,703 对。容差会改变入选工况。0.20 dB 是本项目的比较条件，不能作为设备验收标准。</p>
+<h2>数据范围与质量核查</h2><p>本项目对 COSMOS 公开实验数据做二次分析。8 台 Lumentum ROADM-20 各含一台功放和一台前放。320 份单机 JSON 包含 202,112 条初测和 50,528 条复测记录，未纳入多跨段链路或 2026 竞赛数据。每台每档的 fix、extraLow、random 和 extraRandom 分别有 550、568、1,100 和 940 条，合计 3,158 条。仓库说明写作 3,168 条，统计采用实际文件行数。</p>
+<p>功放 15 dB 档共有 48 条输出总功率固定为 −50 dBm 的记录，总增益为负，开启通道的增益仍为正。明细保留这 48 条以供核查，初测汇总排除这些记录。现有数据不足以认定异常读数的原因。</p>
+<footer>数据与字段定义来自 <a href="https://github.com/functions-lab/COSMOS-EDFA-Dataset/tree/06339a7e50ddfd48a04f6de558eecb6e1a964786">functions-lab/COSMOS-EDFA-Dataset</a>，版本 06339a7e50ddfd48a04f6de558eecb6e1a964786。上游已在 2023 年修订 R5 和 R6 的设备标签，分析沿用该版本标识。可在 results 目录查阅 sources.csv、settings.csv、consistency.csv、sweeps.csv、drift_channels.csv、pairs.csv 和 unmatched.csv。</footer></main></html>"""
+Path('分析报告.html').write_text(doc,encoding='utf-8')
+
