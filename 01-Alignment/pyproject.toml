@@ -1,0 +1,21 @@
+[project]
+name = "optical-alignment-closed-loop"
+version = "1.0.0"
+description = "光纤自动耦合与光功率闭环控制系统仿真"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.9,<3.11",
+    "numpy>=2,<2.4",
+    "pyside6-essentials>=6.8,<6.11",
+    "scipy>=1.14,<1.18",
+]
+
+[project.scripts]
+optical-alignment = "optical_alignment.cli:main"
+
+[tool.uv]
+package = true
+
+[tool.setuptools.package-data]
+optical_alignment = ["check.svg", "font.css", "OFL.txt", "TASTE-LICENSE.txt"]
+

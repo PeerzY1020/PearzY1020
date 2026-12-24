@@ -1,0 +1,153 @@
+<HTML>
+<HEAD><meta charset="utf-8">
+<TITLE>FiberAlignment.vi</TITLE>
+<META NAME="Author" CONTENT="">
+<META NAME="GENERATOR" CONTENT="G Development Environment">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<A NAME="FiberAlignment.vi"></A><H2>FiberAlignment.vi</H2>
+<P>光纤自动耦合与光功率闭环控制。设置模型、种子、噪声与扫描开关后按 Ctrl+R 运行。</P>
+<HR>
+<H3>连线板</H3>
+<P><IMG SRC="VIc.png" ALT="FiberAlignment.vi"></P>
+<HR>
+<H3>前面板</H3>
+<P><IMG SRC="VIp.png" ALT="FiberAlignment.vi"></P>
+<HR>
+<H3>输入控件和显示控件</H3>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="cbool.png" ALT="cbool"></P>
+</TD>
+<TD>
+<B>最小化[run minimized? (F)]</B> <P>如&lt;strong&gt;最小化运行？&lt;/strong&gt;的值为TRUE，VI在程序运行时最小化。默认值为FALSE。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="cstr.png" ALT="cstr"></P>
+</TD>
+<TD>
+<B>01   实验参数      模型 (POP / FICL)      随机种子      噪声标准差 (dB)      扫描 (0 / 1)[standard input]</B> <P>&lt;strong&gt;标准输入&lt;/strong&gt;是作为标准输入传递给命令的文本。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="cstr.png" ALT="cstr"></P>
+</TD>
+<TD>
+<B>光纤自动耦合    |    1550 nm    -    LabVIEW    /    Zemax    /    Python[command line]</B> <P>&lt;strong&gt;命令行&lt;/strong&gt;表明LabVIEW运行程序时要调用的命令。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="ierrcodeclst.png" ALT="ierrcodeclst"></P>
+</TD>
+<TD>
+<B>LabVIEW 状态[error out]</B> <P>&lt;strong&gt;错误输出&lt;/strong&gt;包含错误信息。该输出提供&lt;a href=&quot;nihelplauncher://docs/csh?context=lvcore_lvconcepts_using_standard_error_out&quot;&gt;标准错误输出&lt;/a&gt;功能。</P>
+</TD>
+</TR>
+</Table>
+<UL>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="ibool.png" ALT="ibool"></P>
+</TD>
+<TD>
+<B>状态[status]</B> <P><B>状态</B>为TRUE (X)时表示错误，为FALSE（勾）时表示警告或无错误。</P>
+<P></P>
+<P>关于错误的详细信息，请右键单击前面板上的<B>错误输出</B>显示控件，并从快捷菜单中选择<B>解释错误</B>或<B>解释警告</B>。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="ii32.png" ALT="ii32"></P>
+</TD>
+<TD>
+<B>代码[code]</B> <P><B>代码</B>表示错误或警告代码。</P>
+<P></P>
+<P>关于错误的详细信息，请右键单击前面板上的<B>错误输出</B>显示控件，并从快捷菜单中选择<B>解释错误</B>或<B>解释警告</B>。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="istr.png" ALT="istr"></P>
+</TD>
+<TD>
+<B>源[source]</B> <P><B>源</B>字符串表示错误或警告源。</P>
+<P></P>
+<P>关于错误的详细信息，请右键单击前面板上的<B>错误输出</B>显示控件，并从快捷菜单中选择<B>解释错误</B>或<B>解释警告</B>。</P>
+</TD>
+</TR>
+</Table>
+</UL>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="ii32.png" ALT="ii32"></P>
+</TD>
+<TD>
+<B>退出码[return code]</B> <P>&lt;strong&gt;返回代码&lt;/strong&gt;表明由命令返回的系统相关退出代码。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="istr.png" ALT="istr"></P>
+</TD>
+<TD>
+<B>03   诊断信息    /    Diagnostics[standard error]</B> <P>&lt;strong&gt;标准输出&lt;/strong&gt;如&lt;strong&gt;等待直到结束？&lt;/strong&gt;的值为TRUE，则返回调用程序的信息。如&lt;strong&gt;等待直到结束？&lt;/strong&gt;的值为FALSE，“执行系统命令”返回空字符串。</P>
+</TD>
+</TR>
+</Table>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="istr.png" ALT="istr"></P>
+</TD>
+<TD>
+<B>02   平台坐标与功率反馈    /    XYZ + dBm[standard output]</B> <P>&lt;strong&gt;标准输出&lt;/strong&gt;如&lt;strong&gt;等待直到结束？&lt;/strong&gt;的值为TRUE，则返回调用程序的信息。如&lt;strong&gt;等待直到结束？&lt;/strong&gt;的值为FALSE，“执行系统命令”返回空字符串。</P>
+</TD>
+</TR>
+</Table>
+<HR>
+<H3>程序框图</H3>
+<P><IMG SRC="VId.png" ALT="FiberAlignment.vi"></P>
+<HR>
+<H3>带配置信息的子VI和Express VI列表</H3>
+<Table>
+<TR valign=TOP>
+<TD>
+<P><IMG SRC="System_Execi.png" ALT="System Exec.vi"></P>
+</TD>
+<TD>
+<B><P>System Exec.vi</P>
+</B><P>C:\Program Files (x86)\National Instruments\LabVIEW 2024\vi.lib\Platform\system.llb\System Exec.vi</P>
+</TD>
+</TR>
+</Table>
+<HR>
+<H3>VI修订历史</H3>
+<P>&quot;FiberAlignment.vi 历史&quot;</P>
+<P>当前修订版：   2</P>
+<HR>
+<H3>层次结构中的位置</H3>
+<P><IMG SRC="VIh.png" ALT="FiberAlignment.vi"></P>
+<HR>
+<H3>图标化的簇常量</H3>
+</BODY>
+</HTML>
+

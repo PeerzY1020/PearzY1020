@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: optical-alignment-closed-loop
+Version: 1.0.0
+Summary: 光纤自动耦合与光功率闭环控制系统仿真
+Requires-Python: >=3.11
+Requires-Dist: matplotlib<3.11,>=3.9
+Requires-Dist: numpy<2.4,>=2
+Requires-Dist: pyside6-essentials<6.11,>=6.8
+Requires-Dist: scipy<1.18,>=1.14

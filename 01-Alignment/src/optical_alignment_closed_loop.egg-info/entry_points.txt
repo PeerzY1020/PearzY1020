@@ -1,0 +1,2 @@
+[console_scripts]
+optical-alignment = optical_alignment.cli:main
