@@ -1,0 +1,4 @@
+﻿mode,seed,run_state,temp_C,samples,Ith_mA,slope_W_A,peak_mW,peak_at_mA,V_end_V,fit_RMS_mW,base_end_mA,post_start_mA,post_end_mA,diagnosis
+noise,2026,done,10,161,,,23.17173173,78.49877328,1.4318454,,,,,光功率噪声过大
+noise,2026,done,25,161,,,20.96076806,79.5018561,1.4056799,,,,,光功率噪声过大
+noise,2026,done,65,161,,,14.98653981,79.49960445,1.33395845,,,,,光功率噪声过大

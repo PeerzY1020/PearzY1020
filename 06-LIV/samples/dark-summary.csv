@@ -1,0 +1,4 @@
+﻿mode,seed,run_state,temp_C,samples,Ith_mA,slope_W_A,peak_mW,peak_at_mA,V_end_V,fit_RMS_mW,base_end_mA,post_start_mA,post_end_mA,diagnosis
+dark,2026,done,10,161,,,0.10852404,78.49877328,1.4318454,,,,,未观察到激射拐点
+dark,2026,done,25,161,,,0.10718068,79.5018561,1.4056799,,,,,未观察到激射拐点
+dark,2026,done,65,161,,,0.10962679,79.49960445,1.33395845,,,,,未观察到激射拐点

@@ -1,0 +1,4 @@
+﻿mode,seed,run_state,temp_C,samples,Ith_mA,slope_W_A,peak_mW,peak_at_mA,V_end_V,fit_RMS_mW,base_end_mA,post_start_mA,post_end_mA,diagnosis
+gap,2026,done,10,161,,,23.28738726,80.00006673,1.43182792,,,,,光功率缺测
+gap,2026,done,25,161,,,20.82180198,80.00027998,1.40525042,,,,,光功率缺测
+gap,2026,done,65,161,,,14.71902589,80.00007662,1.33449534,,,,,光功率缺测

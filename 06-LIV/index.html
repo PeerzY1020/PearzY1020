@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIV Lab ｜ 激光器 L-I-V 自动测试</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="wave" viewBox="0 0 32 32"><path d="M3 23h7l4-15 4 17 4-12 2 5h5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M6 16h4l9-10"/></symbol>
+<symbol id="iv" viewBox="0 0 24 24"><path d="M3 4v16h18M6 17q9 0 12-13"/></symbol>
+</svg>
+<header><div class="head">
+<button id="fold" title="收起或展开扫描设置" aria-label="收起或展开扫描设置"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg></button>
+<h1>激光器 L-I-V 自动测试</h1>
+<div class="grow"></div>
+<button id="info" title="方法说明"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-6 10h16l-6-10V3M8 14h8"/></svg><span>方法说明</span></button>
+<button id="print" title="打印报告"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg><span>打印报告</span></button>
+<div class="popup"><button id="export" title="导出数据"><svg><use href="#download"/></svg><span>导出数据</span></button>
+<div id="menu" hidden><button data-save="rows">原始采样 CSV</button><button data-save="summary">结果汇总 CSV</button><button data-save="json">完整记录 JSON</button><button data-save="print">打印报告 / PDF</button></div></div>
+<label class="records" title="本次会话历史，关闭后清空"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v6l4 2"/></svg><select id="history" aria-label="会话历史"></select></label>
+</div></header>
+<main>
+<aside>
+<form id="setup">
+<div class="line"><h2>扫描设置</h2><button type="button" id="reset" class="link">恢复默认</button></div>
+<fieldset id="params">
+<label>器件场景<select id="mode"></select></label>
+<div class="pair"><label>起始电流<span class="field"><input id="start" type="number" step="any" required><em>mA</em></span></label>
+<label>终止电流<span class="field"><input id="end" type="number" step="any" required><em>mA</em></span></label></div>
+<div class="pair"><label>电流步长<span class="field"><input id="step" type="number" step="any" required><em>mA</em></span></label>
+<label>驻留时间<span class="field"><input id="hold" type="number" required><em>ms</em></span></label></div>
+<label>模拟温度<span class="field"><input id="temps" required><em>°C</em></span></label>
+<small>0–85 °C，逗号分隔，最多 5 组</small>
+<div class="pair"><label>随机种子<span class="field"><input id="seed" type="number" required></span></label>
+<label>扫描速度<select id="speed"><option value="1">1×</option><option value="3">3×</option><option value="10">10×</option><option value="0">瞬时</option></select></label></div>
+</fieldset>
+<div id="estimate"></div>
+<div class="actions"><button id="go" type="submit"><svg><use href="#play"/></svg>开始扫描</button><button id="stop" type="button" disabled>停止</button></div>
+<div id="alert" role="alert" hidden></div>
+</form>
+<section class="hardware">
+<div class="line"><h2>仪表状态</h2><span class="mono" id="counter"></span></div>
+<progress id="progress" max="100" value="0"></progress>
+<div id="source"></div><div id="meter"></div><div id="tec"></div>
+</section>
+</aside>
+<article>
+<div class="metrics" id="metrics"></div>
+<div class="top"><div id="quick" hidden><button id="quickPause">暂停</button><button id="quickStop">停止</button></div><div id="legend"></div><span id="curveHint">选择温度查看对应读数</span></div>
+<div class="graphs">
+<section class="plot">
+<div class="line"><h3>L–I <span>光功率特性</span></h3><label class="toggle"><input id="showfit" type="checkbox" checked>阈值与拟合</label></div>
+<div class="canvas" id="light"></div>
+</section>
+<section class="plot">
+<div class="line"><h3><b id="axisName">I–V</b> <span>伏安特性</span></h3><button class="link" id="swap">切换至 V–I</button></div>
+<div class="canvas" id="elec"></div>
+</section></div>
+<div class="replay"><button id="replay" class="link"><svg><use href="#play"/></svg>回放</button>
+<input id="seek" type="range" min="0" value="0" step="1" aria-label="回放采样点">
+<span id="position"></span><div id="point" class="mono"></div></div>
+<section class="data">
+<div class="tabs"><button data-tab="results" class="on">温度对比</button><button data-tab="raw">采样明细</button><button data-tab="events">扫描日志</button><span class="grow"></span><span id="countFlag"></span></div>
+<div id="table"></div><div id="note"></div>
+</section>
+</article>
+</main>
+<footer><b id="state"></b><span>数值仿真</span><span id="context"></span><div class="grow"></div><span id="session"></span></footer>
+<dialog id="help"><div class="line"><h2>测量与判读</h2><button id="close">关闭</button></div><div id="guide"></div></dialog>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body></html>
+
