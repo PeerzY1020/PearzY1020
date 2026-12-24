@@ -10,9 +10,9 @@ OpticStudio 直接导出的 1550 nm 双透镜光路截面。
 
 ![1550 nm 光路截面](figures/00_Zemax.png)
 
-Python 根据模型与 Zemax POP 数据绘制的光束包络和像面光斑。
+1550 nm 标称工况下接收端辐照度的 Zemax POP 截图，放大 16 倍显示，对应 20 µm × 20 µm 视野。
 
-![光束包络与像面光斑](figures/01_Beam.png)
+![Zemax POP 接收端辐照度](figures/01_Zemax_POP.png)
 
 ## 复算
 

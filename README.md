@@ -20,7 +20,7 @@
 
 | 01 · 自动耦合回放 | 03 · Zemax POP 光斑 |
 |:---:|:---:|
-| [![01 · 自动耦合回放](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/01-Alignment/outputs/playback.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/01-Alignment) | [![03 · Zemax POP 光斑](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/03-ZemaxCoupling/figures/01_Beam.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/03-ZemaxCoupling) |
+| [![01 · 自动耦合回放](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/01-Alignment/outputs/playback.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/01-Alignment) | [![03 · Zemax POP 光斑](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/03-ZemaxCoupling/figures/01_Zemax_POP.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/03-ZemaxCoupling) |
 
 | 05 · LabVIEW 寄存器换算 | 08 · CODESYS 分拣互锁 |
 |:---:|:---:|
