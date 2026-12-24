@@ -1,0 +1,162 @@
+spec: '1.0'
+devices:
+  OPM:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,OPM,SIM01,1.0
+    - q: '*CLS'
+    properties:
+      TX:
+        default: '0'
+        getter:
+          q: MEAS:TX?
+          r: '{} dBm'
+        setter:
+          q: SIM:TX {:s}
+        specs:
+          type: str
+      RX:
+        default: '0'
+        getter:
+          q: MEAS:RX?
+          r: '{} dBm'
+        setter:
+          q: SIM:RX {:s}
+        specs:
+          type: str
+  VOA:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,VOA,SIM02,1.0
+    - q: '*CLS'
+    properties:
+      ATT:
+        default: '0'
+        getter:
+          q: SOUR:ATT?
+          r: '{} dB'
+        setter:
+          q: SOUR:ATT {:s}
+        specs:
+          type: str
+  PSU:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,PSU,SIM03,1.0
+    - q: '*CLS'
+    properties:
+      VOLT:
+        default: '0'
+        getter:
+          q: SOUR:VOLT?
+          r: '{} V'
+        setter:
+          q: SOUR:VOLT {:s}
+        specs:
+          type: str
+  TEC:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,TEC,SIM04,1.0
+    - q: '*CLS'
+    properties:
+      TEMP:
+        default: '0'
+        getter:
+          q: SOUR:TEMP?
+          r: '{} C'
+        setter:
+          q: SOUR:TEMP {:s}
+        specs:
+          type: str
+  DMM:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,DMM,SIM05,1.0
+    - q: '*CLS'
+    properties:
+      VOLT:
+        default: '0'
+        getter:
+          q: MEAS:VOLT?
+          r: '{} V'
+        setter:
+          q: SIM:VOLT {:s}
+        specs:
+          type: str
+      BIAS:
+        default: '0'
+        getter:
+          q: MEAS:BIAS?
+          r: '{} mA'
+        setter:
+          q: SIM:BIAS {:s}
+        specs:
+          type: str
+      TEMP:
+        default: '0'
+        getter:
+          q: MEAS:TEMP?
+          r: '{} C'
+        setter:
+          q: SIM:TEMP {:s}
+        specs:
+          type: str
+  BERT:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: OpticATE,BERT,SIM06,1.0
+    - q: '*CLS'
+    properties:
+      BER:
+        default: '0'
+        getter:
+          q: MEAS:BER?
+          r: '{} ratio'
+        setter:
+          q: SIM:BER {:s}
+        specs:
+          type: str
+resources:
+  GPIB0::1::INSTR:
+    device: OPM
+  GPIB0::2::INSTR:
+    device: VOA
+  GPIB0::3::INSTR:
+    device: PSU
+  GPIB0::4::INSTR:
+    device: TEC
+  GPIB0::5::INSTR:
+    device: DMM
+  GPIB0::6::INSTR:
+    device: BERT
