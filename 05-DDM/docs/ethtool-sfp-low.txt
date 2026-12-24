@@ -1,0 +1,47 @@
+	Optical diagnostics support               : Yes
+	Laser bias current                        : 36.200 mA
+	Laser output power                        : 0.7499 mW / -1.25 dBm
+	Receiver signal average optical power     : 0.0263 mW / -15.80 dBm
+	Module temperature                        : 42.60 degrees C / 108.68 degrees F
+	Module voltage                            : 3.2900 V
+	Alarm/warning flags implemented           : Yes
+	Laser bias current high alarm             : Off
+	Laser bias current low alarm              : Off
+	Laser bias current high warning           : Off
+	Laser bias current low warning            : Off
+	Laser output power high alarm             : Off
+	Laser output power low alarm              : Off
+	Laser output power high warning           : Off
+	Laser output power low warning            : Off
+	Module temperature high alarm             : Off
+	Module temperature low alarm              : Off
+	Module temperature high warning           : Off
+	Module temperature low warning            : Off
+	Module voltage high alarm                 : Off
+	Module voltage low alarm                  : Off
+	Module voltage high warning               : Off
+	Module voltage low warning                : Off
+	Laser rx power high alarm                 : Off
+	Laser rx power low alarm                  : On
+	Laser rx power high warning               : Off
+	Laser rx power low warning                : Off
+	Laser bias current high alarm threshold   : 60.000 mA
+	Laser bias current low alarm threshold    : 2.000 mA
+	Laser bias current high warning threshold : 50.000 mA
+	Laser bias current low warning threshold  : 4.000 mA
+	Laser output power high alarm threshold   : 2.0000 mW / 3.01 dBm
+	Laser output power low alarm threshold    : 0.2000 mW / -6.99 dBm
+	Laser output power high warning threshold : 1.6000 mW / 2.04 dBm
+	Laser output power low warning threshold  : 0.3500 mW / -4.56 dBm
+	Module temperature high alarm threshold   : 80.00 degrees C / 176.00 degrees F
+	Module temperature low alarm threshold    : -10.00 degrees C / 14.00 degrees F
+	Module temperature high warning threshold : 70.00 degrees C / 158.00 degrees F
+	Module temperature low warning threshold  : 0.00 degrees C / 32.00 degrees F
+	Module voltage high alarm threshold       : 3.6000 V
+	Module voltage low alarm threshold        : 3.0000 V
+	Module voltage high warning threshold     : 3.5000 V
+	Module voltage low warning threshold      : 3.1000 V
+	Laser rx power high alarm threshold       : 1.6000 mW / 2.04 dBm
+	Laser rx power low alarm threshold        : 0.0400 mW / -13.98 dBm
+	Laser rx power high warning threshold     : 1.2000 mW / 0.79 dBm
+	Laser rx power low warning threshold      : 0.0900 mW / -10.46 dBm

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>光模块数字诊断 · DDM Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<button id="drawer" aria-label="参数与模块信息" aria-expanded="false">☰</button>
+<h1>光模块数字诊断</h1><span class="appname">DDM Lab</span>
+<div class="actions">
+<button id="simToggle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M7 15h10"/></svg><span>动态仿真</span></button>
+<button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>导入文件</button>
+<button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5"/></svg>导出报告</button>
+
+<select id="sample" aria-label="演示样本"></select>
+</div></header>
+<button id="shade" hidden aria-label="关闭侧栏"></button>
+<div class="work">
+<aside id="side">
+<section id="identity"></section>
+<section id="offline">
+<div class="head"><h2>媒体通道</h2><span class="muted" id="count"></span></div>
+<div id="channels"></div>
+<div class="muted explain">选择通道查看偏置电流、收发光功率及对应阈值。</div>
+</section>
+<section id="sim" hidden>
+<div class="head"><h2>协议参数</h2><span id="timer"></span></div>
+<select id="model" aria-label="仿真模块"><option value="CMIS">CMIS · 8 通道</option><option value="SFF-8636">SFF-8636 · 4 通道</option><option value="SFF-8472">SFF-8472 · 单通道</option></select>
+
+<div class="pair"><select id="lane" aria-label="作用通道"></select><select id="rate" aria-label="播放速度"><option value="1">1× 速度</option><option value="2">2× 速度</option><option value="5">5× 速度</option><option value="10">10× 速度</option></select>
+</div>
+<div class="line"><button class="main" id="run">开始</button><button id="step">单步 +1 s</button><button id="reset">复位</button></div>
+<button class="full" id="demo">演示断纤与恢复 · 30 s</button>
+<h2 class="sub">故障注入</h2>
+<div id="presets"><button data-fault="normal">恢复正常</button><button data-fault="attenuation">高损耗</button><button data-fault="break">断纤</button><button data-fault="heat">过热</button><button data-fault="brownout">欠压</button><button data-fault="laser">激光器退化</button></div>
+<div id="knobs"></div>
+<label class="cut"><input id="cut" type="checkbox">断开所选通道的接收光纤</label>
+
+<div class="pair"><button id="history">时序 CSV</button><button id="lablink">温循 / I²C</button></div>
+<details><summary>模型与导出说明</summary>温度、电压作用于整个模块。切换通道会转移光路设置。暂停时调整参数会推进 1 秒。教学模型每个仿真秒采样一次。模块温度向环境温度加 15 °C 靠近，时间常数 12 秒。接收功率按对端 Tx 减链路损耗计算，断纤设为 0 mW。噪声可重复，标志随当前读数清除。预设会替换全部参数，切换协议、复位或重新演示会清空本轮记录。时序 CSV 保留最近 3600 帧，右上角导出报告可保存当前寄存器。尚未用实物标定。</details>
+</section>
+<div id="context"></div>
+</aside>
+<main>
+<div id="stats"></div>
+<div class="tabs"><nav><button class="active" data-view="home">诊断概览</button><button data-view="threshold">阈值与标志</button><button data-view="raw">寄存器</button></nav>
+<div id="units"><button class="active">dBm</button><button>mW</button></div></div>
+<div id="notice" role="status"></div>
+<div id="panel"></div>
+<div id="simMain" hidden>
+<section class="card monitor">
+<div class="head"><h2 id="traceName">读数趋势</h2><select id="metric" aria-label="趋势测量项"><option value="rx">接收光功率</option><option value="tx">发射光功率</option><option value="bias">偏置电流</option><option value="temp">模块温度</option><option value="vcc">供电电压</option></select></div>
+<div id="readout"></div><div id="trace"></div>
+<div class="hint" id="transitions"></div>
+</section>
+<section class="labbox" id="bench">
+<div class="head"><h2>软件温循</h2><span id="cycleState" role="status">待机</span></div>
+<div class="labcontrols"><label>低温目标 °C <input id="coldTarget" type="number" value="-10" min="-30" max="90"></label><label>高温目标 °C <input id="hotTarget" type="number" value="70" min="-30" max="90"></label><label>每段保温秒 <input id="dwell" type="number" value="10" min="1" max="3600"></label><label>循环次数 <input id="cycles" type="number" value="2" min="1" max="100"></label><button class="main" id="cycleStart">开始温循</button><button id="cycleStop">中止</button><button id="cycleCsv">导出温循 CSV</button></div>
+
+<p class="muted">每 250 ms 推进 1 个仿真秒，切换目标即开始计时。模块温度逐渐接近目标，未判定温度稳定。</p>
+<div class="head"><h2>I²C 虚拟从机</h2><span class="muted">软件读数 · 7 位地址</span></div>
+<div class="labcontrols"><label>地址 / 页<select id="i2cPage"></select></label><label>起始寄存器 <input id="i2cAddr" type="number" value="0" min="0" max="255"></label><label>读取字节数 <input id="i2cLen" type="number" value="16" min="1" max="128"></label><button id="i2cRead">读寄存器</button><span id="i2cStatus" class="muted">虚拟从机就绪 · 地址 0x50</span></div><pre id="i2cDump">尚未读取</pre>
+
+<details><summary>LabVIEW 虚拟仪器</summary>项目包中的 labview/DDM_Station.vi 可在 LabVIEW 2024 中单独运行，换算五项原始计数。此处的温循与寄存器仿真独立运行，未连接实机。</details>
+</section></div>
+</main></div>
+<footer><strong id="status"></strong><span id="source"></span><span id="scope"></span></footer>
+<dialog id="import"><form method="dialog"><button class="x" aria-label="关闭">×</button></form>
+<h2>导入离线快照</h2><p>选择协议后添加文件，也可直接粘贴 HEX 或 JSON。</p>
+<label>协议<select id="protocol"><option value="auto">自动识别</option><option>SFF-8472</option><option>SFF-8636</option><option>CMIS</option></select></label>
+<label id="drop">拖入文件或点击选择<input id="file" type="file" accept=".bin,.rom,.eeprom,.txt,.hex,.json"><small>BIN / HEX / TXT / JSON · 最大 1 MB</small></label>
+<textarea id="paste" aria-label="粘贴数据" placeholder="可粘贴十六进制字节或分页 JSON" maxlength="1048576"></textarea>
+<details><summary>查看文件排列方式</summary>
+<p>SFP 先放完整 256 B A0，再接 A2。两段 128 B 需用 JSON。QSFP 顺序为 lower、00、03，或 lower、00、01、02、03。CMIS 为 lower、00、01、02、11，每段 128 B。</p>
+<p>只采集了部分页时，使用 samples 目录中的 JSON 格式，保留实际页名并删掉缺页。HEX 行地址须从 0000 连续递增。</p></details>
+<p id="error" role="alert"></p><button class="main full" id="parse">解析粘贴内容</button></dialog>
+<dialog id="export"><form method="dialog"><button class="x" aria-label="关闭">×</button></form>
+<h2>导出诊断报告</h2><p>报告包含模块标识。分享前请核对序列号。</p>
+<button class="main full" id="print">打印报告 / 另存为 PDF</button>
+<button class="full" id="csv">下载 CSV 读数与阈值</button>
+<button class="full" id="json">下载 JSON 完整报告（含原始页）</button></dialog>
+<script src="parser.js"></script><script src="demos.js"></script><script src="sim.js"></script><script src="ui.js"></script><script src="sim-ui.js"></script><script src="lab-ui.js"></script>
+</body></html>
