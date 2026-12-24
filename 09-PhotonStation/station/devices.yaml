@@ -1,0 +1,96 @@
+spec: '1.0'
+devices:
+  XYZ:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: PhotonStation,XYZ,SIM1,1.0
+    properties:
+      MOVE:
+        default: '0'
+        getter:
+          q: POS?
+          r: '{}'
+        setter:
+          q: MOVE {:s}
+        specs:
+          type: str
+  OPM:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: PhotonStation,OPM,SIM2,1.0
+    properties:
+      SIM:POW:
+        default: '0'
+        getter:
+          q: MEAS:POW?
+          r: '{}'
+        setter:
+          q: SIM:POW {:s}
+        specs:
+          type: str
+  SMU:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: PhotonStation,SMU,SIM3,1.0
+    properties:
+      SOUR:CURR:
+        default: '0'
+        getter:
+          q: SOUR:CURR?
+          r: '{}'
+        setter:
+          q: SOUR:CURR {:s}
+        specs:
+          type: str
+      SIM:VOLT:
+        default: '0'
+        getter:
+          q: MEAS:VOLT?
+          r: '{}'
+        setter:
+          q: SIM:VOLT {:s}
+        specs:
+          type: str
+  DDM:
+    eom:
+      GPIB INSTR:
+        q: \n
+        r: \n
+    error: ERROR
+    dialogues:
+    - q: '*IDN?'
+      r: PhotonStation,DDM,SIM4,1.0
+    properties:
+      SIM:FRAME:
+        default: '0'
+        getter:
+          q: READ:A2?
+          r: '{}'
+        setter:
+          q: SIM:FRAME {:s}
+        specs:
+          type: str
+resources:
+  GPIB::1::INSTR:
+    device: XYZ
+  GPIB::2::INSTR:
+    device: OPM
+  GPIB::3::INSTR:
+    device: SMU
+  GPIB::4::INSTR:
+    device: DDM
