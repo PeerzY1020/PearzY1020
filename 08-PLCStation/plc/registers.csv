@@ -1,0 +1,52 @@
+﻿零基偏移,功能码,变量名,说明（每项一个寄存器，DINT 仅读低16位）
+0,03,PLC_PRG.State,工步号，参见 states.csv
+1,03,PLC_PRG.Alarm,报警号，0 无报警
+2,03,PLC_PRG.StepTicks,工步扫描计数，50 ms/次
+3,03,PLC_PRG.PartNo,工件流水号
+4,03,PLC_PRG.Good,OK 总数
+5,03,PLC_PRG.Bad,NG 总数
+6,03,PLC_PRG.Aborted,ABORT 总数
+7,03,PLC_PRG.Paused,暂停
+8,03,PLC_PRG.Continuous,连续生产
+9,03,PLC_PRG.Occupied,有工件在站
+10,03,PLC_PRG.Present,产品检测
+11,03,PLC_PRG.Closed,夹紧到位
+12,03,PLC_PRG.Opened,松开到位
+13,03,PLC_PRG.Docked,对接到位
+14,03,PLC_PRG.Home,接口原点
+15,03,PLC_PRG.ClampAxis.Pos,夹具行程，0~1000
+16,03,PLC_PRG.DockAxis.Pos,对接行程，0~1000
+17,03,PLC_PRG.TestRequest,测试请求
+18,03,PLC_PRG.Valid,判定有效
+19,03,PLC_PRG.Passed,判定合格
+20,03,PLC_PRG.OKGate,合格料道选择
+21,03,PLC_PRG.NGGate,不合格料道选择
+22,03,PLC_PRG.Tx,本件 Tx，0.01 dBm，有符号
+23,03,PLC_PRG.ER,本件 ER，0.01 dB
+24,03,PLC_PRG.Errors,本件误码数
+25,03,PLC_PRG.Reason,判定码，0 合格 1 功率 2 消光比 3 误码
+26,03,PLC_PRG.LastNo,末件编号，已分拣
+27,03,PLC_PRG.LastTx,末件 Tx，0.01 dBm，有符号
+28,03,PLC_PRG.LastER,末件 ER，0.01 dB
+29,03,PLC_PRG.LastErrors,末件误码数
+30,03,PLC_PRG.LastReason,末件判定码
+31,03,PLC_PRG.LastTicks,末件扫描数，50 ms/次
+32,03,PLC_PRG.CycleTicks,当前扫描数，50 ms/次
+33,03,PLC_PRG.Route,分拣路径，0 无 1 OK 2 NG
+34,03,PLC_PRG.RequestID,请求序号
+35,03,PLC_PRG.ReplyID,回执序号
+36,03,PLC_PRG.Inject,注入编号，命令号减10
+37,03,PLC_PRG.ProfileID,下件配置，命令号减21
+38,03,PLC_PRG.CurrentProfile,本件配置
+39,03,PLC_PRG.FeedHold,缺料
+40,03,PLC_PRG.CmdSeq,命令计数，等待变化后检查41及42
+41,03,PLC_PRG.LastCmd,末条命令
+42,03,PLC_PRG.CmdStatus,回执，0 无 1 已执行 2 已拦截
+43,03,PLC_PRG.Tick,仿真扫描数
+44,03,PLC_PRG.FaultStep,末次报警所在工步
+45,03,PLC_PRG.ClampAxis.Vel,夹具速度，行程单位/扫描，有符号
+46,03,PLC_PRG.DockAxis.Vel,对接速度，行程单位/扫描，有符号
+47,03,PLC_PRG.ClampCmd,夹紧目标
+48,03,PLC_PRG.DockCmd,对接目标
+49,03,PLC_PRG.Permit.CanTest,梯形图测试许可
+100,06,PLC_PRG.Cmd,仅写，命令号参见 commands.csv

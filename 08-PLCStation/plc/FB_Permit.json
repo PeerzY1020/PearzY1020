@@ -1,0 +1,60 @@
+{
+  "name": "FB_Permit",
+  "declaration": "FUNCTION_BLOCK FB_Permit\nVAR_INPUT\n    PartHere, Clamped, Coupled, Healthy, Paused, AtHome, Valid, Pass : BOOL;\nEND_VAR\nVAR_OUTPUT\n    CanTest, ToOK, ToNG : BOOL;\nEND_VAR",
+  "ladder": {
+    "rungs": [
+      {
+        "when": {
+          "and": [
+            "PartHere",
+            "Clamped",
+            "Coupled",
+            "Healthy",
+            "NOT Paused"
+          ]
+        },
+        "then": [
+          {
+            "coil": "CanTest"
+          }
+        ]
+      },
+      {
+        "when": {
+          "and": [
+            "PartHere",
+            "Clamped",
+            "AtHome",
+            "Healthy",
+            "NOT Paused",
+            "Valid",
+            "Pass"
+          ]
+        },
+        "then": [
+          {
+            "coil": "ToOK"
+          }
+        ]
+      },
+      {
+        "when": {
+          "and": [
+            "PartHere",
+            "Clamped",
+            "AtHome",
+            "Healthy",
+            "NOT Paused",
+            "Valid",
+            "NOT Pass"
+          ]
+        },
+        "then": [
+          {
+            "coil": "ToNG"
+          }
+        ]
+      }
+    ]
+  }
+}

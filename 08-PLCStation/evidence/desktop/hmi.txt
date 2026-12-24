@@ -1,0 +1,28 @@
+PASS ready
+PASS #replay enabled
+PASS read-only replay
+PASS [data-part="7"] enabled
+PASS jump to aborted part
+PASS #play enabled
+PASS playback advances
+PASS #play enabled
+PASS NG filter
+PASS [data-part="3"] enabled
+PASS #live enabled
+PASS back to live
+PASS [data-n="1"] enabled
+PASS auto test
+PASS [data-n="3"] enabled
+PASS pause
+PASS [data-n="4"] enabled
+PASS resume and complete
+PASS [data-n="13"] enabled
+PASS injection
+PASS [data-n="1"] enabled
+PASS timeout alarm
+PASS reset inhibited
+PASS [data-n="7"] enabled
+PASS [data-n="6"] enabled
+PASS ordered reset
+PASS abort record
+PASS mobile document width

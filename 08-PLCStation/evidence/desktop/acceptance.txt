@@ -1,0 +1,15 @@
+PASS FC03 / FC06, invalid address and illegal command
+PASS Empty feed: no phantom part
+PASS Paused timer and axes, test request inhibited
+PASS Resume and OK bin, signed Tx and handshake
+PASS NG bin reason 1
+PASS NG bin reason 3
+PASS E101 latched, reset blocked, ordered recovery, isolated part
+PASS E102 latched, reset blocked, ordered recovery, isolated part
+PASS E103 latched, reset blocked, ordered recovery, isolated part
+PASS E104 latched, reset blocked, ordered recovery, isolated part
+PASS E105 latched, reset blocked, ordered recovery, isolated part
+PASS Continuous feed and stop after current part
+PASS Observed production steps and mutual exclusion across samples
+States [0, 10, 15, 18, 20, 30, 40, 50, 60, 70, 75, 80, 90, 95, 96]
+Final registers [10, 0, 0, 10, 3, 2, 5, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 65383, 449, 0, 0, 10, 65383, 449, 0, 0, 188, 0, 0, 7, 7, 0, 1, 1, 0, 37, 5, 1, 2023, 40, 0, 0, 0, 0, 0]

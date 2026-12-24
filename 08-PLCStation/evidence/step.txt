@@ -1,0 +1,79 @@
+PLC_PRG.Tick = DINT#12
+PLC_PRG.State = INT#10
+PLC_PRG.StepTicks = INT#0
+PLC_PRG.Alarm = INT#0
+PLC_PRG.PartNo = DINT#0
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#0
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#0
+
+PLC_PRG.Tick = DINT#44
+PLC_PRG.State = INT#20
+PLC_PRG.StepTicks = INT#8
+PLC_PRG.Alarm = INT#0
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#390
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1
+
+PLC_PRG.Tick = DINT#49
+PLC_PRG.State = INT#20
+PLC_PRG.StepTicks = INT#8
+PLC_PRG.Alarm = INT#0
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = TRUE
+PLC_PRG.ClampAxis.Pos = INT#390
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1
+
+PLC_PRG.Tick = DINT#54
+PLC_PRG.State = INT#20
+PLC_PRG.StepTicks = INT#13
+PLC_PRG.Alarm = INT#0
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#540
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1
+
+PLC_PRG.Tick = DINT#56
+PLC_PRG.State = INT#90
+PLC_PRG.StepTicks = INT#0
+PLC_PRG.Alarm = INT#101
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#540
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1
+
+PLC_PRG.Tick = DINT#58
+PLC_PRG.State = INT#90
+PLC_PRG.StepTicks = INT#0
+PLC_PRG.Alarm = INT#101
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#540
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#2
+
+PLC_PRG.Tick = DINT#59
+PLC_PRG.State = INT#90
+PLC_PRG.StepTicks = INT#0
+PLC_PRG.Alarm = INT#101
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#540
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1
+
+PLC_PRG.Tick = DINT#89
+PLC_PRG.State = INT#10
+PLC_PRG.StepTicks = INT#0
+PLC_PRG.Alarm = INT#0
+PLC_PRG.PartNo = DINT#1
+PLC_PRG.Paused = FALSE
+PLC_PRG.ClampAxis.Pos = INT#0
+PLC_PRG.DockAxis.Pos = INT#0
+PLC_PRG.CmdStatus = INT#1

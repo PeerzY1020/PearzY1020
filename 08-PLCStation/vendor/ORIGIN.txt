@@ -1,0 +1,9 @@
+codesys-mcp-toolkit 2.16.1
+https://github.com/johannesPettersson80/codesys-mcp-toolkit
+626f7bc92cda58ec00eed6ec70e5f2f959b88c0b
+MIT, see LICENSE and licenses/
+watcher/ copied from the above revision
+dist/cli.mjs bundled from dist/cli.js via esbuild (node22, ESM, minified, createRequire shim).
+Only the stdio/--no-viewer/--no-shared integration is used here. No global MCP registration.
+CODESYS reference
+https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_testing_in_simulation_mode.html

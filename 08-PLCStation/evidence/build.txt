@@ -1,0 +1,29 @@
+Application Application (paths are relative to it):
+PLC_PRG  [program]
+Taskkonfiguration  [task_config]
+  MainTask  [task]
+    PLC_PRG  [task_call]
+Library Manager  [library_manager]
+FB_Permit  [function_block] [non-ST]
+FB_Axis  [function_block]
+
+list_tasks
+MainTask: Cyclic, interval t#50ms, priority 1; calls PLC_PRG
+
+compile
+Build: 0 error(s), 0 warning(s).
+Note: CODESYS only compiles POUs reachable from a task; unreferenced POUs are not checked. Checked every POU, including those no task calls. Code generated.
+
+codesys_sim_start
+CODESYS simulation: application run. The project is locked until codesys_sim_stop.
+
+codesys_sim_read
+PLC_PRG.State = INT#0
+PLC_PRG.Tick = DINT#7
+PLC_PRG.Cmd = INT#0
+PLC_PRG.ClampAxis.Pos = INT#0
+PLC_PRG.Present = FALSE
+PLC_PRG.Permit.CanTest = FALSE
+
+codesys_sim_stop
+CODESYS simulation: not running.
