@@ -54,7 +54,7 @@
     "fault_shift_um": 0.85
   },
   "source": {
-    "source": "input/upstream/independent.csv",
+    "source": "../01/independent.csv",
     "sha256": "ed636d266174561eb1fa2e82bc9c8e3ef257c0f7b00f177f3f1d471975a576b4",
     "plan": {
       "preselected": "hybrid",

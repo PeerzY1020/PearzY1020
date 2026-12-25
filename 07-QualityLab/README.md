@@ -1,7 +1,5 @@
 # 07 光模块制造工艺 DOE 与 SPC 质量分析系统
 
-打开 `index.html` 可查看固化偏移损耗仿真，包含 DOE 与 SPC 分析。
-
 ![07 光模块制造工艺 DOE 与 SPC 质量分析系统](preview.png)
 
 双击 [index.html](index.html) 或 run.cmd。看板、图表和试算均可离线使用。单独复制本目录也能运行，下载原始数据时需保留 input 和 data 子目录。项目采用仿真数据，未连接产线、量具或固化设备。
@@ -24,7 +22,7 @@
 
 **没有足够依据放行。** 调整后第 7、20、24、26、33、84、85 组出现极差信号，第 20 和 33 组还出现均值信号。前 50 组已有异常，后续控制限只供诊断。应先看这些组的终检值和位置残差，区分偶发装配偏差与损耗偏态导致的误报。500 件零超限无法推出长期零缺陷。
 
-## 查看批次和追溯读数
+## 面试演示顺序
 
 进入“验证总览”，选择“仿真批次”后回放损耗子组。可切换 X̄ 均值和 R 极差。拖进度条到第 20 组，点击“追溯本组”查看 5 件读数。窄屏先点“参数与操作”打开侧栏。回放和模型试算均不改动原始数据。
 
@@ -35,10 +33,8 @@
 
 ## 输入与物理假设
 
-07 号使用的 input/upstream/independent.csv 和 plan.json 来自早期 PhotonLab 01 的独立仿真数据，并非当前 01 号的联调结果。
-
-- [source01.py](source01.py) 读取 [独立仿真数据](input/upstream/independent.csv)。选取 hybrid、读数预算 200、样本号 20000 至 20999 的全部 1,000 件。如存在寻峰失败或编号缺失，程序中止，不从成功件里另行抽样。
-- 依据早期仿真的种子 412000 + case 还原目标坐标。实际终点减去目标得到 rx、ry、rz。对照原损耗的最大绝对误差低于 5.1×10⁻⁹ dB。数据路径、摘要值及寻峰计划见 [origin.json](input/origin.json)。
+- [source01.py](source01.py) 只读相邻的 PhotonLab/01/independent.csv。选取 hybrid、读数预算 200、样本号 20000 至 20999 的全部 1,000 件。如存在寻峰失败或编号缺失，程序中止，不从成功件里另行抽样。
+- 依据 01 的种子 412000 + case 还原目标坐标。实际终点减去目标得到 rx、ry、rz。对照原损耗的最大绝对误差低于 5.1×10⁻⁹ dB。数据路径、摘要值及寻峰计划见 [origin.json](input/origin.json)。
 - 模型沿用 01 的波长 λ = 1.31 μm、束腰半径 w = 4.6 μm。A 是固化前的横向预偏，B 是轴向装配偏差，C 是角度偏差，D 是正向横移。角度 θ = C/1000，单位 rad。用等效力臂 180 μm 模拟倾斜引起的横移。
 
 ```text
@@ -69,8 +65,6 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 - 先指定低位移配方 D = 0.35 μm，B、C 归零。以 0.01 μm 为步长[扫描 A](data/offset_scan.csv)，选择拟合损耗最低的 −0.35 μm。其余三项是预设工艺选择。验证批使用物理公式和散差，不用拟合值替代读数。
 - 样本 20000 至 20499 用于前后配对，20500 至 20999 用于故障与撤销对照。各对共享同一件寻峰残差、装配扰动与噪声。模拟顺序按样本号排列，无真实生产时间或班次信息。
 
-固化预偏的试验设计与交互作用图。
-
 ![DOE 交互作用](doe.png)
 
 ## SPC、能力和量具
@@ -83,10 +77,6 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 - 固化位移自设教学规格 0.05 至 0.65 μm。双侧 Cpk = min(Cpu, (均值 − LSL) / (3σ))。控制限与规格限分别计算。Cpk 1.55 只描述调整后的位移。
 - 两套量具各 10 件、3 人、3 轮，轮内打乱人员和零件的测量顺序。交叉随机效应 ANOVA 保留零件与人员交互，负方差分量截为零，原始值留在 summary.json。重复性取残差标准差，再现性合并人员、交互方差后开方。
 - %GR&R = 100 × 量具标准差 / 总标准差，ndc = max(1, floor(1.41 × 零件间标准差 / 量具标准差))。项目演示条件为 %GR&R < 10% 且 ndc ≥ 5。损耗为 4.23%、33 类，位移为 2.65%、53 类。选件覆盖 0.03 至 0.23 dB 和 0.10 至 0.60 μm，跨度影响占比。实物还需核查偏倚、线性、长期稳定性和选件代表性。
-
-工艺控制图示例。
-
-![SPC 控制图](control.png)
 
 ## 异常复盘
 
@@ -101,7 +91,10 @@ Windows 本机在本目录运行以下命令。使用 Python 3.12 和 [锁定依
 ```powershell
 .\run.cmd rebuild
 .\run.cmd test
-
+# 在完整工作区内，从 01 重新提取输入并更新总入口
+..\..\run.cmd 07
+# 可选，使用本机 npm 缓存的 Chrome DevTools MCP 和独立 Chrome 配置验收
+.\verify-ui.ps1
 ```
 
 如需在其他环境复跑，可执行以下命令。
@@ -109,7 +102,6 @@ Windows 本机在本目录运行以下命令。使用 Python 3.12 和 [锁定依
 ```powershell
 uv venv --python 3.12
 uv pip install -r requirements.txt
-.\.venv\Scripts\python.exe -X utf8 -B source01.py
 .\.venv\Scripts\python.exe -X utf8 -B build.py
 .\.venv\Scripts\python.exe -X utf8 -B test_quality.py
 ```
@@ -117,7 +109,7 @@ uv pip install -r requirements.txt
 [analyze_csv.py](analyze_csv.py) 可独立分析其他有序 CSV。必须包含唯一 case、从 1 连续编号的 group、每组 1 至 5 的 within，以及指定数值列。支持 26 至 1000 组，至少 25 组建限，并留出监测组。仅支持上限或双侧规格。默认量具未审核，只有确有量具评审依据时才加 --msa-approved。输出 JSON，--out 不覆盖已有文件。下例用本项目已完成模拟量具分析的位移数据。
 
 ```powershell
-.\.venv\Scripts\python.exe -B -X utf8 analyze_csv.py data/after.csv --column cure_read_um --ref 50 --lsl 0.05 --usl 0.65 --msa-approved
+& 'E:\OptoTools\Python312\Scripts\python.exe' -B -X utf8 analyze_csv.py data/after.csv --column cure_read_um --ref 50 --lsl 0.05 --usl 0.65 --msa-approved
 ```
 
 修改模型或随机种子后，测试中的基准数值及本说明的结论需要重新核对。看板对应固定的四因素设计和每批 500 件，外部 CSV 分析结果单独输出。
@@ -127,3 +119,4 @@ uv pip install -r requirements.txt
 - [NIST 三水平全因子设计](https://www.itl.nist.gov/div898/handbook/pri/section3/pri339.htm)
 - [NIST 均值图与极差图](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm)
 - [NIST 过程能力和单侧规格](https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm)
+- [Chrome DevTools MCP 官方仓库](https://github.com/ChromeDevTools/chrome-devtools-mcp)

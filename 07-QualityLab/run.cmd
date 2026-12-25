@@ -11,7 +11,8 @@ goto python
 :test
 set "TASK=test_quality.py"
 :python
-set "PY=.venv\Scripts\python.exe"
+set "PY=E:\OptoTools\Python312\Scripts\python.exe"
+if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
 if exist "%PY%" goto local
 where uv.exe >nul 2>&1
 if errorlevel 1 goto system
