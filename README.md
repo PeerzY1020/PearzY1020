@@ -16,6 +16,8 @@
 
 下载并解压仓库后，直接双击 `05-DDM/DDM-Lab.html`、`06-LIV/LIV-Lab.html` 或 `07-QualityLab/index.html` 即可查看，无需安装环境。
 
+本轮外部项目和数据集的检索结果见 [REFERENCE_PROJECTS_AND_DATASETS.md](REFERENCE_PROJECTS_AND_DATASETS.md)。
+
 ## 项目图集
 
 | 01 · 自动耦合回放 | 03 · Zemax POP 光斑 |
@@ -25,3 +27,4 @@
 | 05 · LabVIEW 寄存器换算 | 08 · CODESYS 分拣互锁 |
 |:---:|:---:|
 | [![05 · LabVIEW 寄存器换算](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/05-DDM/labview/panel.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/05-DDM) | [![08 · CODESYS 分拣互锁](https://raw.githubusercontent.com/PeerzY1020/PeerzY1020/main/08-PLCStation/evidence/FB_Permit.png)](https://github.com/PeerzY1020/PeerzY1020/tree/main/08-PLCStation) |
+
