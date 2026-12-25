@@ -1,0 +1,57 @@
+import csv
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+import analyze
+
+
+class ZemaxModelTests(unittest.TestCase):
+    def test_nominal_and_gaussian_limits(self):
+        self.assertAlmostEqual(float(analyze.eta()), 1.0, places=12)
+        self.assertAlmostEqual(float(analyze.eta(rx_um=2)), np.exp(-(2 / 5.2) ** 2), places=12)
+
+    def test_vectorized_samples_are_finite_and_physical(self):
+        z = np.linspace(-100, 100, 401)
+        value = analyze.eta(z_um=z)
+        self.assertEqual(value.shape, z.shape)
+        self.assertTrue(np.isfinite(value).all())
+        self.assertTrue(((value > 0) & (value <= 1)).all())
+
+    def test_invalid_optical_domains_are_rejected(self):
+        cases = ({'nm': 0}, {'nm': float('nan')}, {'n': 1}, {'wi': 0},
+                 {'wf': -1}, {'gx_deg': float('inf')},
+                 {'z_um': np.array([0.0, np.nan])})
+        for kwargs in cases:
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                analyze.eta(**kwargs)
+
+    def test_fixed_plane_spectrum_matches_existing_pop(self):
+        _, rows = analyze.spectrum_design()
+        fixed = [r for r in rows if r[4] == 'fixed_1550']
+        self.assertEqual(len(fixed), 5)
+        self.assertLess(max(abs(float(r[7]) - float(r[8])) for r in fixed), 0.005)
+
+    def test_refocus_is_explicit_model_counterfactual(self):
+        _, rows = analyze.spectrum_design()
+        refocused = [r for r in rows if r[4] == 'refocused']
+        self.assertEqual(len(refocused), 5)
+        self.assertTrue(all(float(r[7]) >= 0.999999 for r in refocused))
+        self.assertTrue(all(r[8] == '' and r[9] == '' for r in refocused))
+
+    def test_correlated_ensemble_is_repeatable_and_bounded(self):
+        args = (1530, 1.5009018872631796, 5.15, 5.15, False)
+        first = analyze.correlated_tolerance(*args, seed=99, N=5000)
+        second = analyze.correlated_tolerance(*args, seed=99, N=5000)
+        self.assertEqual(first, second)
+        self.assertEqual([r[0] for r in first], [-.75, -.5, 0., .5, .75])
+        self.assertTrue(all(0 <= r[9] <= 1 for r in first))
+        self.assertTrue(all(r[10] <= r[9] <= r[11] for r in first))
+
+
+if __name__ == '__main__':
+    unittest.main()

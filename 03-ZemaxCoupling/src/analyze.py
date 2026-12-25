@@ -16,6 +16,11 @@ def export(name,cols,rows):
         w=csv.writer(f);w.writerow(cols.split()); w.writerows(rows)
 def eta(rx_um=0,ry_um=0,sx_um=0,sy_um=0,z_um=0,gx_deg=0,gy_deg=0,gap_um=0,
         nm=1550,n=n0,wi=5.2,wf=5.2,details=False,fixed=False):
+    vals=(rx_um,ry_um,sx_um,sy_um,z_um,gx_deg,gy_deg,gap_um,nm,n,wi,wf)
+    if not all(np.isfinite(v).all() for v in vals):
+        raise ValueError('Optical inputs must be finite')
+    if nm<=0 or n<=1 or wi<=0 or wf<=0:
+        raise ValueError('Wavelength and mode radii must be positive, refractive index must exceed 1')
     # Ray coordinate (height, n*angle). P(f+z) L P(gap+2t/n) L P(f).
     k=2*np.pi/(nm*.001)
     power=(n-1)/R
@@ -40,7 +45,55 @@ def eta(rx_um=0,ry_um=0,sx_um=0,sy_um=0,z_um=0,gx_deg=0,gy_deg=0,gap_um=0,
     if details:return (v,a.real**-.5,-q.real,np.sqrt(2*q.imag/k))
     return np.clip(v,1e-300,1.)
 def loss(**kw):return -10*np.log10(eta(**kw))
+
+def spectrum_design():
+    """Compare the existing fixed image plane with wavelength-by-wavelength refocus.
+
+    Focus shifts are sampled from the existing 35-case POP wavelength sweep.
+    Correlation coefficients are design scenarios, not measured process data.
+    """
+    rows=[r for r in pop.values() if r['case'].startswith('W') and r['end']=='6' and r['pol']=='False']
+    if len(rows)!=5:raise ValueError(f'Expected five unpolarized POP wavelength cases, found {len(rows)}')
+    cases=[]
+    for r in rows:
+        nm=float(r['nm']);index=float(r['index']);wi=float(r['radius_um']);
+        focus=float(eta(nm=nm,n=index,wi=wi,wf=wi,details=True)[2])
+        cases.append((r['case'],nm,index,wi,focus,float(r['Z_um']),float(r['receiver'])))
+    out=[]
+    for case,nm,index,wi,focus,pop_z,pop_eta in cases:
+        for policy,z_cmd in [('fixed_1550',0.0),('refocused',focus)]:
+            # z_um is the commanded image-plane displacement from the 1550 nm plane.
+            pred=float(eta(z_um=z_cmd,nm=nm,n=index,wi=wi,wf=wi))
+            measured=pop_eta if policy=='fixed_1550' else ''
+            delta=(pred-pop_eta)*100 if policy=='fixed_1550' else ''
+            out.append([case,nm,index,wi,policy,z_cmd,focus,pred,measured,delta])
+            if policy=='fixed_1550' and abs(pred-pop_eta)>.005:
+                raise AssertionError(f'{case}: fixed-plane POP crosscheck differs by {(pred-pop_eta)*100:.3f} pp')
+            if policy=='refocused' and pred<.999999:
+                raise AssertionError(f'{case}: focus correction did not recover modal overlap')
+    return cases,out
+
+def correlated_tolerance(nm,index,wi,wf,fixed,seed=15502026,N=30000):
+    """Pair X/Y source and receiver errors with stated correlation scenarios."""
+    sigma=np.array([.42,.42,.28,.28,7.,.25,.25,50.])
+    rng=np.random.default_rng(seed);base=rng.standard_normal((N,8))
+    result=[]
+    for rho in (-.75,-.5,0.,.5,.75):
+        z=base.copy()
+        for receiver,source in ((0,2),(1,3)):
+            z[:,receiver]=rho*z[:,source]+np.sqrt(1-rho*rho)*z[:,receiver]
+        args=dict(zip(keys,(z*sigma).T))
+        L=loss(**args,nm=nm,n=index,wi=wi,wf=wf,fixed=fixed)
+        p=float(np.mean(L<=.5)); b=1.96**2/N; cen=(p+b/2)/(1+b); err=np.sqrt(b*(p*(1-p)+b/4))/(1+b)
+        result.append([rho,N,seed,float(L.mean()),*map(float,np.percentile(L,[50,90,95,99])),float(np.mean(L<=.2)),p,cen-err,cen+err])
+    return result
+
 def go():
+    if abs(eta()-1)>1e-12:raise AssertionError('Nominal mode overlap must be unity')
+    for kw in ({'nm':0},{'nm':float('nan')},{'n':1},{'wi':0},{'wf':-1},{'gx_deg':float('inf')}):
+        try:eta(**kw)
+        except ValueError:pass
+        else:raise AssertionError(f'Invalid optical input was accepted: {kw}')
     check=[]; wavelengths=[]
     for name,r in pop.items():
         if r['end']!='6' or r['pol']=='True':continue
@@ -51,6 +104,10 @@ def go():
         if name=='nominal' or name.startswith('W'): wavelengths.append([nm,w*2,n,focus,waist,radius,float(r['wx_um']),v,obs])
     export('crosscheck','case POP overlap delta_pp POP_radius_um q_radius_um',check)
     export('wavelength','nm MFD_um index focus_shift_um waist_um fixed_radius_um POP_radius_um eta_model eta_POP',sorted(wavelengths))
+    wave_cases,spectrum=spectrum_design()
+    export('spectrum_design','case nm index MFD_um policy image_shift_um focus_shift_um eta_model eta_POP delta_pp',spectrum)
+    corr_rows=correlated_tolerance(*wave_cases[2][1:4],5.2,False)
+    export('correlated_mc','rho N seed mean_dB P50 P90 P95 P99 P_le_02 P_le_05 CI95_lo CI95_hi',corr_rows)
     print(sorted(check,key=lambda l:-abs(l[3]))[:6])
     limits=[]; curves=[]
     for key,bound in zip(keys+['fixed_gap_um','pointing_mrad'],[6,6,6,6,120,5,5,200,120,1.5]):
@@ -98,6 +155,13 @@ def go():
     assert abs(num-eta(1,-1,z_um=15,gx_deg=.5))<1e-10
     assert abs(eta(2)-np.exp(-(2/5.2)**2))<1e-12
     assert abs(eta(z_um=50)-1/(1+(50/(k*5.2**2))**2))<1e-12
+    # Linear-optics composition check. A and B ray matrices must conserve determinant.
+    for dz in (-120.,-50.,0.,50.,120.):
+        for dg in (-200.,0.,200.):
+            d=D0+2400/n0+dg;u=F+dz-(dg if True else 0.)
+            aa1=1-d*(n0-1)/R;cc=-(n0-1)/R*(1+aa1)
+            aa=aa1+u*cc;bb=aa*F+d+u*aa1;dd=cc*F+aa1
+            assert abs(aa*dd-bb*cc-1)<1e-12
     print('Numerical integral',num,'nominal dB',-10*np.log10(T0))
 def fn_single(key,sd,fixed):
     return loss(**{key:sd},fixed=fixed)

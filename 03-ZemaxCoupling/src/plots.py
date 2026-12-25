@@ -4,6 +4,7 @@ mpl.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.ticker import PercentFormatter
+from scipy.ndimage import center_of_mass
 import gzip
 figdir=root/'figures'
 ink='#13334a';teal='#007d79';blue='#245cb0';gold='#cb542b';muted='#567186'
@@ -32,6 +33,30 @@ def plot_single(a,key,xlim,crit,title,xlab,pts,pk):
     if pts:mark(a,pts,pk)
     a.set_xlim(-xlim,xlim)
     a.text(.5,.12,'±'+format(crit,'.3f')+'  /  0.5 dB',transform=a.transAxes,ha='center',color=ink,fontsize=10)
+fig,a,b=init(3.5)
+z=np.linspace(0,2*F+2400+D0,1200)
+zr=np.pi*5.2**2/1.55
+zz=np.minimum(z,z[-1]-z)
+q=F+1j*zr
+q=1/(1/q-1/F)
+w=np.where(zz<F,5.2*np.sqrt(1+(zz/zr)**2),np.sqrt(-1.55/np.pi/(1/(q+np.minimum(zz-F,1200)/n0+np.maximum(zz-F-1200,0))).imag))
+a.fill_between(z/1000,-w,w,color='#d8f1ed')
+for sign in [1,-1]:
+    a.plot(z/1000,sign*w,color=teal,lw=1.7)
+    a.scatter([4,5.2,5.2+D0/1000,6.4+D0/1000],sign*np.array([float(pop['S'+str(j)]['wx_um']) for j in range(2,6)]),color=gold,s=18,zorder=4)
+for x in (4,5.2+D0/1000):a.axvspan(x,x+1.2,color=blue,alpha=.13)
+a.text(8.4,0,'准直段',va='center',ha='center')
+opt(a,'光束包络与 POP 采样点','距发射端面 (mm)','光束半径  ±w (µm)')
+a.set_xlim(0,z[-1]/1000);a.set_ylim(-450,450)
+M=np.loadtxt(root/'zemax_raw'/'POP_1550.txt',encoding='utf-16',skiprows=16)
+iy,ix=np.unravel_index(M.argmax(),M.shape)
+M=M[iy-29:iy+30,ix-29:ix+30]/M.max()
+b.grid(False)
+im=b.imshow(M,extent=(-18.4375,18.4375,-18.4375,18.4375),origin='lower',cmap='magma',interpolation='bilinear')
+b.add_patch(plt.Circle((0,0),5.2,fc='none',ec='white',ls='--',lw=1.3))
+fig.colorbar(im,ax=b,shrink=.86,label='归一化辐照度')
+opt(b,'像面光斑  /  Zemax POP','X (µm)','Y (µm)')
+save('01_Beam')
 fig,a,b=init()
 plot_single(a,'rx_um',6,1.764,'接收端横移  /  X 与 Y 曲线重合','单轴偏移 (µm)',['X1','X2','X4'],'X_um')
 plot_single(b,'z_um',120,38.288,'接收端离焦  /  沿光轴移动','端面轴向偏移 (µm)',['Z-50','Z-20','Z20','Z50'],'Z_um')
@@ -79,3 +104,24 @@ for ax,j,title,ylab in [(a,3,'最佳焦面相对标称端面的移动量','近�
     ax.set_xticks([1310,1390,1490,1550,1610])
 a.axhline(0,c=muted,lw=.8);b.yaxis.set_major_formatter(PercentFormatter(1,0))
 save('06_Spectrum')
+
+# Existing publication palette and typography, extended for correlation scenarios.
+rows=list(csv.DictReader((data/'spectrum_design.csv').open(encoding='utf-8-sig')))
+corr=list(csv.DictReader((data/'correlated_mc.csv').open(encoding='utf-8-sig')))
+fig,a,b=init(3.35)
+waves=sorted({float(r['nm']) for r in rows})
+fixed=[next(r for r in rows if float(r['nm'])==nm and r['policy']=='fixed_1550') for nm in waves]
+refocused=[next(r for r in rows if float(r['nm'])==nm and r['policy']=='refocused') for nm in waves]
+a.plot(waves,[float(r['eta_model']) for r in fixed],'-o',c=teal,label='固定像面 · 复场模型')
+a.scatter(waves,[float(r['eta_POP']) for r in fixed],marker='D',s=34,c=gold,label='固定像面 · Zemax POP',zorder=4)
+a.plot(waves,[float(r['eta_model']) for r in refocused],'--',c=blue,label='重调焦 · 模型情境')
+opt(a,'色散焦移后的模式耦合','工作波长 (nm)')
+a.set_xticks(waves);a.yaxis.set_major_formatter(PercentFormatter(1,0));a.set_ylim(.78,1.02);a.legend(loc='lower left')
+rho=np.array([float(r['rho']) for r in corr]);p=np.array([float(r['P_le_05']) for r in corr])
+lo=p-np.array([float(r['CI95_lo']) for r in corr]);hi=np.array([float(r['CI95_hi']) for r in corr])-p
+b.errorbar(rho,p,yerr=np.array([lo,hi]),fmt='o-',color=blue,ecolor=muted,capsize=3)
+b.axhline(.95,color=gold,ls='--',lw=1.1,label='95% 通过目标')
+b.set_xticks(rho);b.yaxis.set_major_formatter(PercentFormatter(1,0));b.set_ylim(.93,1.003)
+opt(b,'装配横移相关性情境','发射 / 接收横移相关系数 ρ','≤ 0.5 dB 的样本比例')
+b.legend(loc='lower left')
+save('07_Correlation_Spectrum')

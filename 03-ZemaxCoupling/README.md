@@ -1,18 +1,14 @@
 # 基于 Zemax 的光模块耦合光路设计与公差分析
 
-聚焦 1550 nm 耦合公差分析，包含 35 组 POP 仿真与 10 万次蒙特卡罗模拟。
+本仓库归档 Zemax 光模块耦合光路设计与公差分析资料。先读 Report.pdf 了解结论，再打开 model/SMF1550.zmx 与同目录 POP_nominal.CFG、POP_fresnel.CFG 复现模型，原始数据与脚本见 data 和 src 目录。
 
-![基于 Zemax 的光模块耦合光路设计与公差分析](figures/02_Position.png)
+![OpticStudio 1550 nm 双透镜光路](figures/00_Zemax.png)
 
-光路模型见 [SMF1550.zmx](model/SMF1550.zmx)，物理光学传播设置保存在同目录的 POP_nominal.CFG 和 POP_fresnel.CFG。
+![Zemax POP 接收面光斑](figures/01_Zemax_POP.png)
 
-OpticStudio 直接导出的 1550 nm 双透镜光路截面。
+![光路采样面与 POP 校核工况](figures/01_Beam.png)
 
-![1550 nm 光路截面](figures/00_Zemax.png)
-
-1550 nm 标称工况下接收端辐照度的 Zemax POP 截图，放大 16 倍显示，对应 20 µm × 20 µm 视野。
-
-![Zemax POP 接收端辐照度](figures/01_Zemax_POP.png)
+![跨波长焦移及装配相关性情境分析](figures/07_Correlation_Spectrum.png)
 
 ## 复算
 
@@ -31,20 +27,33 @@ OpticStudio 直接导出的 1550 nm 双透镜光路截面。
 | data/wavelength.csv | 光谱、焦移与固定端面模式效率 |
 | data/budget.csv、sensitivity.csv | 各项标准差与逐项去除误差的对比 |
 | data/mc_summary.csv | 五组分位数和 Wilson 区间 |
-| data/mc_samples.csv.gz | 复算生成的 10 万行标准正态样本，乘 budget 对应标准差还原，各方案损耗以 dB 记录 |
-| src/build.py、pop.py | MCP 独立实例中的 ZOS-API 脚本 |
+| data/mc_samples.csv.gz | 10 万行标准正态样本，乘 budget 对应标准差还原，各方案损耗以 dB 记录 |
+| data/spectrum_design.csv | 五个波长的固定像面 POP 复核，以及按复场模型计算的重调焦情境 |
+| data/correlated_mc.csv | 接收端与发射端横向误差相关系数 -0.75 至 0.75 的 Monte Carlo 情境分析 |
+| figures/07_Correlation_Spectrum.png | 色散焦移、固定像面耦合和相关性情境的结果图 |
+| src/analyze.py | ABCD 近轴传输与复高斯场重叠解析模型、POP 对照和容差分析 |
+| tests/test_model.py | 光束极限、输入域、向量化、POP 复核及相关 Monte Carlo 单测 |
+| src/build.py、pop.py | MCP 独立实例中的 OpticStudio ZOS-API 与 POP 脚本 |
 
-**MCP**    stdio / standalone / https://github.com/webworn/zemax-mcp-server/tree/d3a4467b6ca509e4ab82b3e3a33f6f95a6eb6e48  
-**Python**    3.12 / uv / Windows / Microsoft YaHei  
+**MCP**    stdio / standalone / https://github.com/webworn/zemax-mcp-server/tree/d3a4467b6ca509e4ab82b3e3a33f6f95a6eb6e48
+
+**Python**    3.12 / uv / Windows / Microsoft YaHei
 **环境**    首次运行需联网获取依赖，-Zemax 通过项目内客户端临时调用 zemax_eval。
 
 **POP**    S1 → S6 / Gaussian Waist / 512 × 512 / 0.32 mm / 5.2 µm / 1 W / 1550 nm。CFG 在物理光学传播分析的设置中加载。
 
 **口径**    gx、gy 为接收轴倾斜在 X、Y 平面的方向分量。gx 对应 POP TiltAboutY。各分量标准差为假设值。
 
-## 公差仿真结果
+## 色散与装配相关性
 
-用 Zemax 与 Python 完成 1550 nm 单模耦合仿真，经 35 组工况校核 POP 模型并跑 10 万样本蒙特卡罗。共架下收紧横向、轴向与角度误差，0.5 dB 仿真通过率由 74.40% 升至 99.62%，非实测。
+`data/spectrum_design.csv` 基于已有 W2–W6 五个 POP 波长工况（1310、1490、1530、1570、1610 nm）校核固定像面复场模型，模型与 POP 模态耦合效率最大相差 0.44 个百分点。表中 `refocused` 行是模型计算的重调焦情境，因当前 ZOS-API 数据不含重新移动像面后的计算记录，其 POP 列留空；1310 nm 近轴焦移约为 −46.6 µm，仅属模型预测，不能作为额外 POP 验证。
+
+`data/correlated_mc.csv` 固定 1530 nm 设计波长、目标误差预算、30,000 个样本及随机种子 15502026，改变发射与接收端 X/Y 横移的相关系数 ρ。ρ=0 对应现有独立正态假设，ρ 为正或负是热漂与共架装配的情境参数，并非产线实测值。通过率采用 Wilson 95% 区间，具体样本与预算见 CSV。
+
+复核命令为 `python -X utf8 -m unittest discover -s tests -v`。完整更新分析表运行 `python -X utf8 src/analyze.py`。固定像面跨波长误差超过 0.5 个百分点时，分析会失败退出。
+## 简历项目描述（仿真）
+
+用 Zemax 与 Python 完成 1550 nm 单模耦合仿真，经 35 组工况校核 POP 模型并跑 10 万样本蒙特卡洛。共架下收紧横向、轴向与角度误差，0.5 dB 仿真通过率由 74.40% 升至 99.62%，非实测。
 
 ## 参考资料
 
