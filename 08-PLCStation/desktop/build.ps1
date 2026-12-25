@@ -9,7 +9,7 @@ $app=Join-Path $work 'app'
 $null=New-Item -ItemType Directory -Path $app,"$app\evidence","$app\plc","$app\engine"
 Copy-Item -LiteralPath $node,'web','vendor','station.mjs','desktop/node-LICENSE.txt' -Destination $app -Recurse
 Copy-Item -LiteralPath 'evidence/trace.csv','evidence/records.csv' -Destination "$app\evidence"
-Copy-Item -LiteralPath 'engine/mcp.mjs','engine/gateway.mjs' -Destination "$app\engine"
+Copy-Item -LiteralPath 'engine/mcp.mjs','engine/gateway.mjs','engine/watchdog.mjs' -Destination "$app\engine"
 Copy-Item -LiteralPath 'plc/Station08.project' -Destination "$app\plc"
 Copy-Item -LiteralPath "$Sdk\lib\net462\Microsoft.Web.WebView2.WinForms.dll","$Sdk\lib\net462\Microsoft.Web.WebView2.Core.dll","$Sdk\runtimes\win-x64\native\WebView2Loader.dll","$Sdk\LICENSE.txt","$Sdk\NOTICE.txt" -Destination $app
 [System.IO.Compression.ZipFile]::CreateFromDirectory($app,"$work\app.zip")
@@ -35,3 +35,4 @@ $exe=Join-Path $PWD '光模块测试工站.exe'
 if($LASTEXITCODE){throw 'EXE 编译失败'}
 Get-Item -LiteralPath $exe | Select-Object Name,Length
 if((Resolve-Path -LiteralPath $work).Path -eq (Join-Path $PWD ("runtime\"+(Split-Path -Leaf $work))) -and (Split-Path -Leaf $work) -match '^build-[0-9a-f]{32}$'){Remove-Item -LiteralPath $work -Recurse -Force}
+
