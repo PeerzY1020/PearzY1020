@@ -1,0 +1,96 @@
+{
+  "source": "UCI SECOM",
+  "rows": 1567,
+  "features": 590,
+  "labels": {
+    "fail_-1": 1463,
+    "pass_1": 104
+  },
+  "missing_cells": 41951,
+  "missing_rate": 0.04537548808583821,
+  "welch_q_below_0_05": 23,
+  "missingness_q_below_0_05": 0,
+  "top_effect_features": [
+    {
+      "feature": 60,
+      "missing_rate": 0.004467134652201659,
+      "fail_minus_pass": -5.951658859890111,
+      "pooled_effect_size": -0.6318883617175256,
+      "welch_q": 7.75005701000753e-05,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 104,
+      "missing_rate": 0.0012763241863433313,
+      "fail_minus_pass": -0.001859777944505871,
+      "pooled_effect_size": -0.6137306172722624,
+      "welch_q": 0.00011917349949756868,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 511,
+      "missing_rate": 0.0012763241863433313,
+      "fail_minus_pass": -19.907357662691517,
+      "pooled_effect_size": -0.5326253472066259,
+      "welch_q": 0.01492714655880477,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 349,
+      "missing_rate": 0.015315890236119975,
+      "fail_minus_pass": -0.006157388945314583,
+      "pooled_effect_size": -0.5233493063613629,
+      "welch_q": 0.17370198421151364,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 159,
+      "missing_rate": 0.9119336311423102,
+      "fail_minus_pass": -210.34298346153855,
+      "pooled_effect_size": -0.5189442467340689,
+      "welch_q": 0.5473837960179261,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 112,
+      "missing_rate": 0.6496490108487556,
+      "fail_minus_pass": 1.0545394026974577,
+      "pooled_effect_size": 0.5037169066835541,
+      "welch_q": 0.010885783845442473,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 432,
+      "missing_rate": 0.0012763241863433313,
+      "fail_minus_pass": -17.73288225598661,
+      "pooled_effect_size": -0.4906690470832769,
+      "welch_q": 0.21656253577732956,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 294,
+      "missing_rate": 0.9119336311423102,
+      "fail_minus_pass": -67.21638288461531,
+      "pooled_effect_size": -0.4895977829103331,
+      "welch_q": 0.6447975965237945,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 86,
+      "missing_rate": 0.8557753669432036,
+      "fail_minus_pass": 0.0014061733615222116,
+      "pooled_effect_size": 0.4817187610237427,
+      "welch_q": 0.6274073735922675,
+      "missingness_q": 1.0
+    },
+    {
+      "feature": 435,
+      "missing_rate": 0.0012763241863433313,
+      "fail_minus_pass": -15.417652945160905,
+      "pooled_effect_size": -0.45473574673472505,
+      "welch_q": 0.3260610310947492,
+      "missingness_q": 1.0
+    }
+  ]
+}
+
