@@ -1,12 +1,14 @@
 # PhotonStation 光通信器件自动耦合与光电性能测试平台
 
-PhotonStation 借助 4 台 PyVISA-sim 虚拟仪器实现复测和 SQLite 追溯，按“源码复现”中的步骤运行 `main.py` 即可启动。
+借助 4 台 PyVISA-sim 虚拟仪器完成自动耦合、光电测试、复测和 SQLite 追溯。
 
-![PhotonStation 光通信器件自动耦合与光电性能测试平台](evidence/replay.png)
+![PhotonStation 测试回放](evidence/replay.png)
 
 Optical Alignment and Automated Test System
 
 ## 首次操作
+
+把 Windows x64 发布压缩包完整解压到有读写权限的本地目录，保留 `PhotonStation.exe` 同级的 `_internal` 文件夹，双击 `PhotonStation.exe` 就能启动。
 
 软件默认加载产品方案 `SMF-1310` 和正常样品 `DEMO-0001`。点“开始测试”，或在 SN 输入框里直接按回车键，就会跑完单件测试。
 
@@ -25,9 +27,7 @@ Optical Alignment and Automated Test System
 
 点击工位右上角**工位配置**展开侧栏，窗口较窄时自动收起。测试结束或载入历史后，点击**寻峰回放**、**暂停回放**或拖动底部滑块，可按已采样顺序同步查看 XY、三轴位置和功率，最终读数、判定和导出内容不变。点击 **L–I** / **V–I** 切换功率和电压曲线，点击**规格判定**或 **DDM** 切换结果表。
 
-PhotonStation 虚拟测试站的寻峰轨迹与功率曲线。
-
-![寻峰轨迹和功率](evidence/pass.png)
+![寻峰轨迹和功率曲线](evidence/pass.png)
 
 ## 功能演示
 
@@ -39,17 +39,13 @@ PhotonStation 虚拟测试站的寻峰轨迹与功率曲线。
 
 SPC 按产品、批次和参数快照分组统计，只取完成判定的第 1 次测试记录。系统用前 20 件建立 I-MR 控制限，通过平均移动极差除以 1.128 估算过程标准差 σ。Cp 和 Cpk 只针对基准光功率计算，属于教学计算，过程失控时不能拿来推断量产能力。
 
-PhotonStation 历史记录的 SPC 控制图。
-
-![SPC 历史记录](evidence/spc.png)
-
 ## 方法与限制
 
 自动耦合仿真在 1 mW 参考光下先在 XY 平面蛇形粗扫，再沿 XYZ 三轴坐标爬山精调并回位，光耦合效率按简化高斯重叠模型计算。固化位移模型作用于 0–40 mA 扫描过程，扫描结果用分段线性最小二乘法拟合。DDM 只做内部校准，对应 A2h 字节 96–105。
 
 底层设备交互由 4 台 PyVISA-sim 虚拟仪器驱动，使用自定义 SCPI 指令通信，当前版本没有连接真实硬件。
 
-在 1550 nm、5.2 μm 配置下，界面会显示 7 个历史 POP 对照点，数据读自 `03-ZemaxCoupling/data/zemax_pop.csv` 的随包副本 `station/zemax_pop.csv`。项目不含实时 Zemax 联调，也不提供 LabVIEW 和 PLC 控制接口。
+在 1550 nm、5.2 μm 配置下，界面会显示 7 个历史 POP 对照点，数据读自 `ZemaxCoupling/data/zemax_pop.csv` 的随包副本 `station/zemax_pop.csv`。项目不含实时 Zemax 联调，也不提供 LabVIEW 和 PLC 控制接口。
 
 ## 源码复现
 
@@ -66,4 +62,12 @@ uv pip install -r requirements.lock
 
 ```powershell
 ./build.ps1
+```
+
+项目可选接入 GitHub 仓库 `com55/pyside6-mcp` 提供的 stdio 服务。下面命令会在独立虚拟环境里装好依赖并跑自检，测试只用临时数据库，不会改动本地业务数据。
+
+```powershell
+uv venv .mcp --python 3.12
+uv pip install --python .mcp/Scripts/python.exe -r dev/mcp.lock
+.mcp\Scripts\python.exe -X utf8 dev/mcp_check.py
 ```
