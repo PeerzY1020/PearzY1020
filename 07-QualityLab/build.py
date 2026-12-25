@@ -137,11 +137,14 @@ def analyze():
 
 def render():
     txt=(ROOT/'template.html').read_text(encoding='utf-8')
-    for name,f in [('STYLE','style.css'),('DATA','data/summary.json'),('COPY','data/notes.json'),('APP','app.js')]:
+    for name,f in [('STYLE','style.css'),('DATA','data/summary.json'),('COPY','data/notes.json'),('APP','app.js'),('SECOM','input/external/secom_screen_summary.json')]:
         txt=txt.replace('@@'+name+'@@',(ROOT/f).read_text(encoding='utf-8'))
     (ROOT/'index.html').write_text(txt,encoding='utf-8')
 
 if __name__=='__main__':
     analyze()
+    from tools.analyze_secom import analyze as analyze_secom
+    analyze_secom()
     if (ROOT/'template.html').exists(): render()
+
 
