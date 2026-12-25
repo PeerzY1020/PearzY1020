@@ -1,10 +1,8 @@
 # OpticATE 光模块自动化测试平台
 
-OpticATE 通过六台虚拟仪器完成光模块测试，按下文“源码与验收”安装依赖并启动 `main.py`。
+把 Windows x64 便携包完整解压到可写目录，双击 `OpticATE.exe`。请让 `_internal` 和 `plans` 留在 EXE 旁。程序离线运行，用六台虚拟仪器演示光模块回环测试。所有规格均为教学示例。
 
-![OpticATE 光模块自动化测试平台](evidence/replay.png)
-
-所有规格均为教学示例。
+![OpticATE 回环测试](evidence/replay.png)
 
 ## 第一次测试
 
@@ -12,10 +10,6 @@ OpticATE 通过六台虚拟仪器完成光模块测试，按下文“源码与�
 2. 查看发射光功率、接收光功率、工作电压、激光器偏置电流和模块温度。测量值等于上限或下限时，该项通过。
 3. 第六项测接收灵敏度。横轴为可调光衰减器（VOA）的衰减量，纵轴为误码率（BER），橙色虚线为门限。超过门限时，程序取**前一个达标点的接收功率**作为灵敏度。示例方案只设上限，−16.878 dBm 低于 −14.4 dBm，判为通过。
 4. 点“导出结果”保存本次记录。换产品时点“下一件”，程序会生成新 SN 并切回“正常测试”。
-
-OpticATE 界面，显示六台虚拟仪器的回环通过状态。
-
-![OpticATE 回环测试](evidence/pass.png)
 
 ## 扫描回放
 
@@ -77,3 +71,11 @@ uv pip install -r requirements.lock
 ```
 
 `ate/plan.py` 校验方案，`ate/bench.py` 实现虚拟仪器和光模块模型，`ate/engine.py` 管理测试顺序和终态，`ate/store.py` 负责 SQLite 与 Pandas 报表，`ate/ui.py`、`ate/style.py` 和 `ate/replay.py` 实现工位、历史页和扫描回放。
+
+界面验收使用 GitHub 项目 [com55/pyside6-mcp](https://github.com/com55/pyside6-mcp)。以下命令只在开发时需要。脚本通过 stdio 接入本机临时测试实例，依次点击开始测试、回放、暂停、测试日志、扫描曲线、复测、停止和历史记录，检查数据库并将截图存入 `evidence`。日常运行无需 MCP。
+
+```powershell
+uv venv .mcp --python 3.12
+uv pip install --python .mcp\Scripts\python.exe -r dev\mcp.lock
+.\.mcp\Scripts\python.exe -X utf8 dev\mcp_check.py
+```
