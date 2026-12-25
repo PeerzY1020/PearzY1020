@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Zemax 自动化 | `MREYE-LUMC/ZOSPy`、`ansys/pyzemax-opticstudio` | 将 ZOS-API 分析封装成可复用调用，统一环境、版本和结果输出 | `03-ZemaxCoupling/src` 保留独立脚本入口，后续把 POP、波长和公差分析统一成分析任务 |
 | LabVIEW/桌面验收 | `com55/pyside6-mcp` | 通过控件树、日志和截图进行界面验收，减少只看静态截图 | `01-Alignment`、`02-OpticATE`、`04-EDFA` 已有验收入口，继续补实时状态和记录链路 |
-| CODESYS 虚拟调试 | `SulTud/unity-codesys-virtual-commissioning` | 用外部黑盒测试驱动 PLC，保留故障注入、首故障、恢复条件和可回放记录 | `08-PLCStation` 已有 Modbus 验收和故障注入，下一步补通信新鲜度与故障记录 |
+| CODESYS 虚拟调试 | `SulTud/unity-codesys-virtual-commissioning` | 用外部黑盒测试驱动 PLC，保留故障注入、首故障、恢复条件和可回放记录 | `08-PLCStation` 已有 Modbus 验收、故障注入、按 PLC 扫描号判断的数据新鲜度看门狗与恢复事件记录 |
 | 制造质量数据 | UCI SECOM | 用真实制造过程数据补充缺失值、类别不平衡和异常筛选案例 | `07-QualityLab/input/external` 已加入数据包和摘要，不混入光模块固化主案例 |
 | 光放大器实验数据 | `functions-lab/COSMOS-EDFA-Dataset` | 按设备、通道、功率和复测批次做一致性、漂移和可疑读数分析 | `04-EDFA` 已固定上游提交并生成离线缓存 |
 | 光模块诊断协议 | `sonic-net/sonic-platform-common`、SFF-8472、SFF-8636、CMIS | 对 EEPROM 页、倍率码、告警阈值和缺失读数做交叉核对 | `05-DDM` 已有样本解析和交叉核对入口 |
