@@ -36,6 +36,8 @@
 
 网页 HMI（127.0.0.1 端口 18088）与 Modbus TCP 代理（127.0.0.1 端口 15028）是 Node.js 的两个并列入口，共用 CODESYS 内置仿真数据。样例数据保存在 `evidence/records.csv`。
 
+网关按 PLC 扫描号做通信看门狗。扫描号连续 3 秒不变化时，HMI 将数据标为过期并记录“通信看门狗触发”事件，停止接受新的控制命令；扫描号恢复递增后记录通信恢复。这样可以区分“轮询还在运行”和“控制器确实在执行扫描”。
+
 ## 仿真结果与验证边界
 
 证据分为三层。第一，`evidence/build.txt` 记录 CODESYS 编译 0 错误、0 警告，以及内置仿真启动后的 PLC 状态读取。第二，`evidence/acceptance.txt` 对连接到工站 Modbus TCP 入口的 `pymodbus` 客户端运行 16 项验收，覆盖地址/命令拒绝、空料、暂停恢复、OK/NG 分拣、八类故障与有序复位、连续进料和状态互斥。另有 CODESYS 逐扫描验证确认 E106–E108 到达目标工步、锁存预期错误，并完成回零恢复。第三，桌面版原有 CSV 是软件仿真生成的 10 件记录，结果为 3 OK、2 NG、5 ABORT。本轮 Modbus 集成在同一 CODESYS 工程中另生成 13 件记录，包含 E106–E108 三件新增 ABORT，记录见 evidence/records.csv。正常件 188 个扫描周期，对应仿真计时 9.40 秒，不含暂停。这里的周期和件数均不是现场产能或真机测量。
@@ -64,3 +66,4 @@
 | 画面 | [自动测试](evidence/active.png) · [超时报警](evidence/alarm.png) · [复位后](evidence/recovery.png) |
 | MCP 来源与许可 | [版本、提交号和来源](vendor/ORIGIN.txt) · [许可证](vendor/LICENSE) |
 | CODESYS 路径变量 | `CODESYS_EXE` 默认 `E:\CODESYS\CODESYS\Common\CODESYS.exe`，`CODESYS_PROFILE` 默认 `CODESYS V3.5 SP22 Patch 6` |
+
