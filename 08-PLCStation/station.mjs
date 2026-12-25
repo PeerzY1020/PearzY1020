@@ -5,6 +5,7 @@ import {connect} from './engine/mcp.mjs'
 import {gateway,commands,names,parse,tags} from './engine/gateway.mjs'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
+import {ScanWatchdog} from './engine/watchdog.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const host='127.0.0.1', port=18088, url='http://'+host+':'+port
 const runID=new Date().toISOString().replace(/[:.]/g,'-')
@@ -14,8 +15,8 @@ const root=process.env.STATION_RECORDS||'runtime'
 fs.mkdirSync(root,{recursive:true})
 const hist=root+'/'+runID+'.csv'
 let phase='正在启动 CODESYS',data=null,stamp=0,records=[],events=[],pending=null,busy=false,stopped=false,session=null,sim=false
-let watchdogTripped=false
-function current(){return data&&Date.now()-stamp<3000&&!stopped?data:null}
+const watchdog=new ScanWatchdog(3000)
+function current(){return data&&watchdog.online()&&!stopped?data:null}
 function event(msg){events.unshift({at:new Date().toLocaleTimeString('zh-CN',{hour12:false}),msg});events.length=Math.min(60,events.length)}
 function command(n){
  if(!current()||busy||pending)throw Object.assign(Error('控制器忙，请稍后再试'),{busy:true})
@@ -56,17 +57,16 @@ for(const s of ['SIGINT','SIGTERM','SIGHUP'])process.on(s,stop)
 async function listen(s,p){return new Promise((ok,bad)=>{s.once('error',bad);s.listen(p,host,ok)})}
 function record(s){
  let d=data
- const fresh=d===null||s.Tick!==d.Tick
- if(!fresh){
-  if(stamp&&Date.now()-stamp>3000&&!watchdogTripped){
-   watchdogTripped=true
+ const check=watchdog.observe(s.Tick)
+ if(!check.advanced){
+  if(check.tripped){
    phase='控制器数据过期 · 通信看门狗触发'
    event('通信看门狗触发 · PLC 扫描号未变化超过 3 s')
   }
   return
  }
- if(watchdogTripped){
-  watchdogTripped=false
+ if(check.recovered){
+  phase='CODESYS 仿真已连接'
   event('通信恢复 · PLC 扫描号继续变化')
  }
  if(d?.State!==s.State)event('S'+s.State+' · '+(s.Alarm?'E'+s.Alarm:'工步切换'))
