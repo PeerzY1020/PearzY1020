@@ -1,6 +1,5 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-New-Item -ItemType Directory -Force -Path checks | Out-Null
 $py = '.venv/Scripts/python.exe'
 & $py -X utf8 -m PyInstaller --noconfirm --windowed --name EDFA --add-data "style.qss:." --exclude-module pytest main.py *> checks/build.log
 if ($LASTEXITCODE -ne 0) {throw 'Build failed'}
