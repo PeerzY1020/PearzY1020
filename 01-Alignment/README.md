@@ -1,8 +1,6 @@
 # 光纤自动耦合与光功率闭环控制系统
 
-结合 Python、LabVIEW 与 Zemax 实现光纤反馈寻峰软件仿真，并附带独立的三维高斯模型。
-
-![光纤自动耦合与光功率闭环控制系统](outputs/playback.png)
+![光纤自动耦合闭环控制系统](outputs/playback.png)
 
 在 Windows 本机独立目录中双击 `启动联调.cmd` 即可打开程序，界面默认回放最近一次含热力图的运行记录。整套工程包含三软件联调与独立快速三维高斯基准两部分，控制算法仅依据位置与功率读数决定下一步动作。
 
@@ -12,9 +10,9 @@
 
 点击功率曲线或拖动进度条可逐点查看。点击“播放”（Ctrl + 空格）自动回放，热力图与曲面固定为最终平面。移动鼠标可查看热力图最近网格点的功率和效率。上方的效率和损失来自光学模型，功率显示三次带噪声读数的均值，可能略高于 0 dBm。底部判定始终对应最终回位。
 
-界面采用 PySide6、Matplotlib 和 SciPy。离线报告内嵌 Figtree 字体和 [OFL 许可](src/optical_alignment/OFL.txt)。
+界面采用 PySide6、Matplotlib 和 SciPy。布局参考 [taste-skill](https://github.com/leonxlnx/taste-skill) 的 Worktop 方案。离线报告内嵌 Figtree 字体和 [OFL 许可](src/optical_alignment/OFL.txt)。
 
-本机联调依赖安装于 `E:\ZEMAX` 的 OpticStudio 24 以及 32 位 LabVIEW 2024（24.1f0）。首次联调前或修改源码后编译辅助程序，运行 `./zemax/build.ps1` 和 `./labview/build.ps1`。
+本机联调依赖安装于 `E:\ZEMAX` 的 OpticStudio 24 以及 32 位 LabVIEW 2024（24.1f0）。修改源码后如需重新编译，运行 `./zemax/build.ps1` 和 `./labview/build.ps1`。
 
 ## 三软件联调
 
@@ -26,19 +24,11 @@
 
 `FiberPeakStep.vi` 由 [Own LabVIEW Studio](https://github.com/wtq1123/own-labview-studio) 通过 MCP 自动生成并连线，生成时调整了节点位置。图结构保存在同名 JSON 文件中。运行工程不依赖 MCP。可查看[主控前面板与框图](labview/documentation/VI.html)和[寻峰计算框图](labview/FiberPeakStep.png)。
 
-LabVIEW 主控前面板与框图，输入四个仿真参数后按 Ctrl+R 运行。
+[主控联调样例](outputs/pop/20261225_011717_782918/result.json) · [113 个位置的寻峰轨迹](outputs/pop/20261225_011717_782918/trace.csv)
 
-![FiberAlignment.vi 前面板](labview/documentation/VIp.png)
+#输出均从最近联调记录生成；原始 LabVIEW 截图可在工程侧的 labview/documentation/ 目录查看。
 
-[本次仿真结果](outputs/pop/20261225_034906_742017/result.json) · [113 个位置的寻峰轨迹](outputs/pop/20261225_034906_742017/trace.csv)
-
-![FiberAlignment.vi 程序框图](labview/documentation/VId.png)
-
-LabVIEW 框图，按 −b/(2a) 计算二次曲线顶点。
-
-![FiberPeakStep.vi](labview/FiberPeakStep.png)
-
-### 光学模型和输出
+## 光学模型和输出
 
 两种模型均采用 1550 nm 波长，按 1 mW 入射功率换算，忽略偏振。所有结果均来自仿真，未接入硬件。
 
@@ -47,7 +37,7 @@ LabVIEW 框图，按 −b/(2a) 计算二次曲线顶点。
 
 每次搜索包括初始测量 1 点、全域捕获 75 点、两轮逐轴精调 36 点和最终回位 1 点，共 113 个位置、339 次读数。搜索结束后才计算同轴参考效率。当前版本采用更严格的 100% 耦合上界，按 ideal_loss_db = −10 log₁₀(最终效率) ≤ 0.2 dB 判定。另存 loss_db = 10 log₁₀(同轴效率 / 最终效率) 供比较，部分离轴点略优于名义同轴点时该差值为负。早期记录按同轴参考判定，复核脚本保留了原口径。每次运行保留轨迹 trace.csv 和结果 result.json，启用扫图时另存 map.csv。
 
-[主控联调样例](outputs/pop/20261224_185130_734272/result.json)包含 6 次自定义 VI 顶点计算。先执行 `./run_experiment.ps1` 生成 1000 组基准数据，再使用 `.venv\Scripts\python.exe -X utf8 tests\verify_results.py` 复核记录，或运行 `tests\check_pop.py` 重新调用 OpticStudio 检查网格收敛。
+[主控联调样例](outputs/pop/20261224_185130_734272/result.json)包含 6 次自定义 VI 顶点计算。使用 `.venv\Scripts\python.exe -X utf8 tests\verify_results.py` 复核记录，或运行 `tests\check_pop.py` 重新调用 OpticStudio 检查网格收敛。
 
 [六组主控测试](outputs/panel_summary.csv)使用 73001 至 73006 六个种子，噪声标准差依次按 0.015、0.035、0.050 dB 循环。按 100% 耦合上界复核，6 组均通过，最大损失为 0.000734 dB。8 个偏移点的 128 与 512 网格最大差异约为 0.00196 dB，细小的效率差别不足以说明实物精度。重新运行 tests/panel_series.py 会刷新六组测试索引，之后可运行 tests/verify_results.py 更新汇总。
 
@@ -68,7 +58,6 @@ LabVIEW 框图，按 −b/(2a) 计算二次曲线顶点。
 ```powershell
 uv sync --frozen
 uv run --frozen python -X utf8 -m unittest discover -s tests
-./run_experiment.ps1
 uv run --frozen python -X utf8 tests/verify_results.py
 uv run --frozen python -X utf8 tests/gui_checks.py
 uv run --frozen python -X utf8 tests/workbench_check.py

@@ -1,9 +1,11 @@
 README.md
 pyproject.toml
 src/optical_alignment/OFL.txt
+src/optical_alignment/TASTE-LICENSE.txt
 src/optical_alignment/__init__.py
 src/optical_alignment/__main__.py
 src/optical_alignment/algorithms.py
+src/optical_alignment/check.svg
 src/optical_alignment/cli.py
 src/optical_alignment/experiment.py
 src/optical_alignment/font.css
