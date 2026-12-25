@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 const steps={0:'初始化',10:'等待来料',15:'自动上料',18:'到位检测',20:'夹具夹紧',30:'光纤对接',40:'自动测试',50:'结果判定',60:'接口退回',70:'选择料道',75:'松开夹具',80:'分拣出料',90:'故障锁定',95:'对接轴回零',96:'夹具回零'}
 const alarms={101:'到位信号丢失',102:'夹具未到位',103:'接口未对接',104:'测试超时',105:'回执号不匹配',106:'退回超时',107:'分拣互锁异常',108:'松夹超时',199:'未知工步'}
 const reasons=['达标','功率超限','消光比不足','检测到误码']
-const cmds={1:'单件运行',2:'连续运行',3:'暂停',4:'恢复',5:'本件后停机',6:'异常复位',7:'解除注入',11:'到位信号丢失',12:'夹具卡滞',13:'测试超时',14:'对接卡滞',15:'回执错号',21:'混合批次',22:'标准样品',23:'低功率样品',24:'误码样品',31:'切换来料状态'}
+const cmds={1:'单件运行',2:'连续运行',3:'暂停',4:'恢复',5:'本件后停机',6:'异常复位',7:'解除注入',11:'到位信号丢失',12:'夹具卡滞',13:'测试超时',14:'对接卡滞',15:'回执错号',16:'接口原点丢失',17:'分拣互锁丢失',18:'松开到位丢失',21:'混合批次',22:'标准样品',23:'低功率样品',24:'误码样品',31:'切换来料状态'}
 const no=v=>'OM-'+String(v).padStart(4,'0')
 const move=(id,x,y,rot=0)=>$(id).style.transform='translate('+x+'px,'+y+'px) rotate('+rot+'deg)'
 let live={phase:'正在连接'}, archive=null, replay=false, playing=false, sending=false, stopped=false
@@ -25,7 +25,7 @@ function controls(s){
  if(!sending&&document.activeElement!==$('profile'))$('profile').value=replay?'':21+(s.ProfileID||0)
  $('inj').textContent=replay?'只读':s.Inject?'已注入':'未注入'
  for(const b of document.querySelectorAll('[data-n]')){
-   const n=+b.dataset.n,selected=n>=11&&n<=15&&s.Inject===n-10
+   const n=+b.dataset.n,selected=n>=11&&n<=18&&s.Inject===n-10
    b.disabled=lock||!(enabled[n]??(k>=10&&k<=70&&!s.Inject))
    b.classList.toggle('selected',selected)
    if(n===6||n===7||b.id==='pause')b.classList.toggle('primary',!!enabled[n]&&(n!==3))

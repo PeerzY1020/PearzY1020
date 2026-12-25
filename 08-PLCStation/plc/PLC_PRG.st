@@ -32,7 +32,7 @@ IF Cmd <> 0 THEN
             Alarm := 0; State := 95; StepTicks := 0; Accepted := TRUE;
         END_IF;
         7: Inject := 0; Accepted := TRUE;
-        11..15: IF (State >= 10) AND (State <= 70) THEN
+        11..18: IF (State >= 10) AND (State <= 70) THEN
             Inject := LastCmd - 10; Accepted := TRUE;
         END_IF;
         21..24: ProfileID := LastCmd - 21; Accepted := TRUE;
@@ -44,9 +44,9 @@ END_IF;
 (* Virtual sensors and fault supervision also run during pause. *)
 Present := Occupied AND (Inject <> 1);
 Closed := ClampAxis.Pos = 1000;
-Opened := ClampAxis.Pos = 0;
+Opened := (ClampAxis.Pos = 0) AND NOT ((Inject = 8) AND ((State = 75) OR (State = 96)));
 Docked := DockAxis.Pos = 1000;
-Home := DockAxis.Pos = 0;
+Home := (DockAxis.Pos = 0) AND NOT ((Inject = 6) AND ((State = 60) OR (State = 95)));
 SourceState := State;
 IF (State >= 20) AND (State <= 70) THEN
     IF NOT Present THEN Alarm := 101;
@@ -133,8 +133,8 @@ Locked := Paused OR (Alarm <> 0);
 Permit(PartHere:=Present, Clamped:=Closed, Coupled:=Docked, Healthy:=Alarm=0,
        Paused:=Paused, AtHome:=Home, Valid:=Valid, Pass:=Passed);
 TestRequest := (State = 40) AND Permit.CanTest;
-OKGate := (State = 70) AND Permit.ToOK;
-NGGate := (State = 70) AND Permit.ToNG;
+OKGate := (State = 70) AND Permit.ToOK AND (Inject <> 7);
+NGGate := (State = 70) AND Permit.ToNG AND (Inject <> 7);
 IF NOT Locked THEN
     IF State <> 95 THEN ClampCmd := (State >= 20) AND (State <= 70); END_IF;
     DockCmd := (State >= 30) AND (State <= 50) AND Closed;

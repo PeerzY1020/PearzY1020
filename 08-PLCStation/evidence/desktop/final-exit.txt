@@ -1,0 +1,7 @@
+}
+VIEW 1 [1152,720,1152,"仿真在线"]
+VIEW 1.25 [921,576,909,"仿真在线"]
+VIEW 1.5 [768,480,758,"仿真在线"]
+VIEW COMPLETE
+CODESYS simulation: not running.
+[codesys-mcp] [bridge] CODESYS process 40836 ended: exit code 0

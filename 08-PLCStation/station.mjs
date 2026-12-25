@@ -96,11 +96,12 @@ async function main(){
     await call('codesys_sim_write',{values:{'PLC_PRG.Cmd':job.n}})
    }
    const seq=data?.CmdSeq
-   for(let i=0;i<4;i++){
+   for(let i=0;i<(job?16:1);i++){
     const s=parse(await call('codesys_sim_read',{names}))
     if(!data)console.log('READY',s)
     record(s)
-    if(!job||seq!==s.CmdSeq)break
+    if(!job||(seq!==s.CmdSeq&&s.LastCmd===job.n))break
+    await delay(20)
    }
    if(job){
     if(seq===data.CmdSeq||data.LastCmd!==job.n)throw Error('未收到 PLC 命令回执')

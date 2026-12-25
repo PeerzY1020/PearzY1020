@@ -1,3 +1,20 @@
+open_project
+Opened: C:\Users\76138\Documents\ChatGPT\简历优化项目\PLCStation08\runtime\Build.project. Active application: Application. Compiler version 3.5.19.40. Checkpoint 'session-start' saved (get_changes shows what changes from here).
+
+create_graphical
+Created FB_Permit in ladder (LD).
+Compile to check it, and call it from a task (configure_task) or another POU.
+
+create_object
+Created function_block FB_Axis. Project saved.
+
+write_object
+Updated PLC_PRG (declaration + implementation). Project saved.
+
+save_project
+Saved C:\Users\76138\Documents\ChatGPT\简历优化项目\PLCStation08\runtime\Build.project.
+
+get_project_tree
 Application Application (paths are relative to it):
 PLC_PRG  [program]
 Taskkonfiguration  [task_config]
@@ -27,3 +44,6 @@ PLC_PRG.Permit.CanTest = FALSE
 
 codesys_sim_stop
 CODESYS simulation: not running.
+
+close_project
+Project closed.

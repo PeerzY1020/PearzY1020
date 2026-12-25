@@ -1,0 +1,3 @@
+﻿utc,part,result,tx_dBm,er_dB,error_bits,active_seconds,reason_or_abort_step
+2026-12-24T18:49:45.198Z,1,OK,-1.53,4.36,0,9.40,0
+2026-12-24T18:50:03.208Z,2,ABORT,,,,,40

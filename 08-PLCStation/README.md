@@ -1,13 +1,13 @@
 # 基于 PLC 的光模块自动化测试设备仿真
 
-在 Node.js 24 环境下运行 `启动工站.cmd`，支持 CODESYS 仿真与回放。
+基于 CODESYS 内置仿真的光模块工站，包含上料、夹紧、对接、ATE 握手、质量判定、分拣和安全复位。
 
-![基于 PLC 的光模块自动化测试设备仿真](evidence/replay.png)
+![工站运行回放](evidence/replay.png)
 
 ## 启动入口与运行依赖
 
-- **Windows x64 桌面版**构建后双击「光模块测试工站.exe」启动，内置 Node.js 24.18.0 和界面，需安装 .NET Framework 4.8 与 Edge WebView2 Runtime。实时仿真需另装 CODESYS V3.5 SP22 Patch 6 与 Scripting 4.2，默认查找 `E:\CODESYS\CODESYS\Common\CODESYS.exe`，可用环境变量 `CODESYS_EXE` 和 `CODESYS_PROFILE` 修改。找不到可执行文件会自动进入只读回放，参数 `--replay` 也可直接回放。
-- **源代码浏览器版**安装 Node.js 24 后，运行 `启动工站.cmd`。仅回放时运行 `node station.mjs --replay`。
+- **Windows x64 桌面版**双击「光模块测试工站.exe」启动，内置 Node.js 24.18.0 和界面，需安装 .NET Framework 4.8 与 Edge WebView2 Runtime。实时仿真需另装 CODESYS V3.5 SP22 Patch 6 与 Scripting 4.2，默认查找 `E:\CODESYS\CODESYS\Common\CODESYS.exe`，可用环境变量 `CODESYS_EXE` 和 `CODESYS_PROFILE` 修改。找不到可执行文件会自动进入只读回放，参数 `--replay` 也可直接回放。
+- **源代码浏览器版**运行 `启动工站.cmd`，需另装 Node.js 24。
 
 ## 运行与验收回放
 
@@ -26,13 +26,9 @@
 2. 走低功率路线时，选择低功率样品（或运行混合批次至第 4 件）并点击单件运行，工站完成对接与虚拟 ATE 握手后因功率低于阈值判为 NG 并分拣出料。
 3. 走测试超时路线时，先注入测试超时故障再点击单件运行，工站在虚拟 ATE 握手阶段等待回执 4 秒后触发 E104 报警。处理时须先解除故障注入再执行异常复位，机构回退后该工件作为中断件单列，不计入 NG。
 
-可注入 E101 到位信号丢失、E102 夹具卡滞、E103 对接卡滞、E104 测试超时与 E105 回执错号，程序另检测 E106 退回超时、E107 分拣异常与 E108 松夹超时。
+工站覆盖八类锁存故障。E101 到位信号丢失、E102 夹具卡滞、E103 对接卡滞、E104 测试超时、E105 回执错号，及 E106 接口退回原点反馈丢失、E107 OK/NG 分拣许可同时丢失、E108 松夹到位反馈丢失。E106–E108 使用 PLC 内部虚拟传感信号抑制注入，注入在循环前设定并保持到目标工步，分别验证 S60、S70、S75 的 48/32/48 扫描超时。异常复位必须先解除注入，复位动作按接口退回、夹具松开顺序执行，中断工件记为 ABORT。
 
-工站 HMI 的测试超时 E104 与复位场景。
-
-![E104 测试超时](evidence/alarm.png)
-
-![复位后](evidence/recovery.png)
+![FB_Permit 互锁梯形图](evidence/FB_Permit.png)
 
 ## 架构与实现
 
@@ -40,21 +36,17 @@
 
 网页 HMI（127.0.0.1 端口 18088）与 Modbus TCP 代理（127.0.0.1 端口 15028）是 Node.js 的两个并列入口，共用 CODESYS 内置仿真数据。样例数据保存在 `evidence/records.csv`。
 
-CODESYS 中的 FB_Permit 梯形图，互锁控制测试许可与 OK、NG 分拣。
+## 仿真结果与验证边界
 
-![FB_Permit 互锁逻辑](evidence/FB_Permit.png)
+证据分为三层。第一，`evidence/build.txt` 记录 CODESYS 编译 0 错误、0 警告，以及内置仿真启动后的 PLC 状态读取。第二，`evidence/acceptance.txt` 对连接到工站 Modbus TCP 入口的 `pymodbus` 客户端运行 16 项验收，覆盖地址/命令拒绝、空料、暂停恢复、OK/NG 分拣、八类故障与有序复位、连续进料和状态互斥。另有 CODESYS 逐扫描验证确认 E106–E108 到达目标工步、锁存预期错误，并完成回零恢复。第三，桌面版原有 CSV 是软件仿真生成的 10 件记录，结果为 3 OK、2 NG、5 ABORT。本轮 Modbus 集成在同一 CODESYS 工程中另生成 13 件记录，包含 E106–E108 三件新增 ABORT，记录见 evidence/records.csv。正常件 188 个扫描周期，对应仿真计时 9.40 秒，不含暂停。这里的周期和件数均不是现场产能或真机测量。
 
-CODESYS 中的 PLC_PRG 主程序，按 50 ms 周期执行。
-
-![PLC_PRG 状态机](evidence/PLC_PRG.png)
-
-## 仿真结果与适用范围
-
-PLC 工程完整编译 0 错误 0 警告，另有单步测试。独立 `pymodbus` 测试 13 项全部通过，实测 10 件为 3 OK、2 NG、5 ABORT。正常件耗时 188 次扫描即 9.40 秒，不含暂停，不是真机节拍。
-
-本项目仅限软件仿真，未接入真实 PLC、光模块和仪表，也未验证安全回路、伺服及真机节拍。
+本项目运行在 CODESYS 内置仿真，并通过本机 Modbus TCP 网关验收。未接入现场 PLC、光模块和仪表，也未验证安全回路、真实伺服、机械重复性或生产节拍。
 
 ---
+
+## 简历表述
+
+完成光模块自动化测试设备软件仿真，采用 50 ms 周期 ST 状态机控制上料检测到松夹出料流程，结合 `FB_Permit` 梯形图互锁与 `FB_Axis` 归一化行程模拟，并由 Node.js 提供网页 HMI 与 Modbus TCP 入口。CODESYS 内置仿真工程编译 0 错误、0 警告，16 项 Modbus 验收场景通过；扩展集成记录为 3 OK、2 NG、8 ABORT，其中新增故障回收部分仅属软件仿真，正常件 188 个扫描周期、仿真计时 9.40 秒。以上不是现场设备或真机节拍测试。
 
 ## 文件与复现入口
 
@@ -64,11 +56,11 @@ PLC 工程完整编译 0 错误 0 警告，另有单步测试。独立 `pymodbus
 | 主程序、行程模拟、梯形图定义 | [PLC_PRG.st](plc/PLC_PRG.st) · [FB_Axis.st](plc/FB_Axis.st) · [FB_Permit.json](plc/FB_Permit.json) |
 | 工步与寄存器 | [工步表](plc/states.csv) · [FC03](plc/registers.csv) · [FC06](plc/commands.csv) |
 | Modbus TCP | 127.0.0.1，端口 15028，Unit ID 1，地址从 0 起，FC06 写 100，FC03 读 40 至 42 确认执行状态 |
-| 源码重建 | `node.exe engine/build.mjs` → `runtime/Station08.project`，保留原工程 |
+| 源码重建 | `node.exe engine/build.mjs` → `runtime/Station08.project`，并将最新工程写回 plc/Station08.project |
 | 单步验收 | `node.exe tests/step.mjs` → `runtime/step.txt` |
 | Modbus 验收 | 新启动工站就绪后，在项目目录执行 `pwsh -File .\复现测试.ps1`，使用 Python 3.12、pymodbus 3.16.3，运行期间请勿手动操作 |
-| 工程与仿真证据 | [编译记录](evidence/build.txt) · [单步读数](evidence/step.txt) · [验收清单](evidence/acceptance.txt) · [轮询采样](evidence/trace.csv) · [工件明细](evidence/records.csv) |
-| 桌面版验收 | [Modbus 检查](evidence/desktop/acceptance.txt) · [仿真记录](evidence/desktop/desktop-records.csv) · [前端操作](evidence/desktop/hmi.txt) · [验收回放](evidence/replay.png) |
+| 工程与仿真证据 | [编译记录](evidence/build.txt) · [单步读数](evidence/step.txt) · [验收清单](evidence/acceptance.txt) · [新增故障回收](evidence/fault-recovery.json) · [轮询采样](evidence/trace.csv) · [工件明细](evidence/records.csv) |
+| 桌面版验收 | [Modbus 检查](evidence/desktop/acceptance.txt) · [仿真运行记录](evidence/desktop/desktop-records.csv) · [前端操作](evidence/desktop/hmi.txt) · [验收回放](evidence/replay.png) |
 | 画面 | [自动测试](evidence/active.png) · [超时报警](evidence/alarm.png) · [复位后](evidence/recovery.png) |
 | MCP 来源与许可 | [版本、提交号和来源](vendor/ORIGIN.txt) · [许可证](vendor/LICENSE) |
 | CODESYS 路径变量 | `CODESYS_EXE` 默认 `E:\CODESYS\CODESYS\Common\CODESYS.exe`，`CODESYS_PROFILE` 默认 `CODESYS V3.5 SP22 Patch 6` |

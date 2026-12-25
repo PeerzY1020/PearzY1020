@@ -6,7 +6,7 @@ export async function connect(){
  const exe=process.env.CODESYS_EXE||'E:/CODESYS/CODESYS/Common/CODESYS.exe'
  const profile=process.env.CODESYS_PROFILE||'CODESYS V3.5 SP22 Patch 6'
  if(!existsSync(exe))throw Error('找不到 CODESYS，请设置 CODESYS_EXE 和 CODESYS_PROFILE')
- const cli=resolve('vendor/dist/cli.mjs')
+ const cli=resolve(existsSync('vendor/dist/cli.mjs')?'vendor/dist/cli.mjs':'../_work/plc08-mcp/dist/cli.js')
  mkdirSync('runtime',{recursive:true})
  const cp=spawn(process.execPath,[cli,'--no-viewer','--no-shared','--codesys-path',exe,'--codesys-profile',profile,'--workspace',resolve('runtime')],{windowsHide:true,stdio:['pipe','pipe','inherit'],env:{...process.env,CODESYS_MCP_STATE_DIR:resolve('runtime/state')}})
  let id=0; const pending=new Map()

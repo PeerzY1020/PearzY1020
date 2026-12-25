@@ -31,13 +31,14 @@ def wait(fn,limit=19):
         time.sleep(.09)
     raise AssertionError(r)
 def cmd(n,reject=False):
-    a=read()[40]
+    before=read()[40]
     res=client.write_register(100,n,device_id=1)
     assert not res.isError(),res
-    r=wait(lambda x:x[40]!=a)
-    assert r[41]==n and r[42]==(2 if reject else 1),r
+    assert res.address==100 and res.registers==[n],res
+    r=wait(lambda x:x[40]!=before and x[41]==n and x[42]==(2 if reject else 1))
     return r
 try:
+    time.sleep(2)
     first=wait(lambda r:r[0]==10)
     assert first[3]==0,'Use a fresh, idle session'
     assert client.write_register(0,1,device_id=1).exception_code==2
@@ -62,9 +63,24 @@ try:
         cmd(6);s=wait(lambda r:r[0]==10)
         assert s[15:17]==[0,0] and s[6]==r[6]+1 and not s[9] and s[1]==0
         check('E%d latched, reset blocked, ordered recovery, isolated part'%alarm)
-    cmd(22);cmd(2);wait(lambda r:r[4]>=2 and r[3]>=10)
-    cmd(5);r=wait(lambda r:r[0]==10)
-    assert r[4:7]==[3,2,5],r
+    # Signal-suppression injections stay armed before the target step so the
+    # 50 ms PLC scan cannot pass the step before the Modbus poll observes it.
+    for fault,alarm,target in [(16,106,60),(17,107,70),(18,108,75)]:
+        wait(lambda x:x[0]==10 and x[8]==0 and x[36]==0)
+        cmd(22);cmd(fault);cmd(1)
+        r=wait(lambda x:x[0]==target)
+        r=wait(lambda x:x[0]==90)
+        assert r[1]==alarm and r[4:6]==[1,2],r
+        assert r[34] and r[35]==r[34],r
+        cmd(6,True);cmd(7);r=read();assert r[0]==90
+        cmd(6);s=wait(lambda x:x[0]==10)
+        assert s[15:17]==[0,0] and s[6]==r[6]+1 and not s[9] and s[1]==0
+        check('E%d feedback suppression, latched timeout, reset and part isolation'%alarm)
+    baseline=read()
+    cmd(22);cmd(2)
+    wait(lambda r:r[4]>baseline[4] and r[3]>baseline[3],limit=60)
+    cmd(5);r=wait(lambda x:x[0]==10,limit=60)
+    assert r[4]>=baseline[4]+1 and r[5]==baseline[5] and r[6]==baseline[6],r
     check('Continuous feed and stop after current part')
     assert {10,15,18,20,30,40,50,60,70,75,80,90}.issubset(seen),seen
     check('Observed production steps and mutual exclusion across samples')

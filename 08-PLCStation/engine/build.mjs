@@ -23,5 +23,6 @@ try{
  await run('codesys_sim_stop')
  await run('close_project')
  fs.copyFileSync('runtime/Build.project','runtime/Station08.project')
+ fs.copyFileSync('runtime/Build.project','plc/Station08.project')
  fs.writeFileSync('runtime/build.txt',log.join('\n\n'))
 }finally{end()}

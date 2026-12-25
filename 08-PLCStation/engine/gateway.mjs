@@ -1,6 +1,6 @@
 import net from 'node:net'
 export const tags=('State Alarm StepTicks PartNo Good Bad Aborted Paused Continuous Occupied Present Closed Opened Docked Home ClampAxis.Pos DockAxis.Pos TestRequest Valid Passed OKGate NGGate Tx ER Errors Reason LastNo LastTx LastER LastErrors LastReason LastTicks CycleTicks Route RequestID ReplyID Inject ProfileID CurrentProfile FeedHold CmdSeq LastCmd CmdStatus Tick FaultStep ClampAxis.Vel DockAxis.Vel ClampCmd DockCmd Permit.CanTest').split(' ')
-export const commands=[1,2,3,4,5,6,7,11,12,13,14,15,21,22,23,24,31]
+export const commands=[1,2,3,4,5,6,7,11,12,13,14,15,16,17,18,21,22,23,24,31]
 export const names=tags.map(t=>'PLC_PRG.'+t)
 export function parse(s){
  const data={}

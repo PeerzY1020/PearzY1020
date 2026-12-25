@@ -1,3 +1,6 @@
+## Pages
+1: about:blank
+2: 光模块测试工站 (http://127.0.0.1:18088/) [selected]
 PASS ready
 PASS #replay enabled
 PASS read-only replay
@@ -26,3 +29,5 @@ PASS [data-n="6"] enabled
 PASS ordered reset
 PASS abort record
 PASS mobile document width
+## Console messages
+<no console messages found>

@@ -1,0 +1,56 @@
+[
+  {
+    "inject": 16,
+    "alarm": 106,
+    "target": 60,
+    "seen": [
+      15,
+      18,
+      20,
+      30,
+      40,
+      50,
+      60,
+      90
+    ],
+    "recovered": true,
+    "aborted": 1
+  },
+  {
+    "inject": 17,
+    "alarm": 107,
+    "target": 70,
+    "seen": [
+      15,
+      18,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      90
+    ],
+    "recovered": true,
+    "aborted": 2
+  },
+  {
+    "inject": 18,
+    "alarm": 108,
+    "target": 75,
+    "seen": [
+      15,
+      18,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      75,
+      90
+    ],
+    "recovered": true,
+    "aborted": 3
+  }
+]
