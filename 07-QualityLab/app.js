@@ -124,7 +124,8 @@ function home(){
  '<section class="trends"><div class="line"><div class="line"><h2>损耗趋势 / dB</h2><div class="switch"><button id="t0" onclick="setTrend(0)">X̄ 均值</button><button id="t1" onclick="setTrend(1)">R 极差</button></div></div>'+legend([['子组读数','var(--measure)'],['控制限','var(--reference)'],['信号','var(--error)']])+'</div><div id="timeline" class="trendPlot"></div>'+
  '<div class="replay"><button id="play" onclick="toggleReplay()">'+icon('play')+'回放</button><input aria-label="回放子组" id="cursor" type="range" min="1" max="100" oninput="seek(this.value)"><output id="count"></output><a href="#spc" onclick="goControl(scenario,\'loss\',frame);return false">追溯本组</a></div><div class="statusline"><small>第 1–50 组建限，51–100 组监测。每组 5 件。</small><small id="which"></small></div></section>'+
  '<div class="bottom">'+grid(box('工艺配方',table('工艺参数|调整前|调整后',factors.map((k,i)=>[k,P.baseline[i],E.candidate[i]]))),box('配对验证结果',table('损耗 / dB|调整前|调整后',[['均值',fmt(a.mu),fmt(b.mu)],['标准差',fmt(a.sd),fmt(b.sd)],['P95',fmt(a.p95),fmt(b.p95)],['超限件数',a.reject,b.reject]])+msg('调整后固化位移 Cpk　'+fmt(c.index,3)+'　·　损耗 Cpu　'+(b.index==null?'暂停报告':fmt(b.index,3)),b.index===null)),'two')+'<p>'+T.intro+'</p></div><div class="space"></div>'+
- grid(box('从寻峰结果到固化仿真','<p>'+T.source+'</p><details><summary>核对数据来源与模型</summary><p>来源文件 '+D.source.source+'，最大复算差异 '+D.source.max_error.toExponential(2)+' dB。束腰 4.6 μm，附加固定损耗 '+P.fixed_loss_db+' dB，角度等效力臂 '+P.lever_um+' μm。详见 README.md。</p></details>'),box('复盘一次固化异常','<p>'+T.event+'</p><div class="space"><a href="#risk">查看故障对照与 8D →</a></div>'),'two')
+ grid(box('从寻峰结果到固化仿真','<p>'+T.source+'</p><details><summary>核对数据来源与模型</summary><p>来源文件 '+D.source.source+'，最大复算差异 '+D.source.max_error.toExponential(2)+' dB。束腰 4.6 μm，附加固定损耗 '+P.fixed_loss_db+' dB，角度等效力臂 '+P.lever_um+' μm。详见 README.md。</p></details>'),box('复盘一次固化异常','<p>'+T.event+'</p><div class="space"><a href="#risk">查看故障对照与 8D →</a></div>'),'two')+
+ box('外部制造数据基准','<p>已加入 UCI SECOM 数据包作为独立外部基准，包含 1,567 条半导体制造记录、590 个过程变量和约 4.54% 缺失值。它用于补充缺失值处理、类别不平衡和异常筛选案例，不混入当前光模块固化批次。</p><p><a href="input/external/secom_summary.json" download>查看数据摘要 →</a>　<a href="input/external/README.md">查看接入说明 →</a>　<a href="../REFERENCE_PROJECTS_AND_DATASETS.md">查看数据目录 →</a></p>')
 }
 function lines(series,names,xlabels,unit){
  let colors=[teal,blue,orange],lo=Math.min(0,...series.flat()),hi=Math.max(...series.flat())*1.1,X=i=>62+395*i/(xlabels.length-1),Y=y=>202-(y-lo)*177/(hi-lo),s='';
@@ -245,3 +246,4 @@ new ResizeObserver(([entry])=>{
 }).observe(main);
 matchMedia('(max-width:1099px)').addEventListener('change',()=>openSide(false));
 draw();
+
