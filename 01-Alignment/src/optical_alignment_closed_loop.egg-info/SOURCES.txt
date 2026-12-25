@@ -1,28 +1,5 @@
-README.md
-pyproject.toml
-src/optical_alignment/OFL.txt
-src/optical_alignment/TASTE-LICENSE.txt
-src/optical_alignment/__init__.py
-src/optical_alignment/__main__.py
-src/optical_alignment/algorithms.py
-src/optical_alignment/check.svg
-src/optical_alignment/cli.py
-src/optical_alignment/experiment.py
-src/optical_alignment/font.css
-src/optical_alignment/gui.py
-src/optical_alignment/model.py
-src/optical_alignment/native.py
-src/optical_alignment/panel.py
-src/optical_alignment/plots.py
-src/optical_alignment/report.py
-src/optical_alignment/simulation.py
-src/optical_alignment/theme.py
-src/optical_alignment_closed_loop.egg-info/PKG-INFO
-src/optical_alignment_closed_loop.egg-info/SOURCES.txt
-src/optical_alignment_closed_loop.egg-info/dependency_links.txt
-src/optical_alignment_closed_loop.egg-info/entry_points.txt
-src/optical_alignment_closed_loop.egg-info/requires.txt
-src/optical_alignment_closed_loop.egg-info/top_level.txt
-tests/test_completion.py
-tests/test_integration.py
-tests/test_system.py
+MethodInvocationException: 
+Line |
+   2 |  [System.IO.File]::ReadAllText('C:\Users\76138\Documents\ChatGPT\PeerZ …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Exception calling "ReadAllText" with "1" argument(s): "Could not find a part of the path 'C:\Users\76138\Documents\ChatGPT\PeerZY1020\_work\publish-profile\remote-708596d33\01-Alignment\src\optical_alignment_closed-loop.egg-info\SOURCES.txt'."
