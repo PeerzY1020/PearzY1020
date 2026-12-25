@@ -22,3 +22,5 @@ node_modules/
 04-EDFA/results/
 08-PLCStation/runtime/
 09-PhotonStation/data/
+07-QualityLab/input/external/secom/
+
