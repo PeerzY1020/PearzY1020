@@ -14,6 +14,7 @@ const root=process.env.STATION_RECORDS||'runtime'
 fs.mkdirSync(root,{recursive:true})
 const hist=root+'/'+runID+'.csv'
 let phase='正在启动 CODESYS',data=null,stamp=0,records=[],events=[],pending=null,busy=false,stopped=false,session=null,sim=false
+let watchdogTripped=false
 function current(){return data&&Date.now()-stamp<3000&&!stopped?data:null}
 function event(msg){events.unshift({at:new Date().toLocaleTimeString('zh-CN',{hour12:false}),msg});events.length=Math.min(60,events.length)}
 function command(n){
@@ -55,6 +56,19 @@ for(const s of ['SIGINT','SIGTERM','SIGHUP'])process.on(s,stop)
 async function listen(s,p){return new Promise((ok,bad)=>{s.once('error',bad);s.listen(p,host,ok)})}
 function record(s){
  let d=data
+ const fresh=d===null||s.Tick!==d.Tick
+ if(!fresh){
+  if(stamp&&Date.now()-stamp>3000&&!watchdogTripped){
+   watchdogTripped=true
+   phase='控制器数据过期 · 通信看门狗触发'
+   event('通信看门狗触发 · PLC 扫描号未变化超过 3 s')
+  }
+  return
+ }
+ if(watchdogTripped){
+  watchdogTripped=false
+  event('通信恢复 · PLC 扫描号继续变化')
+ }
  if(d?.State!==s.State)event('S'+s.State+' · '+(s.Alarm?'E'+s.Alarm:'工步切换'))
  if(d&&s.CmdSeq!==d.CmdSeq)event('指令 '+s.LastCmd+(s.CmdStatus===1?' 已执行':' 已拦截'))
  if(d&&s.Aborted>d.Aborted)save(s.PartNo,'ABORT','','','','',d.FaultStep)
@@ -112,4 +126,5 @@ async function main(){
  }
 }
 main().catch(async e=>{console.error(e);phase='启动或通信失败 · '+e.message;stamp=0;process.exitCode=1;if(!stopped)await delay(4500);await stop()})
+
 
