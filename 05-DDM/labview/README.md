@@ -6,7 +6,7 @@
 
 `DDM_Station.vi` 在 LabVIEW 2024 32 位中打开运行。VI 接收五组原始寄存器计数，分别换算温度、电压、偏置电流、Tx 光功率和 Rx 光功率。当前验证值为 42.6015625 °C、3.29 V、36.2 mA、0.7499 mW 和 0.0263 mW。该 VI 是计算演示，不含 I²C 驱动、循环状态机或温箱控制。
 
-VI 构建工具为 [own-labview-studio](https://github.com/wtq1123/own-labview-studio)。
+VI 由开源 `own-labview-studio` MCP 生成。`build.json` 保存输入图、执行结果与 VI 哈希，`build-mcp.ps1` 和 `build-vi.py` 保存构建流程。构建器副本位于项目工作区 `_work/DDM/mcp`，没有修改调研仓库。
 
 ## 软件 I²C 从机
 

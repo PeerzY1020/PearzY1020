@@ -1,10 +1,6 @@
 # DDM Lab
 
-在浏览器打开 `DDM-Lab.html` 即可解析 SFF 与 CMIS 样例数据。
-
-![DDM Lab](docs/preview.png)
-
-在 Windows x64 上完成下方构建后可双击 `DDM-Lab.exe`。程序内嵌离线页面，无需启动浏览器或服务器，依赖 .NET Framework 4.6.2 或更高版本和 WebView2 运行时。在左侧选择通道，窄窗口从左上角展开侧栏。点击顶部的“动态仿真”进入仿真模式。
+Windows x64 可直接双击 `DDM-Lab.exe`。程序内嵌离线页面，无需启动浏览器或服务器，依赖 .NET Framework 4.6.2 或更高版本和 WebView2 运行时。也可单独打开 `DDM-Lab.html`。在左侧选择通道，窄窗口从左上角展开侧栏。点击顶部的“动态仿真”进入仿真模式。
 
 ## 桌面版构建与测试
 
@@ -40,14 +36,6 @@ node --test tests/parser.test.js tests/sim.test.js
 
 “导出时序 CSV”保留最近 3600 帧，每通道一行。导出报告 JSON 可作快照重新导入。切换协议、重演、复位或退出前请保存。
 
-## [LabVIEW 寄存器换算](labview/README.md)
-
-LabVIEW 前面板与框图，将 5 组寄存器原始计数换算为温度、电压、偏置电流和收发光功率。
-
-![DDM_Station.vi 前面板](labview/panel.png)
-
-![DDM_Station.vi 程序框图](labview/diagram.png)
-
 ## 导入格式
 
 支持导入 BIN、HEX、TXT、JSON，文件上限 1 MB，多字节字段按大端序解析。二进制与 HEX 文件按协议顺序拼接。
@@ -69,7 +57,7 @@ LabVIEW 前面板与框图，将 5 组寄存器原始计数换算为温度、电
 在 DDM 目录运行脚本，传入解压后的 `sonic-net/sonic-platform-common` 仓库目录（提交 `2a10767a39689c71c0c828b7ff056fbc0a7fd253`）。
 
 ```powershell
-python -X utf8 tests/compare.py "../sonic-platform-common-master"
+python -X utf8 tests/compare.py "../_work/DDM/sonic-platform-common-master"
 ```
 
 8 份模拟样本共 285 项交叉核对已通过，涵盖缺失读数与缺页的空值及保留倍率码，但不覆盖全部告警逻辑，详见 `docs/sonic-results.json`。另对 3 种协议在第 0、12、15、18、22、30 秒的 18 帧仿真数据核对了 684 项身份、读数和阈值，结果见 `docs/sonic-sim.json`。
