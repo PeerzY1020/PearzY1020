@@ -4,6 +4,7 @@ from pathlib import Path
 from build import ROOT,OUT,P,experiment,optical,samples,measure
 from quality import charts,capability,crossed
 from analyze_csv import read_groups
+from tools.analyze_secom import analyze as analyze_secom
 
 def rows(name):
     with (OUT/name).open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
@@ -108,4 +109,23 @@ class Quality(unittest.TestCase):
         html=(ROOT/'index.html').read_text(encoding='utf8')
         self.assertNotIn('@@',html)
         self.assertIn((OUT/'summary.json').read_text(encoding='utf8'),html)
+        self.assertIn((ROOT/'input/external/secom_screen_summary.json').read_text(encoding='utf8'),html)
+
+class SecomScreen(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.summary=analyze_secom()
+    def test_external_data_dimensions_and_labels(self):
+        self.assertEqual((self.summary['rows'],self.summary['features']),(1567,590))
+        self.assertEqual(self.summary['labels'],{'fail_-1':1463,'pass_1':104})
+    def test_fdr_adjusted_screen_outputs(self):
+        self.assertEqual(self.summary['welch_q_below_0_05'],23)
+        self.assertEqual(self.summary['missingness_q_below_0_05'],0)
+        with (ROOT/'input/external/secom_feature_screen.csv').open(encoding='utf-8-sig',newline='') as f:
+            screened=list(csv.DictReader(f))
+        self.assertEqual(len(screened),590)
+        self.assertTrue(all(0<=float(r['welch_q'])<=1 and 0<=float(r['missingness_q'])<=1 for r in screened))
+        self.assertEqual(len(self.summary['top_effect_features']),10)
+
 if __name__=='__main__':unittest.main(verbosity=2)
+
