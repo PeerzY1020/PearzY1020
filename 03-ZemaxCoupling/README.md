@@ -48,7 +48,7 @@
 
 `data/spectrum_design.csv` 记录 W2–W6 五个 POP 波长工况（1310、1490、1530、1570、1610 nm），用于校核固定像面复场模型，模型与 POP 模态耦合效率最大相差 0.44 个百分点。表中 `refocused` 行给出按复场模型计算的重调焦结果，1310 nm 近轴焦移约为 −46.6 µm。
 
-`data/correlated_mc.csv` 固定 1530 nm 设计波长、目标误差预算、30,000 个样本及随机种子 15502026，改变发射与接收端 X/Y 横移的相关系数 ρ。ρ=0 对应现有独立正态假设，ρ 为正或负是热漂与共架装配的情境参数。通过率采用 Wilson 95% 区间，具体样本与预算见 CSV。
+`data/correlated_mc.csv` 固定 1530 nm 设计波长、目标误差预算、30,000 个样本及随机种子 15502026，改变发射与接收端 X/Y 横移的相关系数 ρ。ρ=0 对应现有独立正态假设。通过率采用 Wilson 95% 区间，具体样本与预算见 CSV。
 
 复核命令为 `python -X utf8 -m unittest discover -s tests -v`。完整更新分析表运行 `python -X utf8 src/analyze.py`。固定像面跨波长误差超过 0.5 个百分点时，分析会失败退出。
 ## 简历项目描述（仿真）
@@ -64,3 +64,4 @@
 [Ansys Optics  |  Single-mode fiber coupling in OpticStudio, Ansys Zemax](https://optics.ansys.com/hc/ja/articles/42661682185107-OpticStudio-%E3%81%A7%E3%81%AE%E3%82%B7%E3%83%B3%E3%82%B0%E3%83%AB%E3%83%A2%E3%83%BC%E3%83%89-%E3%83%95%E3%82%A1%E3%82%A4%E3%83%90%E7%B5%90%E5%90%88)
 
 [GitHub  |  webworn/zemax-mcp-server, d3a4467](https://github.com/webworn/zemax-mcp-server/tree/d3a4467b6ca509e4ab82b3e3a33f6f95a6eb6e48)
+
