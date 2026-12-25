@@ -1,0 +1,107 @@
+{
+  "source": "UCI Machine Learning Repository · SECOM",
+  "source_url": "https://archive.ics.uci.edu/dataset/179/secom",
+  "local_archive": "input/external/secom.zip",
+  "rows": 1567,
+  "features": 590,
+  "label_counts": {
+    "1": 104,
+    "-1": 1463
+  },
+  "missing_values": 41951,
+  "missing_rate": 0.04537548808583821,
+  "top_stdev_features": [
+    {
+      "index": 163,
+      "count": 1565,
+      "missing": 2,
+      "mean": 4797.15463258786,
+      "stdev": 6553.569317232147,
+      "min": 0.0,
+      "max": 36871.0
+    },
+    {
+      "index": 162,
+      "count": 1565,
+      "missing": 2,
+      "mean": 4066.850479233227,
+      "stdev": 4239.245057848587,
+      "min": 0.0,
+      "max": 37943.0
+    },
+    {
+      "index": 298,
+      "count": 1565,
+      "missing": 2,
+      "mean": 2342.8269782747593,
+      "stdev": 3226.9242979623295,
+      "min": 0.0,
+      "max": 18520.4683
+    },
+    {
+      "index": 25,
+      "count": 1565,
+      "missing": 2,
+      "mean": -298.59813591054314,
+      "stdev": 2902.690117477105,
+      "min": -14804.5,
+      "max": 14106.0
+    },
+    {
+      "index": 297,
+      "count": 1565,
+      "missing": 2,
+      "mean": 1879.2283690095892,
+      "stdev": 1975.1113652390654,
+      "min": 0.0,
+      "max": 15559.9525
+    },
+    {
+      "index": 24,
+      "count": 1565,
+      "missing": 2,
+      "mean": -3806.2997336741214,
+      "stdev": 1380.1621478092084,
+      "min": -9986.75,
+      "max": 2363.0
+    },
+    {
+      "index": 160,
+      "count": 1565,
+      "missing": 2,
+      "mean": 882.6805111821086,
+      "stdev": 983.0430214415104,
+      "min": 0.0,
+      "max": 7791.0
+    },
+    {
+      "index": 22,
+      "count": 1565,
+      "missing": 2,
+      "mean": -5618.393610223642,
+      "stdev": 626.8221783421305,
+      "min": -7150.25,
+      "max": 0.0
+    },
+    {
+      "index": 161,
+      "count": 1565,
+      "missing": 2,
+      "mean": 555.3463258785943,
+      "stdev": 574.808588340309,
+      "min": 0.0,
+      "max": 4170.0
+    },
+    {
+      "index": 205,
+      "count": 1561,
+      "missing": 6,
+      "mean": 32.21816886611136,
+      "stdev": 565.1012386167347,
+      "min": 0.0429,
+      "max": 9998.4483
+    }
+  ],
+  "usage": "外部制造质量基准，仅用于对照分析，不混入 07 光模块固化 DOE 批次。"
+}
+
