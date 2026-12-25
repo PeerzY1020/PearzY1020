@@ -84,6 +84,12 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 
 [PFMEA](data/pfmea.csv) 的分值为示例。[8D](data/8d.csv) 保留待验证状态。独立批次复验、实物原因确认和质量负责人签核尚未完成。
 
+## 外部数据基准
+
+项目同时随附 UCI Machine Learning Repository 的 SECOM 数据包，用于补充半导体制造数据的缺失值、类别不平衡和异常筛选案例。该数据包含 1,567 条记录、590 个过程变量，原始缺失比例约为 4.54%。摘要见 [secom_summary.json](input/external/secom_summary.json)，原始压缩包和说明见 [input/external](input/external)。
+
+SECOM 作为独立外部基准使用，不替换当前光模块固化 DOE，也不与现有 500 件仿真批次混合统计。重新获取和解压数据可运行 `pwsh -File tools/import_secom.ps1`。后续可将其接入异常筛选、缺失值处理和过程预警页面。
+
 ## 重跑与导入
 
 Windows 本机在本目录运行以下命令。使用 Python 3.12 和 [锁定依赖](requirements.txt)。复跑会重新生成 data 和 index.html。复制到其他电脑后可用 uv 创建环境，首次安装依赖需要联网。
@@ -120,3 +126,4 @@ uv pip install -r requirements.txt
 - [NIST 均值图与极差图](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm)
 - [NIST 过程能力和单侧规格](https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm)
 - [Chrome DevTools MCP 官方仓库](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+
