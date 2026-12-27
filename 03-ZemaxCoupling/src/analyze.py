@@ -66,7 +66,7 @@ def spectrum_design():
             pred=float(eta(z_um=z_cmd,nm=nm,n=index,wi=wi,wf=wi))
             measured=pop_eta if policy=='fixed_1550' else ''
             delta=(pred-pop_eta)*100 if policy=='fixed_1550' else ''
-            out.append([case,nm,index,wi,policy,z_cmd,focus,pred,measured,delta])
+            out.append([case,nm,index,2*wi,policy,z_cmd,focus,pred,measured,delta])
             if policy=='fixed_1550' and abs(pred-pop_eta)>.005:
                 raise AssertionError(f'{case}: fixed-plane POP crosscheck differs by {(pred-pop_eta)*100:.3f} pp')
             if policy=='refocused' and pred<.999999:

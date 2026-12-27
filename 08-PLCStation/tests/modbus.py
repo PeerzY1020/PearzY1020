@@ -13,9 +13,14 @@ def check(label):
     checks.append(label)
     print('PASS',label,flush=True)
 def read():
-    res=client.read_holding_registers(0,count=50,device_id=1)
+    res=client.read_holding_registers(0,count=68,device_id=1)
     assert not res.isError(),res
     r=res.registers
+    for j,idx in enumerate((43,40,3,4,5,6,26,34,35)):
+        hi,lo=r[50+2*j:52+2*j]
+        assert lo==r[idx]
+        n=(hi<<16)|lo
+        r[idx]=n if n<2**31 else n-2**32
     log.writerow([r[i] for i in (43,0,1,2,3,4,5,6,7,15,16,17,20,21,34,35)])
     seen.add(r[0])
     assert not(r[20] and r[21]),r

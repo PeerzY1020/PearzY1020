@@ -30,6 +30,17 @@ class ZemaxModelTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 analyze.eta(**kwargs)
 
+    def test_spectrum_uses_diameter_not_radius(self):
+        _, rows = analyze.spectrum_design()
+        with (analyze.data / 'spectrum_design.csv').open(encoding='utf-8-sig') as f:
+            saved = {(r['case'], r['policy']): float(r['MFD_um']) for r in csv.DictReader(f)}
+        self.assertEqual(len(saved), 10)
+        for case, nm, _, mfd, policy, *_ in rows:
+            self.assertAlmostEqual(mfd, 2 * float(analyze.pop[case]['radius_um']))
+            self.assertAlmostEqual(saved[case, policy], mfd)
+            if nm == 1310:
+                self.assertAlmostEqual(mfd, 9.2)
+
     def test_fixed_plane_spectrum_matches_existing_pop(self):
         _, rows = analyze.spectrum_design()
         fixed = [r for r in rows if r[4] == 'fixed_1550']

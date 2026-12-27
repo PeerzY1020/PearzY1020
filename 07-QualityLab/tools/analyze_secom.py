@@ -36,8 +36,11 @@ def load_data():
     return X, y
 
 
+# UCI SECOM, https://archive.ics.uci.edu/dataset/179/secom
+PASS, FAIL = -1, 1
+
 def screen(X, y):
-    fail, passed = y == -1, y == 1
+    fail, passed = y == FAIL, y == PASS
     rows = []
     for j in range(X.shape[1]):
         col = X[:, j]
@@ -95,7 +98,7 @@ def analyze():
         "source": "UCI SECOM",
         "rows": int(len(y)),
         "features": int(X.shape[1]),
-        "labels": {"fail_-1": int(np.count_nonzero(y == -1)), "pass_1": int(np.count_nonzero(y == 1))},
+        "labels": {"fail_1": int(np.count_nonzero(y == FAIL)), "pass_-1": int(np.count_nonzero(y == PASS))},
         "missing_cells": int(np.count_nonzero(~np.isfinite(X))),
         "missing_rate": float(np.mean(~np.isfinite(X))),
         "welch_q_below_0_05": int(sum(r["welch_q"] < .05 for r in rows)),

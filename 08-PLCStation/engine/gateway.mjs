@@ -1,5 +1,14 @@
 import net from 'node:net'
 export const tags=('State Alarm StepTicks PartNo Good Bad Aborted Paused Continuous Occupied Present Closed Opened Docked Home ClampAxis.Pos DockAxis.Pos TestRequest Valid Passed OKGate NGGate Tx ER Errors Reason LastNo LastTx LastER LastErrors LastReason LastTicks CycleTicks Route RequestID ReplyID Inject ProfileID CurrentProfile FeedHold CmdSeq LastCmd CmdStatus Tick FaultStep ClampAxis.Vel DockAxis.Vel ClampCmd DockCmd Permit.CanTest').split(' ')
+// FC03 0..49: legacy words. 50..67: signed DINTs, high word first.
+export const counters=['Tick','CmdSeq','PartNo','Good','Bad','Aborted','LastNo','RequestID','ReplyID']
+export const registerCount=tags.length+2*counters.length
+export function registerValue(s,addr){
+ if(addr<tags.length)return s[tags[addr]]&0xffff
+ const index=addr-tags.length
+ const value=s[counters[index>>1]]
+ return index%2 ? value&0xffff : value>>>16
+}
 export const commands=[1,2,3,4,5,6,7,11,12,13,14,15,16,17,18,21,22,23,24,31]
 export const names=tags.map(t=>'PLC_PRG.'+t)
 export function parse(s){
@@ -36,9 +45,9 @@ export function gateway(read,write){
      if(!s)return fail(11)
      if(fc===3){
       if(val<1||val>125)return fail(3)
-      if(addr+val>tags.length)return fail(2)
+      if(addr+val>registerCount)return fail(2)
       const body=Buffer.alloc(2+val*2);body[0]=3;body[1]=val*2
-      for(let i=0;i<val;i++)body.writeUInt16BE(s[tags[addr+i]]&65535,2+i*2)
+      for(let i=0;i<val;i++)body.writeUInt16BE(registerValue(s,addr+i),2+i*2)
       send(body)
      }else{
       if(addr!==100)return fail(2)

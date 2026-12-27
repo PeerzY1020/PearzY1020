@@ -88,6 +88,8 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 
 项目同时随附 UCI Machine Learning Repository 的 SECOM 数据包，用于补充半导体制造数据的缺失值、类别不平衡和变量筛查案例。该数据包含 1,567 条记录、590 个过程变量，原始缺失比例约为 4.54%。页面展示 Welch 均值差检验和 Benjamini–Hochberg 校正摘要，另以 Fisher 精确检验筛查标签组之间的变量缺失差异。全部结果见 secom_feature_screen.csv，摘要见 secom_screen_summary.json，原始压缩包和说明见 input/external。
 
+UCI SECOM 数据集的标签 −1 表示通过，+1 表示失效。`fail_minus_pass` 与标准化差异 d 均以失效组减通过组作为正负方向，正值表示失效组均值更大。
+
 SECOM 作为独立外部基准使用，不替换当前光模块固化 DOE，也不与现有 500 件仿真批次混合统计。重新获取和解压数据可运行 `pwsh -File tools/import_secom.ps1`，复跑筛查并重建页面可运行 `run.cmd rebuild`。
 
 ## 重跑与导入

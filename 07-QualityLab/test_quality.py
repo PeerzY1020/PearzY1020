@@ -117,7 +117,20 @@ class SecomScreen(unittest.TestCase):
         cls.summary=analyze_secom()
     def test_external_data_dimensions_and_labels(self):
         self.assertEqual((self.summary['rows'],self.summary['features']),(1567,590))
-        self.assertEqual(self.summary['labels'],{'fail_-1':1463,'pass_1':104})
+        self.assertEqual(self.summary['labels'],{'fail_1':104,'pass_-1':1463})
+    def test_direction_from_raw_labels(self):
+        # Ground truth: SECOM names file lists 104 failures (+1).
+        data=ROOT/'input/external/secom'
+        y=np.loadtxt(data/'secom_labels.data',usecols=0,dtype=int)
+        x=np.loadtxt(data/'secom.data')
+        self.assertEqual((y==1).sum(),104)
+        self.assertEqual((y==-1).sum(),1463)
+        a,b=np.nanmean(x[y==1],axis=0),np.nanmean(x[y==-1],axis=0)
+        with (ROOT/'input/external/secom_feature_screen.csv').open(encoding='utf-8-sig') as f:
+            rows=sorted(csv.DictReader(f),key=lambda r:int(r['feature']))
+        for key,expected in [('fail_mean',a),('pass_mean',b),('fail_minus_pass',a-b)]:
+            np.testing.assert_allclose([float(r[key]) for r in rows],expected,atol=1e-9)
+        self.assertAlmostEqual(float(rows[59]['pooled_effect_size']),0.6318883617,places=8)
     def test_fdr_adjusted_screen_outputs(self):
         self.assertEqual(self.summary['welch_q_below_0_05'],23)
         self.assertEqual(self.summary['missingness_q_below_0_05'],0)

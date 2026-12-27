@@ -57,14 +57,16 @@ for(const s of ['SIGINT','SIGTERM','SIGHUP'])process.on(s,stop)
 async function listen(s,p){return new Promise((ok,bad)=>{s.once('error',bad);s.listen(p,host,ok)})}
 function record(s){
  let d=data
- const check=watchdog.observe(s.Tick)
+ const resetState=(s.State===0||s.State===10)&&!s.Occupied&&!s.PartNo&&!s.CmdSeq&&!s.Alarm&&!s.RequestID&&!s.LastNo
+ const check=watchdog.observe(s.Tick,Date.now(),resetState)
  if(!check.advanced){
   if(check.tripped){
    phase='控制器数据过期 · 通信看门狗触发'
-   event('通信看门狗触发 · PLC 扫描号未变化超过 3 s')
+   event(check.rollback?'扫描号倒退，等待重新同步':'通信看门狗触发 · PLC 扫描号未变化超过 3 s')
   }
   return
  }
+ if(check.restarted){d=null;event('检测到控制器重新初始化，已同步空站状态')}
  if(check.recovered){
   phase='CODESYS 仿真已连接'
   event('通信恢复 · PLC 扫描号继续变化')
@@ -106,6 +108,7 @@ async function main(){
   let job=pending; pending=null
   try{
    if(job){
+    if(!current()){job.bad(Object.assign(Error('扫描数据已失效'),{busy:true}));continue}
     busy=true
     await call('codesys_sim_write',{values:{'PLC_PRG.Cmd':job.n}})
    }
@@ -118,7 +121,7 @@ async function main(){
     await delay(20)
    }
    if(job){
-    if(seq===data.CmdSeq||data.LastCmd!==job.n)throw Error('未收到 PLC 命令回执')
+    if(!current()||seq===data.CmdSeq||data.LastCmd!==job.n)throw Error('未收到 PLC 命令回执')
     job.ok(data.CmdStatus===1)
    }
   }catch(e){job?.bad(e);throw e}finally{busy=false}

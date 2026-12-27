@@ -54,7 +54,7 @@ class MotionStage:
     config: AlignmentConfig
     command: list[float]
     physical: list[float]
-    previous_direction: list[int] = field(default_factory=lambda: [0, 0, 0])
+    initial_flank: list[int] = field(default_factory=lambda: [0, 0, 0])
     movement_ms: float = 0.0
     limit_events: int = 0
 
@@ -74,18 +74,20 @@ class MotionStage:
                 self.limit_events += 1
             delta = bounded - self.command[axis]
             direction = 0 if abs(delta) < 1e-12 else (1 if delta > 0 else -1)
-            # A reversal consumes free play, limited to the travel actually requested.
-            if not direction:
-                actual = self.physical[axis]
-            elif self.previous_direction[axis] == -direction:
-                travel = max(0., direction*(bounded-self.physical[axis])-self.config.backlash_mm)
-                actual = self.physical[axis] + direction*travel
+            # Start loaded on the first travel flank. The slider stays inside
+            # the play interval, including between successive partial reversals.
+            if not self.initial_flank[axis] and direction:
+                self.initial_flank[axis] = direction
+            gap = self.config.backlash_mm
+            if not 0 <= gap < float("inf"):
+                raise ValueError("回差必须是有限非负数")
+            if self.initial_flank[axis] >= 0:
+                low, high = bounded, bounded + gap
             else:
-                actual = bounded
+                low, high = bounded - gap, bounded
+            actual = clamp(self.physical[axis], low, high)
             self.command[axis] = bounded
             self.physical[axis] = clamp(actual, *limits[axis])
-            if direction:
-                self.previous_direction[axis] = direction
             self.movement_ms += abs(delta) * self.config.move_time_ms_per_mm
         return self.position
 
