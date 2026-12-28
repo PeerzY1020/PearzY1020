@@ -3,23 +3,23 @@ QMainWindow, QDialog, QWidget#body, QFrame#top, QFrame#workspace, QFrame#footer,
 QFrame#top { border-bottom:1px solid $grid; }
 QFrame#rail, QScrollArea#rail, QScrollArea#rail > QWidget > QWidget { background:$rail; }
 QFrame#footer, QFrame#data { border-top:1px solid $grid; }
-QFrame#readings { background:$paper; border-bottom:1px solid $grid; }
+QFrame#readings { border-bottom:1px solid $grid; }
 QFrame#divider { background:$border; }
 QLabel { background:transparent; }
-QLabel#brand { font-size:19px; font-weight:600; }
-QLabel#title { font-size:16px; font-weight:600; }
+QLabel#brand { font-size:19px; font-weight:700; }
+QLabel#title { font-size:15px; font-weight:600; }
 QLabel#muted, QLabel#source, QLabel#key, QLabel#field, QLabel#empty { color:$muted; font-size:12px; }
-QLabel#key { font-size:14px; }
-QLabel#value { font-size:28px; font-weight:600; font-family:"Segoe UI"; }
+QLabel#key { font-size:13px; }
+QLabel#value { font-size:28px; font-family:"Segoe UI"; }
 QLabel#unit { font-size:13px; color:$muted; }
 QLabel#empty { font-size:14px; }
 QFrame#alert { background:#FFF3F3; border-bottom:1px solid #F2DCDC; }
 QFrame#alert QLabel, QFrame#alert QPushButton { color:$error; }
-QPushButton { border:1px solid $border; background:$paper; border-radius:6px; padding:6px 12px; }
+QPushButton { border:1px solid $border; background:$paper; border-radius:5px; padding:6px 12px; }
 QPushButton#tool, QPushButton#toggle, QPushButton#legend { background:transparent; border:1px solid transparent; padding:6px 8px; }
 QPushButton#legend { font-size:12px; padding:2px 3px; color:$muted; }
 QPushButton#legend:!checked { color:$inactive;  }
-QPushButton#nav { background:transparent; border-radius:0; border:0; border-bottom:2px solid transparent; padding:8px 12px; color:$muted; font-size:14px; }
+QPushButton#nav { background:transparent; border-radius:0; border:0; border-bottom:2px solid transparent; padding:8px 13px; color:$muted; font-size:14px; }
 QPushButton:hover, QPushButton#tool:hover, QPushButton#toggle:hover, QPushButton#legend:hover, QPushButton#nav:hover, QPushButton#toggle:checked { color:$primary; background:$select; }
 QPushButton#nav:checked { border-bottom:2px solid $primary; color:$primary; font-weight:600; }
 QPushButton:pressed { color:$pressed; background:$select; }

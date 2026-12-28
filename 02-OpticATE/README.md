@@ -2,7 +2,7 @@
 
 OpticATE 用六台虚拟仪器模拟光模块回环测试。首次运行请先按[源码运行](#源码运行)安装依赖，再双击 `启动测试.cmd`。
 
-![OpticATE 回环测试](evidence/replay.png)
+![OpticATE 回环测试](evidence/preview.png)
 
 ## 回环测试
 

@@ -3,7 +3,9 @@
 - [独立网页版](web/LIV-Lab.html)可直接离线运行，拖动采样点滑块可联动查看两张曲线。窄屏下点击“扫描设置”调整参数。
 - [历史回放版](LIV-Lab.html)支持在当前会话内切换测试记录，也可在 Windows x64 上运行 [LIV-Lab.exe](LIV-Lab.exe)。桌面版需要 .NET Framework 4.8 和 WebView2 运行时。
 
-![LIV 网页版](web/preview.png)
+| 独立网页版 | 历史回放版 |
+| --- | --- |
+| ![LIV 网页版](web/preview.png) | ![LIV 桌面界面](preview.png) |
 
 ## 扫描与回放
 

@@ -2,7 +2,7 @@
 
 基于 CODESYS 内置仿真的光模块工站，包含上料、夹紧、对接、ATE 握手、质量判定、分拣和安全复位。
 
-![工站运行回放](evidence/replay.png)
+![工站验收回放](evidence/preview.png)
 
 ## 启动
 

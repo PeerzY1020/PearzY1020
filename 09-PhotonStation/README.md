@@ -2,7 +2,7 @@
 
 借助 4 台 PyVISA-sim 虚拟仪器完成自动耦合、光电测试、复测和 SQLite 追溯。
 
-![PhotonStation 测试回放](evidence/replay.png)
+![PhotonStation 测试界面](evidence/preview.png)
 
 ## 首次操作
 

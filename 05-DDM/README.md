@@ -1,5 +1,7 @@
 # DDM Lab
 
+![DDM 诊断界面](docs/preview.png)
+
 在浏览器中打开 [DDM-Lab.html](DDM-Lab.html)，无需服务器。在左侧选择通道，窄窗口从左上角展开侧栏。点击顶部的“动态仿真”进入仿真模式。
 
 ## 桌面版构建与测试

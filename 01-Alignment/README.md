@@ -1,6 +1,6 @@
 # 光纤自动耦合与光功率闭环控制系统
 
-![光纤自动耦合闭环控制系统](outputs/playback.png)
+![光纤自动耦合闭环控制系统](outputs/preview.png)
 
 Windows 下安装 uv，双击 `启动联调.cmd` 打开回放。控制器只根据位置和功率读数决定下一步动作。
 

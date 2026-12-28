@@ -1,5 +1,9 @@
 # EDFA 光放大器性能分析系统
 
+![EDFA 主程序](checks/preview.png)
+
+[查看分析报告截图](checks/report.png)
+
 [分析报告](分析报告.html)可离线打开。运行交互程序需要从 COSMOS 公开实验数据生成 `study.npz`，步骤见[导入与复现](#导入与复现)。
 
 ## 数据查询

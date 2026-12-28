@@ -371,7 +371,7 @@ class Window(QMainWindow):
             return scroll, QVBoxLayout(pane)
 
         self.sidebar, filters = region("rail")
-        filters.setContentsMargins(16, 16, 16, 16)
+        filters.setContentsMargins(19, 18, 19, 18)
         filters.setSpacing(12)
         filters.addWidget(label("筛选条件", "title"))
         self.fields = {}
@@ -437,7 +437,7 @@ class Window(QMainWindow):
         self.reset_btn = button(filters, "重置", self.reset)
         self.reset_btn.setIcon(glyph("reset"))
         self.reset_btn.setToolTip("恢复默认条件并返回设备对比")
-        filters.addSpacing(4)
+        filters.addStretch()
         sep = QFrame()
         sep.setObjectName("divider")
         sep.setFixedHeight(1)
@@ -445,20 +445,15 @@ class Window(QMainWindow):
         self.threshold = label("", "muted")
         self.threshold.setWordWrap(True)
         filters.addWidget(self.threshold)
-        filters.addStretch()
 
         self.work, body = region("workspace")
         self.body = body
         body.setContentsMargins(22, 0, 22, 0)
         body.setSpacing(17)
         readings = box(body, True, "readings", (0, 16, 0, 15))
-        readings.setSpacing(12)
+        readings.setSpacing(8)
         self.kpis = []
         for i in range(4):
-            if i:
-                divider = QFrame(objectName="divider")
-                divider.setFixedWidth(1)
-                readings.addWidget(divider)
             v = box(readings, False, "plain", (0, 0, 0, 0), 1)
             v.setSpacing(2)
             a = label(
@@ -466,7 +461,7 @@ class Window(QMainWindow):
             )
             v.addWidget(a)
             linebox = box(v, True, "plain", (0, 0, 0, 0))
-            linebox.setSpacing(4)
+            linebox.setSpacing(5)
             b = label("—", "value")
             unit = label("", "unit")
             linebox.addWidget(b)
@@ -550,15 +545,15 @@ class Window(QMainWindow):
         self.graphs.setDirection(
             QBoxLayout.TopToBottom if stacked else QBoxLayout.LeftToRight
         )
-        self.graphs.setSpacing(16 if stacked else 24)
+        self.graphs.setSpacing(14 if stacked else 24)
         empty = hasattr(self, "frame") and self.frame.empty
         self.graphs.parentWidget().setMinimumHeight(
             100 if empty else 434 if stacked else 220
         )
         self.graphs.parentWidget().setMaximumHeight(158 if empty else 16777215)
         self.right.panel.setVisible(not empty)
-        self.body.setContentsMargins(16 if stacked else 24, 0, 16 if stacked else 24, 0)
-        self.body.setSpacing(12 if self.height() < 720 else 16)
+        self.body.setContentsMargins(14 if stacked else 22, 0, 14 if stacked else 22, 0)
+        self.body.setSpacing(11 if self.height() < 720 else 17)
         self.tip.setVisible(width >= 1110)
         self.hint.setVisible(usable >= 680)
         self.threshold.setVisible(
