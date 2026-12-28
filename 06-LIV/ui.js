@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const colors=['#2166d0','#008879','#e27b2d','#8853be','#c34677'];
+const colors=['#153568','#1165df','#008ab9','#4e5db2','#407895'];
 const fix=(x,k=2)=>Number.isFinite(x)?x.toFixed(k):'—';
 const fmt=x=>String(Number(x.toFixed(3)));
 const states={ready:'待机',running:'扫描中',paused:'已暂停',done:'已完成',stopped:'已停止',error:'扫描错误'};
@@ -99,7 +99,7 @@ function render(){
   device('tec',busy()?'温控器':'末次设定温度',groups[Math.max(0,Math.ceil(index/c.count)-1)].t+' °C');
   $('state').textContent=states[status];$('state').className='pill'+(['stopped','error'].includes(status)?' bad':'');
   $('context').textContent=`${LIV.modes[c.mode]}　·　${c.start}–${c.end} mA　·　步长 ${c.step} mA　·　驻留 ${c.hold} ms　·　种子 ${c.seed}`;
-  $('legend').innerHTML=groups.map(({t},k)=>`<button style="--color:${colors[k]}" data-k="${k}" class="${k===active?'active':''}" aria-pressed="${k===active}" ${busy()?'disabled':''}><i></i>${t} °C</button>`).join('');
+  $('legend').innerHTML=groups.map(({t},k)=>`<button style="--color:${colors[k]};--pattern:${['dashed','solid','dotted','dashed','dotted'][k]}" data-k="${k}" class="${k===active?'active':''}" aria-pressed="${k===active}" ${busy()?'disabled':''}><i></i>${t} °C</button>`).join('');
   const values=[['阈值电流',f?.threshold,2,'mA'],['斜率效率',f?.slope,4,'W/A'],['峰值光功率',f?.peak,2,'mW'],['终点电压',f?.voltage,3,'V']];
   $('metrics').innerHTML=values.map(([title,value,k,unit])=>`<div class="metric">${title} · ${g.t} °C<strong>${fix(value,k)}<em>${unit}</em></strong></div>`).join('');
   const n=groups.filter(r=>r.fit?.flags.length).length;
@@ -187,7 +187,7 @@ function graphs(){
         if(row[v]===null){move=true;continue}
         path+=(move?'M':'L')+x(row[h]).toFixed(2)+' '+y(row[v]).toFixed(2);move=false;
       }
-      out+=`<path class="trace" d="${path}" stroke="${colors[k]}" opacity="${k===active?1:.85}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${k===active?2.7:2.1}"/>`;
+      out+=`<path class="trace" stroke-dasharray="${['8 3','none','3 3','10 4 2 4','2 3 6 3'][k]}" d="${path}" stroke="${colors[k]}" opacity="${k===active?1:.85}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${k===active?2.7:2.1}"/>`;
     }
     if(v==='p'&&f?.post&&$('showfit').checked){
       const a=x(f.threshold),z=y(f.post.m*f.threshold+f.post.b);

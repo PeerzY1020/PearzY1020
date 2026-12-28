@@ -25,22 +25,23 @@ QMainWindow, QStackedWidget, QFrame#canvas, QFrame#card, QFrame#bar {{ backgroun
 QFrame#bar {{border-bottom:1px solid {BORDER};}}
 QFrame#side {{background:{PANEL}; border-right:1px solid {GRID};}}
 QFrame#foot, QFrame#lower {{background:{WHITE};border-top:1px solid {GRID};}}
+QFrame#column {{border-left:1px solid {GRID};}}
 QFrame#rule {{background:{BORDER};}}
 QLabel {{background:transparent;}}
 QLabel#brand {{font:600 19px 'Segoe UI';}}
-QLabel#title {{font-weight:600;font-size:15px;}}
+QLabel#title {{font-weight:600;font-size:16px;}}
 QLabel#sub {{color:{MUTED};font-size:12px;}}
-QLabel#metric {{color:{MUTED};font-size:13px;}}
-QLabel#big {{font: 28px 'Segoe UI';}}
+QLabel#metric {{color:{MUTED};font-size:14px;}}
+QLabel#big {{font: 600 28px 'Segoe UI';}}
 QLabel#number {{font:14px 'Segoe UI';}}
 QLabel#mono {{font:13px 'Consolas';color:{MUTED};}}
-QPushButton {{padding:6px 11px;border-radius:5px;border:1px solid {BORDER};background:{WHITE};}}
+QPushButton {{padding:6px 12px;border-radius:6px;border:1px solid {BORDER};background:{WHITE};}}
 QPushButton:hover {{background:{SELECTED};color:{HOVER};border-color:{PRIMARY};}}
 QPushButton:pressed {{background:{BORDER};color:{DOWN};}}
 QPushButton#go {{background:{PRIMARY};color:{WHITE};border:1px solid {PRIMARY};padding:8px 14px;font-weight:600;}}
 QPushButton#go:hover {{background:{HOVER};border-color:{HOVER};}}
 QPushButton#go:pressed {{background:{DOWN};border-color:{DOWN};}}
-QPushButton#nav,QPushButton#link,QPushButton#tab {{border:0;background:transparent;padding:7px 10px;}}
+QPushButton#nav,QPushButton#link,QPushButton#tab {{border:0;background:transparent;padding:8px 12px;}}
 QPushButton#tab {{padding:4px 10px;color:{MUTED};font-size:12px;}}
 QPushButton#link {{color:{PRIMARY};padding:4px 5px;}}
 QPushButton#nav:hover,QPushButton#link:hover,QPushButton#tab:hover {{background:{PANEL};color:{HOVER};}}

@@ -14,7 +14,7 @@
 | 08 | [光模块自动化工站仿真](08-PLCStation) | 在 CODESYS 中模拟上料、对接、测试、分拣和故障复位 |
 | 09 | [PhotonStation 综合测试平台](09-PhotonStation) | 四台虚拟仪器执行寻峰和扫描，SQLite 保存每次测试和复测记录 |
 
-解压后可用浏览器直接打开 [DDM Lab](05-DDM/DDM-Lab.html)、[LIV Lab](06-LIV/LIV-Lab.html) 或 [质量分析看板](07-QualityLab/index.html)。
+解压后可用浏览器直接打开 [DDM Lab](05-DDM/DDM-Lab.html)、[LIV 网页版](06-LIV/web/LIV-Lab.html)、[LIV 历史回放版](06-LIV/LIV-Lab.html) 或 [质量分析看板](07-QualityLab/index.html)。
 
 [数据来源与工具参考](REFERENCE_PROJECTS_AND_DATASETS.md)
 

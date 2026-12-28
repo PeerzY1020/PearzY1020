@@ -26,21 +26,26 @@ def chart():
     for n in range(1530,1567,5):
         svg.append(f'<text x="{x(n)}" y="266" text-anchor="middle">{n}</text>')
     svg.append(f'<rect fill="#f3a244" opacity=".16" x="{x(1541.95)}" y="20" width="52" height="219"/>')
-    svg.append('<polyline fill="none" stroke="#02827d" stroke-width="2.4" points="'+' '.join(f'{x(r.nm)},{y(r.mean)}' for r in a.itertuples())+'"/>')
+    svg.append('<polyline fill="none" stroke="#1165df" stroke-width="2.4" points="'+' '.join(f'{x(r.nm)},{y(r.mean)}' for r in a.itertuples())+'"/>')
     for r in a.itertuples():
-        fill='#d2701b' if 57<=r.channel<=62 else '#00827c'
+        fill='#d2701b' if 57<=r.channel<=62 else '#155bb9'
         svg.append(f'<circle cx="{x(r.nm)}" cy="{y(r.mean)}" r="3.6" stroke="white" fill="{fill}"><title>CH {r.channel}　{r.nm:.2f} nm　{r.n} 对　均值 {r.mean:+.3f} dB　中位数 {r.median:+.2f} dB</title></circle>')
     return ''.join(svg)+'</svg>'
 
 doc="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COSMOS EDFA 性能与复测分析</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf3f7;font:16px/1.8 'Microsoft YaHei UI',sans-serif;color:#193348}main{max-width:1030px;margin:auto;background:white;padding:4% 6%}header{background:#102e46;color:white;padding:32px 5%;border-radius:12px}
-h1{font-size:clamp(24px,4vw,37px);line-height:1.35;margin:.3em 0}small{color:#72e5d4;letter-spacing:2px}h2{margin:1.8em 0 .4em;font-size:22px;line-height:1.4}strong,a{color:#006f70}
+*{box-sizing:border-box}body{margin:0;background:#f2f6fb;font:16px/1.8 'Microsoft YaHei UI',sans-serif;color:#162e4e}main{max-width:1030px;margin:auto;background:white;padding:4% 6%}header{background:#edf5ff;color:#162e4e;padding:24px 32px;border-radius:8px;border-left:4px solid #105dce}
+h1{font-size:clamp(24px,4vw,37px);line-height:1.35;margin:.3em 0}small{color:#1555af;letter-spacing:2px}h2{margin:1.8em 0 .4em;font-size:22px;line-height:1.4}strong,a{color:#105dce}
 figure{margin:20px 0;border:1px solid #dae7ee;padding:14px;border-radius:9px}figcaption,footer,.note{color:#4c6276;font-size:14px}svg{width:100%;font:13px 'Segoe UI';fill:#4c6276}circle:hover{stroke:#f08a1f;stroke-width:4}
-.scroll{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}td,th{text-align:right;padding:6px 10px;border-bottom:1px solid #dce6ed}th{color:white;background:#1e475e}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(even){background:#f2f7fa}tbody tr:hover{background:#d5f4ee}footer{margin-top:2em;border-top:1px solid #ccdfe8;padding-top:12px;overflow-wrap:anywhere}
-@media print{main{padding:0}body{font-size:11pt}figure,tr{break-inside:avoid}th{background:#ddd;color:#112b3b}h2{break-after:avoid}td,th{font-size:9pt;padding:4px}header{color:#122d43;background:white;padding:0}small{color:teal}.scroll{overflow:visible}}
-</style><main><header><small>COSMOS　 /　 EDFA　　实验数据分析</small><h1>光放大器性能与复测分析</h1>16 台放大器　·　95 个波长通道　·　252,640 条测量　·　18,351 对可比记录</header>
-<h2>先复查前置放大器 R5-CO1 的 57–62 号通道</h2>
+.scroll{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}td,th{text-align:right;padding:6px 10px;border-bottom:1px solid #dce6ed}th{color:#153568;background:#e4efff}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(even){background:#f2f7fa}tbody tr:hover{background:#e7f2ff}footer{margin-top:2em;border-top:1px solid #ccdfe8;padding-top:12px;overflow-wrap:anywhere}
+@media print{main{padding:0}body{font-size:11pt}figure,tr{break-inside:avoid}th{background:#ddd;color:#112b3b}h2{break-after:avoid}td,th{font-size:9pt;padding:4px}header{color:#122d43;background:white;padding:0}small{color:#1555af}.scroll{overflow:visible}}
+@media screen{main{padding:32px 48px 48px}h1,h2{font-weight:600;text-wrap:balance}h2{margin:32px 0 12px}figure{margin:24px 0;padding:16px;border-radius:8px}.scroll{border-radius:6px}td,th{padding:8px 12px}td:first-child,th:first-child{position:sticky;left:0}td:first-child{background:white}tbody tr:nth-child(even) td:first-child{background:#f2f7fa}}
+@media screen and (max-width:760px){main{padding:16px}header{padding:16px}h1{font-size:24px}h2{font-size:19px;margin-top:24px}figure{margin:16px 0;padding:12px}figure svg{width:100%;display:block;margin:12px 0;overflow:visible}figure svg text{font-size:20px}figure svg polyline{stroke-width:3.2}h2 span{white-space:nowrap}td,th{padding:8px}body{font-size:15px}}
+.scope{display:flex;flex-wrap:wrap;gap:4px 20px;color:#395476}.scope span{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.scope{display:grid;grid-template-columns:auto auto;gap:4px 8px;font-size:13px}figure svg text{font-size:26px}figure svg text:nth-of-type(even){display:none}figure svg circle{r:4px}figure svg{padding-inline:6px}figure svg polyline{stroke-width:4px}}
+@media(max-width:360px){header{padding:12px}.scope{font-size:12px;gap:4px}}
+</style><main><header><small>COSMOS　 /　 EDFA　　实验数据分析</small><h1>光放大器性能与复测分析</h1><div class="scope"><span>16 台放大器</span><span>95 个波长通道</span><span>252,640 条测量</span><span>18,351 对可比记录</span></div></header>
+<h2>先复查前置放大器 <span>R5-CO1</span> 的 <span>57–62 号通道</span></h2>
 <p>在这台前放的 1,085 对可比记录中，总增益变化中位数仅为 <strong>+0.010 dB</strong>，而每条记录的已开启通道平均增益（下称谱均）变化中位数为 <strong>−0.233 dB</strong>。只看总功率会漏掉一段连续的波长变化。57–62 号通道约对应 1542.14–1544.13 nm，增益变化中位数介于 −0.5 和 −0.4 dB 之间。以 58 号通道为例，248 对记录的中位数为 −0.5 dB。</p>
 <figure><strong>R5-CO1 前放各通道增益变化均值（dB）</strong>"""+chart()+"""<figcaption>横轴为波长（nm）。橙色标出 57–62 号通道。鼠标悬停可查看样本数、均值和中位数。每个点只统计两期都开启该通道的配对。各点的加载组合和样本数可能不同。</figcaption></figure>
 <p>这台前放的配对覆盖率为 34.36%。建议先在相同的输入功率和光谱下重测上述通道及两侧相邻通道，并核对测试光路、通道监测器校准和系统配置。两期记录无法区分这些因素与器件本身的变化，不能直接推断设备老化。</p>

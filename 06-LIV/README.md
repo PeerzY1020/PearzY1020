@@ -1,14 +1,17 @@
 # LIV Lab 激光器变温仿真
 
-用浏览器打开 [LIV-Lab.html](LIV-Lab.html)，或在 Windows x64 上运行 [LIV-Lab.exe](LIV-Lab.exe)。桌面版需要 .NET Framework 4.8 和 WebView2 运行时。
+- [独立网页版](web/LIV-Lab.html)可直接离线运行，拖动采样点滑块可联动查看两张曲线。窄屏下点击“扫描设置”调整参数。
+- [历史回放版](LIV-Lab.html)支持在当前会话内切换测试记录，也可在 Windows x64 上运行 [LIV-Lab.exe](LIV-Lab.exe)。桌面版需要 .NET Framework 4.8 和 WebView2 运行时。
+
+![LIV 网页版](web/preview.png)
 
 ## 扫描与回放
 
 默认随机种子为 2026。在 10、25、65 °C 下分别从 0 扫到 80 mA，步长 0.5 mA，每条曲线 161 点。点击“开始扫描”后，正常场景在 25 °C 下的拟合结果为阈值电流 15.012 mA、斜率效率 0.3200 W/A。
 
 - 播放速度只影响显示，不改变驻留时间和采样数据。换温或结束扫描时，虚拟电流归零。
-- 点击图例或温度行切换曲线，拖动回放滑块查看采样点。窄窗口下从左上角展开参数。
-- 会话只保留最近 20 条记录，关闭后清空。可导出原始采样 CSV、汇总 CSV、完整 JSON，或打印报告。
+- 点击图例或温度行切换曲线，拖动回放滑块查看采样点。历史回放版可在窄窗口左上角展开参数。
+- 历史回放版的会话只保留最近 20 条记录，关闭后清空。可导出原始采样 CSV、汇总 CSV、完整 JSON，或打印报告。
 
 ## 仿真模型与算法
 
@@ -24,7 +27,7 @@
 
 ## 构建与测试
 
-- `node build.js` 用于打包单文件
+- `node build.js` 打包历史回放版，`node web/build.js` 打包独立网页版
 - `node --test tests/engine.test.js` 用于执行测试
 - `node cli.js samples` 用于生成样例数据
 

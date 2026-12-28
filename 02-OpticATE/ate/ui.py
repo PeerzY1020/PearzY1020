@@ -317,8 +317,8 @@ class Window(QMainWindow):
         self.setCentralWidget(base)
         layout = box(base, True, gap=0)
         nav, n = panel(False, 0, 12, "nav")
-        n.setContentsMargins(19, 0, 18, 0)
-        nav.setFixedHeight(54)
+        n.setContentsMargins(16, 0, 16, 0)
+        nav.setFixedHeight(56)
         self.stationtab = button("测试工位", lambda: self.switch(0), "navbtn")
         self.histtab = button("历史记录", lambda: self.switch(1), "navbtn")
         self.configbtn = button("设备配置", self.configure, "tool")
@@ -355,7 +355,7 @@ class Window(QMainWindow):
         self.scroll.setWidget(self.stack)
         layout.addWidget(self.scroll, 1)
         foot, f = panel(False, 0, 15, "foot")
-        f.setContentsMargins(18, 6, 18, 6)
+        f.setContentsMargins(16, 8, 16, 8)
         self.healthlabel = label("设备待自检", "mini")
         self.clock = label("", "mini")
         self.clock.setMinimumWidth(55)
@@ -444,13 +444,13 @@ class Window(QMainWindow):
         for w in (self.start, self.stop):
             w.setFixedHeight(40)
         self.stop.setFixedWidth(58)
-        s.addSpacing(3)
+        s.addSpacing(4)
         s.addLayout(line(self.start, self.stop))
         second = line(self.again, self.nextbtn)
         second.setStretch(0, 1)
         second.setStretch(1, 1)
         s.addLayout(second)
-        s.addStretch()
+        s.addSpacing(4)
         rule = QFrame()
         rule.setObjectName("rule")
         rule.setFixedHeight(1)
@@ -466,11 +466,12 @@ class Window(QMainWindow):
             name = label(title, "mini")
             self.setrows.append((name, val))
             s.addLayout(line(name, None, val))
-        self.mainarea = box(vertical=True, gap=14)
+        s.addStretch()
+        self.mainarea = box(vertical=True, gap=16)
         m = self.mainarea
         m.setContentsMargins(24, 16, 24, 8)
         outer.addLayout(m, 1)
-        metrics = box(gap=6)
+        metrics = box(gap=12)
         self.values = {}
         for k in ("tx", "rx", "sens", "status"):
             name, unit = ITEMS[k] if k != "status" else ("测试判定", "")
@@ -478,6 +479,10 @@ class Window(QMainWindow):
             self.values[k] = val
             val.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             val.setMinimumHeight(38)
+            if k != "tx":
+                divider = QFrame(objectName="rule")
+                divider.setFixedWidth(1)
+                metrics.addWidget(divider)
             metrics.addLayout(col(label(name, "cap"), val), 1)
         m.addLayout(metrics)
         self.pair = box(gap=26)
@@ -573,19 +578,19 @@ class Window(QMainWindow):
         self.pair.setDirection(
             QHBoxLayout.TopToBottom if narrow else QHBoxLayout.LeftToRight
         )
-        self.pair.setSpacing(15 if narrow else 25)
+        self.pair.setSpacing(16 if narrow else 24)
         self.mainarea.setContentsMargins(
             16 if w < 1170 else 24, 16, 16 if w < 1170 else 24, 8
         )
-        self.mainarea.setSpacing(9 if h < 770 else 15)
+        self.mainarea.setSpacing(8 if h < 770 else 16)
         self.stack.widget(0).setMinimumHeight(856 if narrow else 604)
-        self.side.layout().setSpacing(7 if h < 770 else 10)
+        self.side.layout().setSpacing(8 if h < 770 else 12)
         self.side.layout().setContentsMargins(
-            14 if w < 1160 else 18, 15, 14 if w < 1160 else 18, 15
+            12 if w < 1160 else 16, 16, 12 if w < 1160 else 16, 16
         )
         for val in self.values.values():
             val.setStyleSheet(
-                f'font: {24 if w < 1120 else 28}px "Segoe UI","Microsoft YaHei UI";'
+                f'font: 600 {24 if w < 1120 else 28}px "Segoe UI","Microsoft YaHei UI";'
             )
         self.update_readings()
         QTimer.singleShot(0, self.update_stop)

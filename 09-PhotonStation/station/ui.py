@@ -55,7 +55,7 @@ class Window(QMainWindow, Process):
         self.setCentralWidget(host)
         self.setMinimumSize(580, 480)
         bar, h = box(True, "bar", 0, 5)
-        h.setContentsMargins(16, 10, 16, 10)
+        h.setContentsMargins(16, 12, 16, 12)
         logo = label()
         logo.setPixmap(icon("logo", PRIMARY).pixmap(26, 26))
         h.addWidget(logo)
@@ -87,7 +87,7 @@ class Window(QMainWindow, Process):
         l.addWidget(self.pages, 1)
         self.message = ShortLabel()
         foot, h = box(True, "foot", 0, 12)
-        h.setContentsMargins(17, 6, 17, 6)
+        h.setContentsMargins(16, 8, 16, 8)
         self.badge = label("●   虚拟仪器", "sub")
         self.badge.setStyleSheet(f"color:{PRIMARY};font-weight:600")
         h.addWidget(self.badge)
@@ -197,6 +197,10 @@ class Window(QMainWindow, Process):
         if columns != self.columns:
             self.columns = columns
             for i, item in enumerate(self.readouts):
+                item.setObjectName("column" if i % columns else "first")
+                item.layout().setContentsMargins(16 if i % columns else 0, 0, 0, 0)
+                item.style().unpolish(item)
+                item.style().polish(item)
                 self.strip.addWidget(item, i // columns, i % columns)
                 self.strip.setColumnStretch(i, int(i < columns))
             for i, item in enumerate(self.panels):
@@ -213,7 +217,7 @@ class Window(QMainWindow, Process):
         self.workspace.setVisible(not (width < 715 and self.show_side))
         self.sidebar.setFixedWidth(width if width < 715 else 262)
         self.sn_ref.setVisible(station and not self.show_side)
-        self.left.layout().setContentsMargins(18, 13, 18, 15)
+        self.left.layout().setContentsMargins(16, 12, 16, 16)
 
     def station(self):
         page, h = box(True, "canvas", 0, 0)
@@ -258,7 +262,7 @@ class Window(QMainWindow, Process):
         self.stop.setFixedHeight(37)
         self.retry = btn("复测", self.retest)
         self.next = btn("下一件", self.next_sn)
-        action, a = box(True, "", 0, 7)
+        action, a = box(True, "", 0, 8)
         a.addWidget(self.go, 1)
         a.addWidget(self.stop)
         v.addWidget(action)
@@ -278,19 +282,20 @@ class Window(QMainWindow, Process):
         self.note_run = label("", "sub")
         self.note_run.setWordWrap(True)
         v.addWidget(self.note_run)
-        v.addStretch(1)
+        v.addSpacing(12)
         v.addWidget(row(label("平台位置", "title"), None, label("μm", "sub")))
         self.position = Position()
         v.addWidget(self.position)
+        v.addStretch(1)
         self.work, layout = box(style="canvas", pad=0, gap=12)
-        layout.setContentsMargins(23, 15, 23, 8)
+        layout.setContentsMargins(24, 16, 24, 8)
         self.work_scroll = self.scroller(self.work)
         self.workspace, workspace = box(style="canvas", pad=0, gap=0)
         workspace.addWidget(self.work_scroll, 1)
         h.addWidget(self.workspace, 1)
         self.kpi = {}
         self.strip = QGridLayout()
-        self.strip.setSpacing(8)
+        self.strip.setSpacing(16)
         self.readouts = []
         for k, name, unit in [
             ("loss", "固化损耗", "dB"),
@@ -302,8 +307,8 @@ class Window(QMainWindow, Process):
             self.readouts.append(item)
         layout.addLayout(self.strip)
         self.plots = QGridLayout()
-        self.plots.setHorizontalSpacing(25)
-        self.plots.setVerticalSpacing(15)
+        self.plots.setHorizontalSpacing(24)
+        self.plots.setVerticalSpacing(16)
         self.plots.setColumnStretch(0, 1)
         self.graphs, self.curves, self.notes, self.panels = [], [], [], []
         scan = QStackedWidget()

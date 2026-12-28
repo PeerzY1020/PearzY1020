@@ -89,6 +89,25 @@ def _trajectory_svg(result):
         <circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="var(--amber)" stroke="var(--bg)" stroke-width="2"/></svg>"""
 
 
+REPORT_LAYOUT = """
+@media screen{
+ main{padding:32px 0 48px}
+ header{padding-bottom:24px}
+ h1,h2,h3{font-weight:600;margin-block:0 12px}
+ section{padding:24px 0}
+ .pair{gap:24px}
+ th,td{padding:12px 16px}
+ .scroll{border-radius:8px}
+}
+@media screen and (max-width:850px){
+ main{width:auto;padding:24px 16px}
+ section{padding:16px 0}
+ .pair{gap:16px}
+ td{padding:8px 0}
+ h2{font-size:18px}
+}
+"""
+
 STYLE = """
 :root{--bg:#fff;--ink:#2c313a;--dim:#616a76;--line:#e9e9ea;--accent:#3a6a9b;--amber:#ac651e;--panel:#f4f5f7}
 *{box-sizing:border-box}
@@ -209,7 +228,7 @@ def write_html(path: Path, results: list[TrialResult], metadata: dict) -> None:
     html_text = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>光纤自动耦合 · 三维高斯仿真基准报告</title>
-<style>/* {license_text} */{font}{STYLE}</style></head>
+<style>/* {license_text} */{font}{STYLE}{REPORT_LAYOUT}</style></head>
 <body><main><header><h1 class="ts-title">光纤自动耦合 · 算法基准报告</h1>
 <p>Python 三维高斯仿真，共 {count:,} 组、{len(results):,} 次搜索。每组算法使用相同的初始位置和光场。统计不含 Zemax 与 LabVIEW 联调记录。</p>
 {acceptance}</header>

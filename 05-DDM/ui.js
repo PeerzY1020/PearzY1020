@@ -82,18 +82,18 @@ function chart(){
  const bars=data.lanes.map((l,i)=>{
    const mid=54+slots*(i+.5);
    const w=Math.min(34,slots*.27);
-   return '<g data-lane="'+l+'">'+(l===focusLane?'<rect x="'+(mid-slots/2+1)+'" width="'+(slots-2)+'" y="24" height="264" fill="#3A6A9B" opacity=".065"/>':'')+['tx','rx'].map((key,j)=>{
+   return '<g data-lane="'+l+'">'+(l===focusLane?'<rect x="'+(mid-slots/2+1)+'" width="'+(slots-2)+'" y="24" height="264" fill="#105DCE" opacity=".065"/>':'')+['tx','rx'].map((key,j)=>{
      const r=row(key,l),v=convert(r.value),x=mid+(j?1:-1)*(w/2+2);
-     const col=type(r.status)==='bad'?'#d85145':type(r.status)==='warn'?'#c77a14':j?'#069882':'#4d61d9';
+     const col=type(r.status)==='bad'?'#d85145':type(r.status)==='warn'?'#c77a14':j?'#62a7eb':'#154eab';
      if(!Number.isFinite(v))return '<text x="'+x+'" y="273" fill="'+col+'" text-anchor="middle">'+(v==null?'—':'−∞')+'</text>';
      const yy=y(v);
      const h=285-yy;
-     return '<g><title>'+ch(l)+' '+key.toUpperCase()+' · '+fmt(r,r.value,true)+'</title><rect x="'+(x-w/2)+'" y="'+Math.min(283,yy)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="2" fill="'+col+'"/></g>';
+     return '<g><title>'+ch(l)+' '+key.toUpperCase()+' · '+fmt(r,r.value,true)+'</title><rect x="'+(x-w/2)+'" y="'+Math.min(283,yy)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="2" fill="'+col+'"/>'+(j?'<rect x="'+(x-w/2)+'" y="'+Math.min(283,yy)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="2" fill="url(#rxHatch)"/>':'')+'</g>';
    }).join('')+'<text x="'+mid+'" y="310" text-anchor="middle" fill="#577084">'+ch(l).slice(3)+'</text></g>';
  }).join('');
  const line=Number.isFinite(ref)?'<path d="M52 '+y(ref)+'H544" stroke="#cd4c3a" stroke-dasharray="5 5" stroke-width="1.8"/>':'';
  const refText=ref==null?'未提供有效阈值':fmt(values.find(r=>r.key==='rx'),values.find(r=>r.key==='rx').thresholds[1],true);
- return '<section class="card"><div class="head"><h2>通道光功率 <small class="muted">/ '+unit+'</small></h2><div class="legend"><span><i></i>Tx</span><span><i class="rx"></i>Rx</span><span><i class="limit"></i>Rx 低告警</span></div></div><div class="plot"><svg role="img" aria-label="发射与接收光功率分组图" viewBox="0 0 560 328" font-size="15">'+grid.join('')+bars+line+'</svg></div><div class="hint"><b>Rx 低告警阈值</b>　'+refText+'　 ·　红色表示告警，橙色表示预警</div></section>';
+ return '<section class="card"><div class="head"><h2>通道光功率 <small class="muted">/ '+unit+'</small></h2><div class="legend"><span><i></i>Tx</span><span><i class="rx"></i>Rx</span><span><i class="limit"></i>Rx 低告警</span></div></div><div class="plot"><svg role="img" aria-label="发射与接收光功率分组图" viewBox="0 0 560 328" font-size="15"><defs><pattern id="rxHatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1 M0 6L6 0 M5 7L7 5" stroke="white" stroke-width="1.4" opacity=".78"/></pattern></defs>'+grid.join('')+bars+line+'</svg></div><div class="hint"><b>Rx 低告警阈值</b>　'+refText+'　 ·　红色表示告警，橙色表示预警</div></section>';
 }
 function table(head,headers,body,detail=false){
  return '<section class="card '+(detail?'detail':'')+'"><div class="head">'+head+'</div><div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></section>';

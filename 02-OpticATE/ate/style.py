@@ -40,25 +40,25 @@ STYLE = """
 QWidget {font:13px "Microsoft YaHei UI";color:@INK;}
 QWidget#base,QStackedWidget,QDialog,QTabWidget::pane,QScrollArea {background:@WHITE;border:0;}
 QFrame#nav{background:@WHITE;border-bottom:1px solid @GRID;}
-QFrame#side{background:@SIDE;}
+QFrame#side{background:@SIDE;border-right:1px solid @GRID;}
 QFrame#foot{background:@WHITE;border-top:1px solid @BORDER;}
 QFrame#rule{background:@BORDER;border:none;}
 QLabel{background:transparent;border:0;}
-QLabel#big{font-size:19px;font-weight:700;}
+QLabel#big{font-size:19px;font-weight:600;}
 QLabel#brand{font:650 19px "Segoe UI";color:@BLUE;}
-QLabel#section{font-size:16px;font-weight:650;}
+QLabel#section{font-size:16px;font-weight:600;}
 QLabel#mini,QLabel#unit{font-size:12px;color:@MUTED;}
 QLabel#unit{font:13px "Segoe UI";padding-bottom:4px;}
-QLabel#cap{font-size:13px;color:@MUTED;}
+QLabel#cap{font-size:14px;color:@MUTED;}
 QLabel#value{font:28px "Segoe UI","Microsoft YaHei UI";color:@INK;}
-QLabel#current{font:13px "Segoe UI";color:@BLUE;}
-QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox{background:@WHITE;border:1px solid @BORDER;border-radius:4px;padding:5px 9px;min-height:20px;selection-background-color:@BLUE;selection-color:@WHITE;}
+QLabel#current{font:600 13px "Segoe UI";color:@BLUE;}
+QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox{background:@WHITE;border:1px solid @BORDER;border-radius:4px;padding:4px 8px;min-height:20px;selection-background-color:@BLUE;selection-color:@WHITE;}
 QComboBox{padding-right:23px;}
 QComboBox::drop-down{width:22px;border:0;}
 QComboBox::down-arrow{image:url(__ARROW__);width:11px;height:7px;}
 QComboBox QAbstractItemView{background:@WHITE;selection-background-color:@SEL;selection-color:@HOVER;outline:0;}
 QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QDoubleSpinBox:focus{border:1px solid @BLUE;}
-QPushButton{background:@WHITE;border:1px solid @BORDER;border-radius:5px;padding:6px 11px;min-height:19px;}
+QPushButton{background:@WHITE;border:1px solid @BORDER;border-radius:6px;padding:6px 12px;min-height:19px;}
 QPushButton:hover{background:@SEL;color:@HOVER;border-color:@BLUE;}
 QPushButton:pressed{background:@OFF;}
 QPushButton:focus{border:1px solid @BLUE;}

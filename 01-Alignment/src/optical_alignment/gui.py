@@ -69,7 +69,7 @@ class Bench(W.QMainWindow, Plots):
         root = W.QWidget(objectName="root")
         self.setCentralWidget(root)
         base = layout(root)
-        bar = panel(base, horizontal=True, margin=(18, 10, 14, 10), gap=8, name="bar")
+        bar = panel(base, horizontal=True, margin=(16, 12, 16, 12), gap=8, name="bar")
         bar.addWidget(label("光纤自动耦合", "title"))
         bar.addStretch()
         self.sim = button(" 算法仿真", self.simulate, symbol="trial")
@@ -88,16 +88,18 @@ class Bench(W.QMainWindow, Plots):
         bar.addWidget(self.history)
         body = layout(horizontal=True, margin=(0, 0, 9, 0), gap=8)
         base.addLayout(body, 1)
-        rail = panel(body, margin=(18, 18, 18, 16), gap=7, name="rail")
+        rail = panel(body, margin=(16, 16, 16, 16), gap=7, name="rail")
         self.rail = rail.parentWidget()
         self.controls(rail)
         area = layout(gap=6)
         body.addLayout(area, 1)
         self.metrics = []
         self.names = []
-        band = panel(area, horizontal=True, margin=(16, 17, 16, 12), gap=12)
+        band = panel(area, horizontal=True, margin=(16, 16, 16, 12), gap=16, name="readings")
         for i, title in enumerate(["耦合效率", "回位功率", "耦合损失", "寻峰耗时"]):
-            col = layout(gap=2)
+            if i:
+                rule(band, vertical=True)
+            col = layout(gap=4)
             band.addLayout(col, 12 if i == 0 else 10)
             self.names.append(label(title))
             self.metrics.append(label("—", "num"))
@@ -105,7 +107,7 @@ class Bench(W.QMainWindow, Plots):
             col.addWidget(self.metrics[-1])
         self.build_plots(area)
         foot = panel(
-            base, horizontal=True, margin=(18, 8, 18, 8), gap=18, name="footer"
+            base, horizontal=True, margin=(16, 8, 16, 8), gap=16, name="footer"
         )
         self.heading = label("待机", "success")
         self.phase = label("选择参数后开始联调", "small")
@@ -150,7 +152,7 @@ class Bench(W.QMainWindow, Plots):
         )
         rail.addWidget(self.scan)
         rail.addSpacing(3)
-        buttons = layout(horizontal=True, gap=7)
+        buttons = layout(horizontal=True, gap=8)
         rail.addLayout(buttons)
         self.go = button(" 开始联调", self.start, "go", "play")
         self.go.setToolTip("开始联调  F5")
@@ -162,9 +164,9 @@ class Bench(W.QMainWindow, Plots):
         self.progress.setTextVisible(False)
         self.progress.setRange(0, 138)
         rail.addWidget(self.progress)
-        rail.addStretch(1)
+        rail.addSpacing(12)
         rule(rail)
-        rail.addStretch(1)
+        rail.addSpacing(8)
         coord = layout(horizontal=True)
         rail.addLayout(coord)
         self.xyztitle = label("平台位置", "section")
@@ -189,7 +191,7 @@ class Bench(W.QMainWindow, Plots):
         rail.addWidget(self.counts)
 
     def transport(self, box):
-        row = layout(horizontal=True, margin=(10, 0, 11, 3), gap=12)
+        row = layout(horizontal=True, margin=(12, 0, 12, 4), gap=12)
         box.addLayout(row)
         self.play = button(" 播放", self.toggle, "tab", "play")
         self.play.setFixedWidth(84)
@@ -383,12 +385,12 @@ class Bench(W.QMainWindow, Plots):
         ]
         for i, (obj, (val, unit)) in enumerate(zip(self.metrics, vals)):
             size = (
-                (28 if i == 0 else 26)
+                (30 if i == 0 else 26)
                 if self.width() >= 1150
                 else (23 if i == 0 else 21)
             )
             obj.setText(
-                f'<span style="font-size:{size}px;font-weight:500;color:{INK}">{val}</span> <span style="font-size:13px;color:{MUTED}">{unit}</span>'
+                f'<span style="font-size:{size}px;font-weight:600;color:{ACCENT if i == 0 else INK}">{val}</span> <span style="font-size:13px;color:{MUTED}">{unit}</span>'
             )
         for (ruler, value, limit), v in zip(self.coords, (x, y, z)):
             ruler.value = v / limit

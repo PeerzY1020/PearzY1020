@@ -8,8 +8,11 @@ async function run(name,args={}){
  const s=await call(name,args);log.push(name+'\n'+s);console.log(name,s);return s
 }
 try{
- const initial=process.argv.includes('--initial')
- fs.copyFileSync(initial?'../PhotonLab/08/FeedTest.project':'plc/Station08.project','runtime/Build.project')
+ // Use the bundled project by default. An explicit seed supports a fresh build.
+ const arg=process.argv.indexOf('--initial')
+ const seed=arg<0?null:process.argv[arg+1]
+ const initial=Boolean(seed && !seed.startsWith('--'))
+ fs.copyFileSync(initial?seed:'plc/Station08.project','runtime/Build.project')
  await run('open_project',{path:'Build.project'})
  await run('create_graphical',{...JSON.parse(read('plc/FB_Permit.json')),replace:!initial})
  await run(initial?'create_object':'write_object',{...(initial?{kind:'function_block',name:'FB_Axis'}:{path:'FB_Axis'}),...parts('FB_Axis')})

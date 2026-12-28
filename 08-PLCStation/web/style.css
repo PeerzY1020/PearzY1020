@@ -179,3 +179,44 @@ dialog button{display:inline-flex}
  #signals{font-size:11px}
  .graphs section{gap:3px}
 }
+
+@media screen{
+ header h1,h2{font-weight:600}
+ header{gap:16px}
+ button,select,.tabs{border-radius:6px}
+ .tabs button{border-radius:0}
+ .tabs button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -2px var(--blue)}
+ #kpis b{font-weight:600;font-variant-numeric:tabular-nums}
+ #kpis small{font-weight:400}
+ #notice{border-radius:3px 8px 8px 3px;gap:12px}
+ .graphs,.bottom{gap:24px}
+ .scroll{border-radius:6px}
+ @media(min-width:961px){
+  #kpis div+div{border-left:1px solid var(--grid);padding-left:16px}
+  aside{padding-inline:16px}
+ }
+ @media(max-width:960px){
+  #kpis{row-gap:12px}
+  #notice{gap:4px 12px}
+  main{padding:16px;gap:16px}
+  .workspace:has(#player:not([hidden])){grid-template-columns:1fr}
+  .workspace:has(#player:not([hidden])) aside{display:none}
+ }
+ @media(max-width:720px){
+  header{gap:8px;padding:12px 16px}
+  nav button,.tabs button,nav a{min-height:38px}
+  #notice{padding:12px}
+  .graphs,.bottom{gap:16px}
+  #kpis b{font-size:23px}
+ }
+}
+@media screen{
+ #notice{font-size:14px}
+ #step{font-weight:600}
+ #player button{background:var(--blue);color:var(--paper);border:1px solid var(--blue);font-weight:600}
+ #player button:hover{background:var(--hover)}
+ tr.chosen td:first-child{box-shadow:inset 3px 0 var(--blue);font-weight:600}
+ #signals i.on{outline:1px solid var(--green);outline-offset:2px}
+ .workspace:has(#player:not([hidden])) aside{--gray:#585f69}
+ @media(max-width:720px){#notice{font-size:13px}#player button{min-width:52px}#kpis small{font-size:12px}}
+}

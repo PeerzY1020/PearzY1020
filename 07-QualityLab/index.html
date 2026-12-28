@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>光模块制造工艺 DOE 与 SPC 质量分析系统 · 07</title><style>:root{
- --paper:#FFFFFF;--rail:#F4F5F7;--ink:#2C313A;--sub:#616A76;--blue:#3A6A9B;--hover:#2C537A;--press:#203F61;
- --active:#ECF1F6;--border:#DCDDDE;--grid:#E9E9EA;--disabled:#E2E3E6;--off:#787B82;--error:#B03636;
+ --paper:#FFFFFF;--rail:#F2F6FB;--ink:#162E4E;--sub:#536A84;--blue:#105DCE;--hover:#084FB4;--press:#103B75;
+ --active:#EDF5FF;--border:#D6E2EF;--grid:#E2EBF5;--disabled:#E2E3E6;--off:#787B82;--error:#B03636;
  --measure:#177CA0;--reference:#DF8139;--track:#5597B9;--point:#E76727;--head:58px;--foot:34px;
 }
 *{box-sizing:border-box}
@@ -45,6 +45,46 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:8;height:var(--foot);backg
 @media(max-width:500px){
  .navitem{font-size:13px;padding:6px 4px;justify-content:center;flex:1 0 auto}
  .shortTab{display:inline}.longTab{display:none}nav{gap:2px}
+}
+
+@media screen{
+ .cards{gap:16px;margin:0 0 24px;padding:0 0 16px;border-bottom:1px solid var(--grid)}
+ .cards .box:not(:first-child){padding-left:16px}
+ .cards .num{font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+ .num i{font-weight:400}
+ header h1,h2{font-weight:600}
+ header button,header summary,.button,select,.actions button{border-radius:6px}
+ .navitem.active,.switch .active{box-shadow:inset 0 -2px var(--blue);font-weight:600}
+ .navitem svg,.tools svg{width:18px;height:18px}
+ .note,.alert{padding:12px 16px;border-radius:3px 8px 8px 3px}
+ .two,.grid{gap:24px}
+ .scroll{border-radius:6px}
+ aside{padding:16px}
+ .box h2{margin-bottom:12px}
+ @media(max-width:900px){
+  .cards .box:nth-child(odd){padding-left:0}
+  .cards{gap:16px 12px}
+ }
+ @media(max-width:650px){
+  main{padding:16px}
+  .cards{margin-bottom:16px}
+  .cards .num{font-size:22px}
+  .cards small{font-size:12px}
+  .cards .box:not(:nth-child(odd)){padding-left:12px}
+  .two,.grid{gap:16px}
+  header{padding-inline:12px}
+  .navitem{min-height:34px}
+  .scroll .plot{min-width:min(310px,100%)}
+ }
+}
+@media screen{
+ .cards .num.warn{font-weight:650}
+ .cards .muted{line-height:1.6}
+ .scroll thead th{font-weight:600}
+ .jump button.chosen,.switch button.active{font-weight:600}
+ aside .actions .primary{font-weight:600}
+ @media(min-width:1100px){.shell main{padding-inline:24px}.cards{padding-bottom:16px;margin-bottom:16px}}
+ @media(max-width:650px){.cards .box{min-width:0}.tools button,.tools summary{min-height:36px}}
 }
 </style></head>
 <body>
@@ -8162,7 +8202,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:8;height:var(--foot);backg
   ]
 }
 ;</script><script>const $=id=>document.getElementById(id), main=$('main'), P=D.plan, B=D.batches, E=D.doe, G=D.msa;
-const teal='#008879',blue='#3868ae',orange='#c55a29',slate='#6a8197',fmt=(n,d=4)=>n==null?'—':Number(n).toFixed(d),pv=n=>n<.0001?'&lt;0.0001':fmt(n);
+const seriesBlue='#1165df',blue='#153568',orange='#c55a29',slate='#6a8197',fmt=(n,d=4)=>n==null?'—':Number(n).toFixed(d),pv=n=>n<.0001?'&lt;0.0001':fmt(n);
 const tabs={home:'验证总览',doe:'DOE 与方差分析',spc:'SPC 与能力',msa:'量具 GR&R',risk:'PFMEA 与 8D'};
 const shortTabs={home:'总览',doe:'DOE',spc:'SPC',msa:'GR&R',risk:'PFMEA 与 8D'};
 const labels={before:'调整前',after:'调整后',fault:'故障注入',fix:'撤销故障'}, factors=['A 横向预偏 / μm','B 轴向偏差 / μm','C 角度 / mrad','D 固化位移 / μm'];
@@ -8176,7 +8216,7 @@ const legend=items=>'<div class="legend">'+items.map(([s,c])=>'<span><i class="d
 const svg=(b,w,h)=>'<div class="scroll"><svg class="plot" viewBox="0 0 '+w+' '+h+'">'+b+'</svg></div>';
 const line=(x,y,u,v,c,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-dasharray="'+dash+'"/>',txt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
 const dot=(x,y,c,r,t)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"><title>'+t+'</title></circle>';
-const path=(points,c,width=2)=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linejoin="round" points="'+points.map(p=>p.join(',')).join(' ')+'"/>';
+const path=(points,c,width=2,dash="none")=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" stroke-linejoin="round" points="'+points.map(p=>p.join(',')).join(' ')+'"/>';
 let scenario='after',trend=0,frame=100,clock=null,offset=E.candidate[0],shift=P.new_recipe_cure_um;
 const icons={home:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v5H3z M14 15h7v5h-7z',doe:'M9 3h6m-5 0v7l-7 10h18l-7-10V3M7 14h10',spc:'M3 3v18h18M5 14l5-6 5 7 6-10',msa:'M4 3v18M4 6h16v5M4 16h11v-4M8 6v3m4-3v3m4-3v3',risk:'M12 3L2 20h20L12 3zM12 9v4m0 3v1',play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
@@ -8231,9 +8271,9 @@ function distribution(){
  const max=Math.ceil(Math.max(...freq.flat())/40)*40;
  let {s,X,Y,L,R,T,H}=axis(w,h,lo,high,max,4,Array.from({length:Math.round(high*10)+1},(_,i)=>i/10),0);
  const bin=(R-L)/n;
- freq.forEach((a,j)=>a.forEach((v,i)=>{const x=L+i*bin;s+='<rect x="'+x+'" y="'+Y(v)+'" width="'+(bin-.7)+'" height="'+(H-Y(v))+'" fill="'+[slate,teal][j]+'" opacity=".86"><title>'+labels[pair[j]]+' · '+fmt(lo+i*(high-lo)/n,3)+' 至 '+fmt(lo+(i+1)*(high-lo)/n,3)+' dB · '+v+' 件</title></rect>'}));
+ freq.forEach((a,j)=>a.forEach((v,i)=>{const x=L+i*bin;s+='<rect x="'+x+'" y="'+Y(v)+'" width="'+(bin-.7)+'" height="'+(H-Y(v))+'" fill="'+[slate,seriesBlue][j]+'" opacity=".86"><title>'+labels[pair[j]]+' · '+fmt(lo+i*(high-lo)/n,3)+' 至 '+fmt(lo+(i+1)*(high-lo)/n,3)+' dB · '+v+' 件</title></rect>'}));
  const u=X(P.loss_usl_db);s+=line(u,T,u,H,orange,'5 4')+txt(u+5,T+12,'USL '+P.loss_usl_db,'start');
- return legend([[labels[ref],slate],[labels[scenario],teal],['单件上限',orange]])+svg(s,w,h);
+ return legend([[labels[ref],slate],[labels[scenario],seriesBlue],['单件上限',orange]])+svg(s,w,h);
 }
 function response(){
  const [w,h]=dims('response'),a=Array.from({length:91},(_,i)=>(i-45)/100),v=a.map(x=>fit(x,shift)),limit=Math.ceil(Math.max(...v,E.pred)*1.1*10)/10;
@@ -8291,10 +8331,10 @@ function home(){
  box('外部制造数据基准','<p>UCI SECOM 含 1,567 条半导体制造记录、590 个过程变量，失效标签 '+S.labels['fail_1']+' 条、通过标签 '+S.labels['pass_-1'].toLocaleString('en-US')+' 条，缺失率 '+fmt(S.missing_rate*100,2)+'%。对每个变量按标签计算 Welch 均值差检验，并用 Benjamini–Hochberg 校正；'+S.welch_q_below_0_05+' 个变量的校正 q 值低于 0.05。</p>'+table('变量|缺失率|标准化差异 d（失效组减通过组）|Welch q',S.top_effect_features.slice(0,5).map(r=>['F'+r.feature,fmt(r.missing_rate*100,2)+'%',fmt(r.pooled_effect_size,3),pv(r.welch_q)]))+'<p><a href="input/external/secom_feature_screen.csv" download>下载 590 项筛查结果 →</a>　<a href="input/external/secom_screen_summary.json" download>下载筛查摘要 →</a>　<a href="input/external/README.md">查看接入说明 →</a></p>')
 }
 function lines(series,names,xlabels,unit){
- let colors=[teal,blue,orange],lo=Math.min(0,...series.flat()),hi=Math.max(...series.flat())*1.1,X=i=>62+395*i/(xlabels.length-1),Y=y=>202-(y-lo)*177/(hi-lo),s='';
+ let colors=[seriesBlue,blue,'#008ab9'],lo=Math.min(0,...series.flat()),hi=Math.max(...series.flat())*1.1,X=i=>62+395*i/(xlabels.length-1),Y=y=>202-(y-lo)*177/(hi-lo),s='';
  for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;s+=line(55,Y(v),469,Y(v),'#e3ebee')+txt(48,Y(v)+4,fmt(v,3),'end')}
  xlabels.forEach((v,i)=>s+=txt(X(i),224,v));
- series.forEach((a,j)=>{s+=path(a.map((v,i)=>[X(i),Y(v)]),colors[j],2.4);a.forEach((v,i)=>s+=dot(X(i),Y(v),colors[j],4,fmt(v)+' '+unit))});
+ series.forEach((a,j)=>{s+=path(a.map((v,i)=>[X(i),Y(v)]),colors[j],2.4,['none','8 3','3 3'][j]);a.forEach((v,i)=>s+=dot(X(i),Y(v),colors[j],4,fmt(v)+' '+unit))});
  return legend(names.map((k,i)=>[k,colors[i]]))+svg(s,486,235)
 }
 function doe(){
@@ -8311,7 +8351,7 @@ function control(s,k,w){
  const a=k?s.r:s.m,[l,c,u]=s.bounds[k],low=Math.min(...a,l),high=Math.max(...a,u),pad=(high-low)*.13||.01,X=i=>58+i*(w-86)/(a.length-1),Y=x=>180-160*(x-low+pad)/(high-low+2*pad),sep=X(s.ref-.5);
  let b='<rect x="56" y="20" width="'+(sep-56)+'" height="160" fill="#f2f6fa"/>'+line(sep,18,sep,182,slate,'4 3')+txt(63,13,'Ⅰ  建限','start')+txt(sep+9,13,'Ⅱ  监测','start');
  for(let i of [0,24,49,74,99])b+=txt(X(i),200,i+1);
- [l,c,u].forEach((v,i)=>{b+=line(56,Y(v),w-24,Y(v),i==1?teal:orange,'5 3')});
+ [l,c,u].forEach((v,i)=>{b+=line(56,Y(v),w-24,Y(v),i==1?seriesBlue:orange,'5 3')});
  b+=txt(49,Y(high)+4,fmt(high,3),'end')+txt(49,Y(low)+4,fmt(low,3),'end');
  b+=path(a.map((v,i)=>[X(i),Y(v)]),blue,1.6);
  a.forEach((v,i)=>{const hit=s.flags.some(f=>f.group==i+1&&(k?f.rule.includes('R'):/X̄|9同侧/.test(f.rule)));
@@ -8324,7 +8364,7 @@ function spc(){
  return title('02  /  统计过程控制','过程稳定性与能力判定',[['data/'+batch+'.csv','逐件数据'],['data/'+batch+'_'+metric+'_spc.csv','控制图数据']])+
  '<div class="toolbar" id="batchButtons">'+Object.entries(labels).map(([k,v])=>'<button id="'+k+'" class="'+(batch===k?'active':'')+'" onclick="batch=\''+k+'\';draw()">'+v+'</button>').join('')+'<label>质量特性　<select id="metric" onchange="metric=this.value;draw()"><option value="loss">耦合损耗 / dB</option><option value="cure" '+(metric==='cure'?'selected':'')+'>固化位移 / μm</option></select></label></div>'+
  cards(['全部读数均值',fmt(s.mu),unit,'100 组 × 5 件'],['单件超规格',s.reject,'/ '+s.n,'按单件读数统计'],['信号组数',s.flags.length,'/ 100','建限期 '+s.flags.filter(f=>f.group<=s.ref).length+' 组 · 监测期 '+s.flags.filter(f=>f.group>s.ref).length+' 组',s.flags.length?'warn':'ok'],[s.label,s.index==null?'暂停报告':fmt(s.index,3),'',s.lsl==null?'单侧规格 · 上限':'双侧教学规格',s.index==null?'warn':'ok'])+
- grid(box('X̄–R 控制图 · 每组连续 5 件',legend([['组统计量',blue],['中心线',teal],['控制限与信号',orange]])+'<div class="space" id="rPlot"></div><div id="meanPlot"></div><small>横轴为子组序号。点击图上的组，查看对应单件。控制限用于识别波动，规格限用于判定单件。</small>'),box('报告条件',table('检查项|结果',checks)+msg(s.reasons.length?'暂停报告 '+s.label+'。'+s.reasons.join('，')+'。':'本批通过预设检查，可估计 '+s.label+'。能力值仍需对照工程目标。',!!s.reasons.length)+'<div class="space"><p>'+T.spc+'</p></div><div class="statusline"><b id="currentGroup"></b><button class="linkbtn" onclick="scrollTrace()">追溯本组 →</button></div>'))+
+ grid(box('X̄–R 控制图 · 每组连续 5 件',legend([['组统计量',blue],['中心线',seriesBlue],['控制限与信号',orange]])+'<div class="space" id="rPlot"></div><div id="meanPlot"></div><small>横轴为子组序号。点击图上的组，查看对应单件。控制限用于识别波动，规格限用于判定单件。</small>'),box('报告条件',table('检查项|结果',checks)+msg(s.reasons.length?'暂停报告 '+s.label+'。'+s.reasons.join('，')+'。':'本批通过预设检查，可估计 '+s.label+'。能力值仍需对照工程目标。',!!s.reasons.length)+'<div class="space"><p>'+T.spc+'</p></div><div class="statusline"><b id="currentGroup"></b><button class="linkbtn" onclick="scrollTrace()">追溯本组 →</button></div>'))+
  '<div id="trace"></div>'+box('单组追溯 · 01 样本号与终检读数','<div class="toolbar"><label>组号　<input type="number" id="group" min="1" max="100" onchange="detail(this.value)"></label><span id="rule"></span></div><div id="detail"></div>')
 }
 function detail(i){

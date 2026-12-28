@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{
- --paper:#FFFFFF;--panel:#F4F5F7;--text:#2C313A;--muted:#616A76;--blue:#3A6A9B;--hover:#2C537A;--pressed:#203F61;
- --selected:#ECF1F6;--border:#DCDDDE;--grid:#E9E9EA;--disabled:#E2E3E6;--off:#787B82;--error:#B03636;
+ --paper:#FFFFFF;--panel:#F2F6FB;--text:#162E4E;--muted:#536A84;--blue:#105DCE;--hover:#084FB4;--pressed:#103B75;
+ --selected:#EDF5FF;--border:#D6E2EF;--grid:#E2EBF5;--disabled:#E2E3E6;--off:#787B82;--error:#B03636;
  --digits:"Segoe UI","Microsoft YaHei UI",sans-serif;--space:clamp(16px,1.8vw,34px);--rail:clamp(248px,21vw,310px)
 }
 body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);height:100dvh;margin:0;color:var(--text);font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
@@ -193,3 +193,42 @@ dialog::backdrop{background:#203f6133}
 @media screen and (max-width:700px){
  .head .records select{width:100%}
 }
+
+@media screen{
+ .head{padding-inline:16px;gap:12px}
+ button,select,.field{border-radius:6px}
+ .head button svg{width:18px;height:18px}
+ .line{margin-inline:0}
+ .metric strong{font-weight:600;font-variant-numeric:tabular-nums}
+ .metric em{font-weight:400}
+ .tabs .on,#legend .active{box-shadow:inset 0 -2px var(--blue)}
+ .tabs button,#legend button{border-radius:4px}
+ #legend button{min-height:32px}
+ .graphs{gap:24px}
+ .replay{gap:12px}
+ .scroll{border-radius:6px}
+ @media(min-width:1151px){
+  .metric+.metric{border-left:1px solid var(--grid);padding-left:16px}
+  aside{padding:16px}
+ }
+ @media(max-width:700px){
+  .head{gap:4px;padding-inline:12px}
+  .metric strong{font-size:24px}
+  .head button,#legend button,.tabs button{min-height:38px}
+  .graphs{gap:16px}
+ }
+}
+@media screen{#reset,#swap{margin-right:0;padding-right:0}}
+@media screen{
+ .metrics{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--grid)}
+ .metric:first-child strong{color:var(--blue)}
+ #legend button.active{font-weight:600}
+ .replay{padding-block:8px}
+ tr.selected td:first-child{box-shadow:inset 3px 0 var(--blue);font-weight:600}
+ @media(max-width:700px){.metric{font-size:12px}.metric em{font-size:12px;margin-left:4px}.tabs{gap:4px}}
+ @media(max-height:800px) and (min-width:701px){.metrics{margin-bottom:8px;padding-bottom:8px}.replay{padding-block:4px}}
+}
+
+#legend i{height:0;width:18px;border-radius:0;border-top:3px var(--pattern,solid) var(--color);background:none}
+#legend button.active{background:#edf5ff;color:#0b51ae;font-weight:600}
+.metric:first-child strong{color:#105dce}

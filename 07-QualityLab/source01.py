@@ -1,4 +1,4 @@
-"""Read only. Reconstruct signed residuals from PhotonLab 01's deterministic target."""
+"""Read only. Reconstruct signed residuals from project 01's deterministic target."""
 import csv, random, json, hashlib, math
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent

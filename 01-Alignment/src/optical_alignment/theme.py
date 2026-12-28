@@ -51,12 +51,13 @@ rcParams.update(
 STYLE = """
 QMainWindow,QDialog,QWidget#root,QFrame#panel {background:@paper}
 QWidget {font:13px 'Microsoft YaHei UI';color:@ink}
-QFrame#rail {background:@base}
+QFrame#rail {background:@base;border-right:1px solid @grid}
+QFrame#readings {background:@paper;border-bottom:1px solid @grid}
 QFrame#bar {background:@paper;border-bottom:1px solid @grid}
 QFrame#footer {background:@paper;border-top:1px solid @grid}
 QLabel {background:transparent}
-QLabel#title {font-size:18px;font-weight:600}
-QLabel#section {font-size:15px;font-weight:600}
+QLabel#title {font-size:19px;font-weight:600}
+QLabel#section {font-size:16px;font-weight:600}
 QLabel#muted,QCheckBox {color:@muted}
 QLabel#small {color:@muted;font-size:12px}
 QLabel#num {font:15px 'Segoe UI';color:@ink}
@@ -67,7 +68,7 @@ QFrame#rule {background:@grid}
 QFrame#rail QFrame#rule {background:#d6d8db}
 QToolTip {background:@paper;color:@ink;border:1px solid #ccd6d9;padding:5px}
 QComboBox,QLineEdit,QDoubleSpinBox {background:@paper;border:1px solid #dcddde;
-    border-radius:4px;padding:4px 9px;min-height:23px;selection-background-color:@accent;selection-color:white}
+    border-radius:6px;padding:4px 8px;min-height:23px;selection-background-color:@accent;selection-color:white}
 QLineEdit,QDoubleSpinBox {font:14px 'Segoe UI'}
 QComboBox {padding-right:18px}
 QComboBox::drop-down {width:24px;border:none}
@@ -78,11 +79,11 @@ QPushButton {background:transparent;border:1px solid transparent;border-radius:4
     min-height:24px;padding:4px 10px}
 QPushButton#link {color:@ink}
 QPushButton#tab {color:@muted;padding:1px 8px;font-size:12px}
-QPushButton#tab:checked {background:#ecf1f6;color:@accent}
+QPushButton#tab:checked {border-bottom:2px solid @accent;font-weight:600;background:#ecf1f6;color:@accent}
 QPushButton:hover,QPushButton#link:hover,QPushButton#tab:hover {background:#f0f3f7;color:@ink}
 QPushButton#tab:disabled {color:#87959b;background:transparent}
 QPushButton:pressed {background:#dee7f0}
-QPushButton#go {background:@accent;color:white;font-size:14px;font-weight:600;min-height:32px}
+QPushButton#go {border-radius:6px;background:@accent;color:white;font-size:14px;font-weight:600;min-height:32px}
 QPushButton#go:hover {background:#2c537a}
 QPushButton#go:pressed {background:#203f61}
 QPushButton#stop {background:@paper;border-color:#e8c7c7;color:@red;min-height:32px}

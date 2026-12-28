@@ -28,7 +28,7 @@ def tolerance(w, nm, db):
 
 
 def seek(probe):
-    # Adapted from PhotonLab/alignment.py. All decisions use meter readings.
+    # Based on the independent alignment simulation. All decisions use meter readings.
     best = -1
 
     def check(p, phase):
