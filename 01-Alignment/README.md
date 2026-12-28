@@ -2,21 +2,21 @@
 
 ![光纤自动耦合闭环控制系统](outputs/playback.png)
 
-在 Windows 本机独立目录中双击 `启动联调.cmd` 即可打开程序，界面默认回放最近一次含热力图的运行记录。整套工程包含三软件联调与独立快速三维高斯基准两部分，控制算法仅依据位置与功率读数决定下一步动作。
+Windows 下安装 uv，双击 `启动联调.cmd` 打开回放。控制器只根据位置和功率读数决定下一步动作。
 
 ## 界面操作与编译环境
 
-启动后默认打开最近带扫图的历史记录。左侧选择光学模型、随机种子和噪声标准差，点击“开始联调”（F5）运行。勾选“扫描最终 Z 平面”会加做 625 点，耗时不计入寻峰。点击“停止”（Esc）后，程序会在下一次反馈返回时中断。
+默认加载最近一条带扫图的记录。左侧选择光学模型、随机种子和噪声标准差，点击“开始联调”（F5）运行。勾选“扫描最终 Z 平面”会加做 625 点，耗时不计入寻峰。点击“停止”（Esc）后，程序会在下一次反馈返回时中断。
 
 点击功率曲线或拖动进度条可逐点查看。点击“播放”（Ctrl + 空格）自动回放，热力图与曲面固定为最终平面。移动鼠标可查看热力图最近网格点的功率和效率。上方的效率和损失来自光学模型，功率显示三次带噪声读数的均值，可能略高于 0 dBm。底部判定始终对应最终回位。
 
 界面采用 PySide6、Matplotlib 和 SciPy。布局参考 [taste-skill](https://github.com/leonxlnx/taste-skill) 的 Worktop 方案。离线报告内嵌 Figtree 字体和 [OFL 许可](src/optical_alignment/OFL.txt)。
 
-本机联调依赖安装于 `E:\ZEMAX` 的 OpticStudio 24 以及 32 位 LabVIEW 2024（24.1f0）。修改源码后如需重新编译，运行 `./zemax/build.ps1` 和 `./labview/build.ps1`。
+首次联调前，先在 PowerShell 中运行 `./zemax/build.ps1` 和 `./labview/build.ps1`，编译 C# 接口和控制程序。OpticStudio 安装目录默认为 `E:\ZEMAX`，可用 `./zemax/build.ps1 -Root <安装目录>` 指定。
 
 ## 三软件联调
 
-双击“打开主控VI.cmd”打开 LabVIEW，启动器会按工程当前位置填写命令路径。按 Ctrl+R 运行，按 Ctrl+E 切换到程序框图。首次运行需安装 uv 以创建 Python 环境。若移动了工程，请先关闭旧位置的同名 VI，再用启动器打开。
+双击“打开主控VI.cmd”打开 LabVIEW，启动器会按工程当前位置填写命令路径。按 Ctrl+R 运行，按 Ctrl+E 切换到程序框图。若移动了工程，请先关闭旧位置的同名 VI，再用启动器打开。
 
 默认参数为 `POP 20261224 0.020 0`。四项依次为光学模型（POP 或 FICL）、整数随机种子、测量噪声标准差（dB）和扫图开关。最后一项改为 1 时，寻峰结束后另扫 625 点，双击“启动联调.cmd”即可在图形界面回放。扫图时间不计入寻峰耗时。
 
@@ -26,8 +26,6 @@
 
 [主控联调样例](outputs/pop/20261225_011717_782918/result.json) · [113 个位置的寻峰轨迹](outputs/pop/20261225_011717_782918/trace.csv)
 
-#输出均从最近联调记录生成；原始 LabVIEW 截图可在工程侧的 labview/documentation/ 目录查看。
-
 ## 光学模型和输出
 
 两种模型均采用 1550 nm 波长，按 1 mW 入射功率换算，忽略偏振。所有结果均来自仿真，未接入硬件。
@@ -35,7 +33,7 @@
 - POP 使用自设计 N-BK7 双曲面非球面单透镜，前后表面半径分别为 +2.50326 mm 和 −2.50326 mm，圆锥系数均为 −2.251956425104。物距、中心厚度和名义像距分别为 5、2、5 mm，发射与接收束腰半径均为 5.2 µm。通过 ZOS-API 调用 OpticStudio 的物理光学传播和光纤耦合积分。128×128 网格的运行记录保存在 `outputs/pop`，包括处方 Asphere.zmx、配置 Asphere.CFG、逐点分析表头 headers.txt 和同轴辐照度 irradiance.csv。这份处方未经实物标定。8 个位置的 128、256、512 网格复核结果见 `outputs/pop_check/check.json`。
 - FICL 使用 5 mm 焦距的近轴透镜，物距、像距均为 10 mm，发射与接收数值孔径均为 0.095，采样网格为 64×64。结果保存在 `outputs/joint`。
 
-每次搜索包括初始测量 1 点、全域捕获 75 点、两轮逐轴精调 36 点和最终回位 1 点，共 113 个位置、339 次读数。搜索结束后才计算同轴参考效率。当前版本采用更严格的 100% 耦合上界，按 ideal_loss_db = −10 log₁₀(最终效率) ≤ 0.2 dB 判定。另存 loss_db = 10 log₁₀(同轴效率 / 最终效率) 供比较，部分离轴点略优于名义同轴点时该差值为负。早期记录按同轴参考判定，复核脚本保留了原口径。每次运行保留轨迹 trace.csv 和结果 result.json，启用扫图时另存 map.csv。
+每次搜索包括初始测量 1 点、全域捕获 75 点、两轮逐轴精调 36 点和最终回位 1 点，共 113 个位置、339 次读数。搜索结束后才计算同轴参考效率。以 100% 耦合为参考，按 ideal_loss_db = −10 log₁₀(最终效率) ≤ 0.2 dB 判定。另存 loss_db = 10 log₁₀(同轴效率 / 最终效率) 供比较，部分离轴点略优于名义同轴点时该差值为负。早期记录按同轴参考判定，复核脚本保留了原口径。每次运行保留轨迹 trace.csv 和结果 result.json，启用扫图时另存 map.csv。
 
 [主控联调样例](outputs/pop/20261224_185130_734272/result.json)包含 6 次自定义 VI 顶点计算。使用 `.venv\Scripts\python.exe -X utf8 tests\verify_results.py` 复核记录，或运行 `tests\check_pop.py` 重新调用 OpticStudio 检查网格收敛。
 
@@ -55,7 +53,7 @@
 
 ## 复核
 
-在工程根目录运行以下命令。安装 uv 并同步环境后，回放、快速仿真和离线验证不要求启动 LabVIEW 或 OpticStudio。
+在 `01-Alignment` 目录下运行。回放、快速仿真和离线验证无需启动 LabVIEW 或 OpticStudio。
 
 ```powershell
 uv sync --frozen
@@ -65,4 +63,4 @@ uv run --frozen python -X utf8 tests/gui_checks.py
 uv run --frozen python -X utf8 tests/workbench_check.py
 ```
 
-本机使用 LabVIEW 2024 32 位和 OpticStudio 24。重新联调需要 NI 分析库及支持 ZOS-API 和 POP 的许可。若更换安装位置，可通过 LABVIEW_EXE、LV_ANALYSIS、ZEMAX_ROOT 指定开发环境程序、NI 分析库目录和 OpticStudio 安装目录。修改工程路径后使用“打开主控VI.cmd”，不要沿用 VI 保存的旧命令路径。
+联调环境为 LabVIEW 2024（32 位，24.1f0）和 OpticStudio 24。重新联调需要 NI 分析库及支持 ZOS-API 和 POP 的许可。若更换安装位置，可通过 LABVIEW_EXE、LV_ANALYSIS、ZEMAX_ROOT 指定开发环境程序、NI 分析库目录和 OpticStudio 安装目录。修改工程路径后使用“打开主控VI.cmd”，不要沿用 VI 保存的旧命令路径。

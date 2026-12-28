@@ -105,7 +105,6 @@ for ax,j,title,ylab in [(a,3,'最佳焦面相对标称端面的移动量','近�
 a.axhline(0,c=muted,lw=.8);b.yaxis.set_major_formatter(PercentFormatter(1,0))
 save('06_Spectrum')
 
-# Existing publication palette and typography, extended for correlation scenarios.
 rows=list(csv.DictReader((data/'spectrum_design.csv').open(encoding='utf-8-sig')))
 corr=list(csv.DictReader((data/'correlated_mc.csv').open(encoding='utf-8-sig')))
 fig,a,b=init(3.35)

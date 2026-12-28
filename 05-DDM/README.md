@@ -1,14 +1,13 @@
 # DDM Lab
 
-Windows x64 可直接双击 `DDM-Lab.exe`。程序内嵌离线页面，无需启动浏览器或服务器，依赖 .NET Framework 4.6.2 或更高版本和 WebView2 运行时。也可单独打开 `DDM-Lab.html`。在左侧选择通道，窄窗口从左上角展开侧栏。点击顶部的“动态仿真”进入仿真模式。
+在浏览器中打开 [DDM-Lab.html](DDM-Lab.html)，无需服务器。在左侧选择通道，窄窗口从左上角展开侧栏。点击顶部的“动态仿真”进入仿真模式。
 
 ## 桌面版构建与测试
 
-桌面宿主为 C# WinForms。首次运行会在 `%LOCALAPPDATA%\DDM-Lab` 写入 WebView2 加载器和用户配置。构建使用 Windows x64 的 .NET Framework 编译器、Node.js 和本地 NuGet 包 Microsoft.Web.WebView2 1.0.3179.45。若包在其他目录，请为构建脚本传入 `-Sdk` 和解压后的包路径。
+Windows x64 桌面版使用 C# WinForms，需要 .NET Framework 4.6.2 及以上版本和 WebView2 运行时。构建后双击 `DDM-Lab.exe` 启动。首次运行会在 `%LOCALAPPDATA%\DDM-Lab` 写入 WebView2 加载器和用户配置。构建使用 Windows x64 的 .NET Framework 编译器、Node.js 和本地 NuGet 包 Microsoft.Web.WebView2 1.0.3179.45。若包在其他目录，请为构建脚本传入 `-Sdk` 和解压后的包路径。
 
 ```powershell
 ./desktop/build.ps1
-node --test tests/parser.test.js tests/sim.test.js
 # 需要 Playwright 和 Microsoft Edge
 node tests/workbench.cjs
 ./package-release.ps1
@@ -57,14 +56,14 @@ node --test tests/parser.test.js tests/sim.test.js
 在 DDM 目录运行脚本，传入解压后的 `sonic-net/sonic-platform-common` 仓库目录（提交 `2a10767a39689c71c0c828b7ff056fbc0a7fd253`）。
 
 ```powershell
-python -X utf8 tests/compare.py "../_work/DDM/sonic-platform-common-master"
+python -X utf8 tests/compare.py "<sonic-platform-common 的本地目录>"
 ```
 
 8 份模拟样本共 285 项交叉核对已通过，涵盖缺失读数与缺页的空值及保留倍率码，但不覆盖全部告警逻辑，详见 `docs/sonic-results.json`。另对 3 种协议在第 0、12、15、18、22、30 秒的 18 帧仿真数据核对了 684 项身份、读数和阈值，结果见 `docs/sonic-sim.json`。
 
 ## 范围说明
 
-自带测试覆盖模拟快照和动态仿真。CMIS 面向 5.3 的基础诊断，支持单 bank 至多八个媒体通道，不支持硬件直连、VDM、CDB 或状态机控制。解析结果仅作测试排查参考，不构成任何协议符合性认证。
+CMIS 面向 5.3 的基础诊断，支持单 bank 至多八个媒体通道，不支持硬件直连、VDM、CDB 或状态机控制。
 
 ## 参考来源
 

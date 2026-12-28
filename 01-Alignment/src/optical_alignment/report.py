@@ -220,7 +220,7 @@ def write_html(path: Path, results: list[TrialResult], metadata: dict) -> None:
 <section class="pair trace"><article><h2>示例搜索轨迹</h2>
 <p>{html.escape(sample.algorithm) if sample else ""}。青线表示平台的 XY 轨迹，单位为 mm。橙点标出理论最优位置的投影，算法在搜索时无法读取该坐标。</p>
 <p>固定网格为 17 × 17 × 9。粗精搜索先测 5 × 5 × 5 个位置，再缩小范围做三轮局部扫描。</p></article>{_trajectory_svg(sample)}</section>
-<section><h2>验收口径</h2><p>最终理论功率与峰值功率相差不超过 {threshold:g} dB，且没有采样、回位或预算故障，才计为成功。项目第一阶段自定目标为至少 1,000 组、成功率不低于 95%，平均采样次数少于全局网格扫描。该目标不代表企业量产标准。</p>
+<section><h2>成功判据</h2><p>最终理论功率与峰值功率相差不超过 {threshold:g} dB，且没有采样、回位或预算故障，才计为成功。仿真基准要求至少 1,000 组、成功率不低于 95%，平均采样次数少于全局网格扫描。这些指标仅用于仿真。</p>
 <p>模拟时间按各轴移动距离累加，每毫米 5 ms，每次读数 8 ms。每次读数漂移 0.0002 dB，独立中断概率 0.6%。</p></section>
 </main></body></html>"""
     path.write_text(html_text, encoding="utf-8")

@@ -4,9 +4,9 @@
 
 双击 [index.html](index.html) 或 run.cmd。看板、图表和试算均可离线使用。单独复制本目录也能运行，下载原始数据时需保留 input 和 data 子目录。项目采用仿真数据，未连接产线、量具或固化设备。
 
-## 先看结论
+## 两套固化参数的终检结果
 
-01 的寻峰损耗都在预算内，胶层收缩仍可能让光纤偏离最佳位置。项目把平均固化位移从 0.65 μm 调到 0.35 μm，给光纤施加 −0.35 μm 的横向预偏，并把轴向和角度的目标偏差归零。在相同的 500 组扰动下比较两套设置。
+胶层收缩会让光纤偏离寻峰位置。仿真将平均固化位移从 0.65 μm 调到 0.35 μm，给光纤施加 −0.35 μm 的横向预偏，并把轴向和角度的目标偏差归零。在相同的 500 组扰动下比较两套设置。
 
 | 终检指标 | 调整前 | 调整后 |
 | --- | ---: | ---: |
@@ -20,22 +20,17 @@
 
 配对均值差为 0.1952 dB，按 500 个样本的差值计算，双侧 t 区间为 0.1895 至 0.2009 dB，置信水平 95%。四个设定同时变化，这个差值反映整套调整的效果。区间只描述本模型的抽样波动，未计入模型误差和实物标定误差。
 
-**没有足够依据放行。** 调整后第 7、20、24、26、33、84、85 组出现极差信号，第 20 和 33 组还出现均值信号。前 50 组已有异常，后续控制限只供诊断。应先看这些组的终检值和位置残差，区分偶发装配偏差与损耗偏态导致的误报。500 件零超限无法推出长期零缺陷。
+调整后第 7、20、24、26、33、84、85 组出现极差信号，第 20 和 33 组还出现均值信号。前 50 组已有异常，后续控制限只供诊断。应先看这些组的终检值和位置残差，区分偶发装配偏差与损耗偏态导致的误报。500 件零超限无法推出长期零缺陷。
 
-## 面试演示顺序
+## 追溯异常子组
 
-进入“验证总览”，选择“仿真批次”后回放损耗子组。可切换 X̄ 均值和 R 极差。拖进度条到第 20 组，点击“追溯本组”查看 5 件读数。窄屏先点“参数与操作”打开侧栏。回放和模型试算均不改动原始数据。
-
-1. 在“验证总览”比较两批直方图。下载逐件数据，用 case 连接 [寻峰残差](input/residuals.csv) 和 [调整后读数](data/after.csv)。
-2. 打开“DOE 与方差分析”，把 A 从 −0.35 拉到 0，再切换 D。用 A × D 曲线解释为什么需要按固化方向做预补偿。
-3. 打开“SPC 与能力”，看调整后的损耗。点第 20 组核对 5 个读数，再切换到固化位移，说明两个特性的能力结论为什么不同。
-4. 在“量具 GR&R”展示重复性和再现性。点击“PFMEA 与 8D”中的故障控制图，核对第 61 组和 20800 号样本。切换“撤销故障”查看对照。
+在“验证总览”选择“仿真批次”，将进度条拖到第 20 组，点击“追溯本组”查看 5 件读数。用 `case` 关联[寻峰残差](input/residuals.csv)和[调整后读数](data/after.csv)。在“PFMEA 与 8D”中可对照第 61 组注入故障和撤销故障后的结果。
 
 ## 输入与物理假设
 
-- [source01.py](source01.py) 只读相邻的 PhotonLab/01/independent.csv。选取 hybrid、读数预算 200、样本号 20000 至 20999 的全部 1,000 件。如存在寻峰失败或编号缺失，程序中止，不从成功件里另行抽样。
-- 依据 01 的种子 412000 + case 还原目标坐标。实际终点减去目标得到 rx、ry、rz。对照原损耗的最大绝对误差低于 5.1×10⁻⁹ dB。数据路径、摘要值及寻峰计划见 [origin.json](input/origin.json)。
-- 模型沿用 01 的波长 λ = 1.31 μm、束腰半径 w = 4.6 μm。A 是固化前的横向预偏，B 是轴向装配偏差，C 是角度偏差，D 是正向横移。角度 θ = C/1000，单位 rad。用等效力臂 180 μm 模拟倾斜引起的横移。
+- [source01.py](source01.py) 读取[原始记录](input/upstream/independent.csv)和[寻峰参数](input/upstream/plan.json)。选取 hybrid、读数预算 200、样本号 20000 至 20999 的全部 1,000 件。如存在寻峰失败或编号缺失，程序中止，不从成功件里另行抽样。
+- 依据上游数据的种子 412000 + case 还原目标坐标。实际终点减去目标得到 rx、ry、rz。对照原损耗的最大绝对误差低于 5.1×10⁻⁹ dB。数据路径、摘要值及寻峰计划见 [origin.json](input/origin.json)。
+- 上游模型的波长 λ = 1.31 μm、束腰半径 w = 4.6 μm。A 是固化前的横向预偏，B 是轴向装配偏差，C 是角度偏差，D 是正向横移。角度 θ = C/1000，单位 rad。用等效力臂 180 μm 模拟倾斜引起的横移。
 
 ```text
 zR = πw² / λ
@@ -73,7 +68,7 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 
 只有规格有效、量具通过、无预设控制图信号、组内变差非零、Shapiro–Wilk 正态性与 Ljung–Box 前 10 阶相关性检验均未在 5% 水平拒绝假设时，才估计能力。检验未拒绝无法证明正态、独立或长期稳定。通过检查后，取整批 100 组的平均极差除以 d₂ = 2.326 估计组内 σ。
 
-- 损耗沿用 01 的示例上限 0.20 dB。单侧 Cpu = (USL − 均值) / (3σ)。未设置下限。
+- 损耗的示例上限为 0.20 dB。单侧 Cpu = (USL − 均值) / (3σ)。未设置下限。
 - 固化位移自设教学规格 0.05 至 0.65 μm。双侧 Cpk = min(Cpu, (均值 − LSL) / (3σ))。控制限与规格限分别计算。Cpk 1.55 只描述调整后的位移。
 - 两套量具各 10 件、3 人、3 轮，轮内打乱人员和零件的测量顺序。交叉随机效应 ANOVA 保留零件与人员交互，负方差分量截为零，原始值留在 summary.json。重复性取残差标准差，再现性合并人员、交互方差后开方。
 - %GR&R = 100 × 量具标准差 / 总标准差，ndc = max(1, floor(1.41 × 零件间标准差 / 量具标准差))。项目演示条件为 %GR&R < 10% 且 ndc ≥ 5。损耗为 4.23%、33 类，位移为 2.65%、53 类。选件覆盖 0.03 至 0.23 dB 和 0.10 至 0.60 μm，跨度影响占比。实物还需核查偏倚、线性、长期稳定性和选件代表性。
@@ -86,26 +81,11 @@ L  = 0.025 + (10 / ln 10) × [ln q + (x² + ry²)/(w²q) + (πwθ/λ)²]
 
 ## 外部数据基准
 
-项目同时随附 UCI Machine Learning Repository 的 SECOM 数据包，用于补充半导体制造数据的缺失值、类别不平衡和变量筛查案例。该数据包含 1,567 条记录、590 个过程变量，原始缺失比例约为 4.54%。页面展示 Welch 均值差检验和 Benjamini–Hochberg 校正摘要，另以 Fisher 精确检验筛查标签组之间的变量缺失差异。全部结果见 secom_feature_screen.csv，摘要见 secom_screen_summary.json，原始压缩包和说明见 input/external。
-
-UCI SECOM 数据集的标签 −1 表示通过，+1 表示失效。`fail_minus_pass` 与标准化差异 d 均以失效组减通过组作为正负方向，正值表示失效组均值更大。
-
-SECOM 作为独立外部基准使用，不替换当前光模块固化 DOE，也不与现有 500 件仿真批次混合统计。重新获取和解压数据可运行 `pwsh -File tools/import_secom.ps1`，复跑筛查并重建页面可运行 `run.cmd rebuild`。
+[UCI SECOM](input/external/README.md) 的 1,567 条半导体制造记录单独统计，不参与固化 DOE。对 590 个变量分别用 Welch 检验比较两组均值，用 Fisher 精确检验比较缺失率，再做 Benjamini–Hochberg 校正。[筛查表](input/external/secom_feature_screen.csv)中的 `fail_minus_pass` 和标准化差异 d 均为失效组（+1）减通过组（−1）。
 
 ## 重跑与导入
 
-Windows 本机在本目录运行以下命令。使用 Python 3.12 和 [锁定依赖](requirements.txt)。复跑会重新生成 data 和 index.html。复制到其他电脑后可用 uv 创建环境，首次安装依赖需要联网。
-
-```powershell
-.\run.cmd rebuild
-.\run.cmd test
-# 在完整工作区内，从 01 重新提取输入并更新总入口
-..\..\run.cmd 07
-# 可选，使用本机 npm 缓存的 Chrome DevTools MCP 和独立 Chrome 配置验收
-.\verify-ui.ps1
-```
-
-如需在其他环境复跑，可执行以下命令。
+在 `07-QualityLab` 目录运行 `.\run.cmd rebuild` 重建 data 和 index.html，用 `.\run.cmd test` 执行测试。也可用 uv 安装[锁定依赖](requirements.txt)后直接运行 Python 脚本。
 
 ```powershell
 uv venv --python 3.12
@@ -117,7 +97,7 @@ uv pip install -r requirements.txt
 [analyze_csv.py](analyze_csv.py) 可独立分析其他有序 CSV。必须包含唯一 case、从 1 连续编号的 group、每组 1 至 5 的 within，以及指定数值列。支持 26 至 1000 组，至少 25 组建限，并留出监测组。仅支持上限或双侧规格。默认量具未审核，只有确有量具评审依据时才加 --msa-approved。输出 JSON，--out 不覆盖已有文件。下例用本项目已完成模拟量具分析的位移数据。
 
 ```powershell
-& 'E:\OptoTools\Python312\Scripts\python.exe' -B -X utf8 analyze_csv.py data/after.csv --column cure_read_um --ref 50 --lsl 0.05 --usl 0.65 --msa-approved
+.\.venv\Scripts\python.exe -B -X utf8 analyze_csv.py data/after.csv --column cure_read_um --ref 50 --lsl 0.05 --usl 0.65 --msa-approved
 ```
 
 修改模型或随机种子后，测试中的基准数值及本说明的结论需要重新核对。看板对应固定的四因素设计和每批 500 件，外部 CSV 分析结果单独输出。
@@ -127,5 +107,3 @@ uv pip install -r requirements.txt
 - [NIST 三水平全因子设计](https://www.itl.nist.gov/div898/handbook/pri/section3/pri339.htm)
 - [NIST 均值图与极差图](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm)
 - [NIST 过程能力和单侧规格](https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm)
-- [Chrome DevTools MCP 官方仓库](https://github.com/ChromeDevTools/chrome-devtools-mcp)
-

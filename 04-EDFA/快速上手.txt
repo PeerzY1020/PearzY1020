@@ -1,5 +1,7 @@
 EDFA 光放大器性能分析系统
 
+以下步骤适用于 Windows 便携版。使用源码时，先按 README.md 安装依赖并生成数据缓存。
+
 完整解压后双击 EDFA.exe。请保留同目录下的 _internal 和 study.npz。
 分析报告.html 可离线阅读。程序使用 COSMOS 公开实验记录，不连接仪器。
 

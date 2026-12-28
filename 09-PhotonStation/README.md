@@ -4,13 +4,11 @@
 
 ![PhotonStation 测试回放](evidence/replay.png)
 
-Optical Alignment and Automated Test System
-
 ## 首次操作
 
-把 Windows x64 发布压缩包完整解压到有读写权限的本地目录，保留 `PhotonStation.exe` 同级的 `_internal` 文件夹，双击 `PhotonStation.exe` 就能启动。
+在 Windows 下安装 uv，双击 `启动平台.cmd`。首次启动会创建 Python 3.12 环境并安装依赖。已打包时，脚本会优先运行 `dist/PhotonStation/PhotonStation.exe`，需保留同级的 `_internal` 文件夹。
 
-软件默认加载产品方案 `SMF-1310` 和正常样品 `DEMO-0001`。点“开始测试”，或在 SN 输入框里直接按回车键，就会跑完单件测试。
+软件默认加载产品方案 `SMF-1310` 和正常样品 `DEMO-0001`。点“开始测试”，或在 SN 输入框里直接按回车键，即可测试单件。
 
 在全新数据库里，默认正常样品 `DEMO-0001` 会跑 81 个寻峰点和 41 个扫描点，典型阈值电流约 12.546 mA，40 mA 下的光功率约 4.0816 mW。其他样品的寻峰点数可变。
 
@@ -29,7 +27,7 @@ Optical Alignment and Automated Test System
 
 ![寻峰轨迹和功率曲线](evidence/pass.png)
 
-## 功能演示
+## 方案对比与过程监控
 
 在“产品与方案”页修改耦合或扫描参数后，可以把当前配置另存为新的产品型号。
 
@@ -43,13 +41,13 @@ SPC 按产品、批次和参数快照分组统计，只取完成判定的第 1 �
 
 自动耦合仿真在 1 mW 参考光下先在 XY 平面蛇形粗扫，再沿 XYZ 三轴坐标爬山精调并回位，光耦合效率按简化高斯重叠模型计算。固化位移模型作用于 0–40 mA 扫描过程，扫描结果用分段线性最小二乘法拟合。DDM 只做内部校准，对应 A2h 字节 96–105。
 
-底层设备交互由 4 台 PyVISA-sim 虚拟仪器驱动，使用自定义 SCPI 指令通信，当前版本没有连接真实硬件。
+底层设备交互由 4 台 PyVISA-sim 虚拟仪器驱动，使用自定义 SCPI 指令通信，不连接硬件。
 
-在 1550 nm、5.2 μm 配置下，界面会显示 7 个历史 POP 对照点，数据读自 `ZemaxCoupling/data/zemax_pop.csv` 的随包副本 `station/zemax_pop.csv`。项目不含实时 Zemax 联调，也不提供 LabVIEW 和 PLC 控制接口。
+在 1550 nm、5.2 μm 配置下，界面会显示 7 个历史 POP 对照点，数据读自 [随包副本](station/zemax_pop.csv)，原始数据见 [03 的 POP 记录](../03-ZemaxCoupling/data/zemax_pop.csv)。项目不含实时 Zemax 联调，也不提供 LabVIEW 和 PLC 控制接口。
 
 ## 源码复现
 
-开发环境用 Python 3.12。在项目根目录按顺序跑完下面几条命令，就能建虚拟环境、装锁定依赖、跑测试并启动 `main.py`。
+在 `09-PhotonStation` 下用 PowerShell 7 运行。
 
 ```powershell
 uv venv --python 3.12
@@ -62,12 +60,4 @@ uv pip install -r requirements.lock
 
 ```powershell
 ./build.ps1
-```
-
-项目可选接入 GitHub 仓库 `com55/pyside6-mcp` 提供的 stdio 服务。下面命令会在独立虚拟环境里装好依赖并跑自检，测试只用临时数据库，不会改动本地业务数据。
-
-```powershell
-uv venv .mcp --python 3.12
-uv pip install --python .mcp/Scripts/python.exe -r dev/mcp.lock
-.mcp\Scripts\python.exe -X utf8 dev/mcp_check.py
 ```

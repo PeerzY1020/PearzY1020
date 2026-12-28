@@ -1,12 +1,12 @@
 # LabVIEW、I²C 与温循仿真
 
-本目录提供可运行的 LabVIEW VI 和由浏览器 DDM 模型驱动的软件测试流程。三者都使用离线模拟数据，不会连接光模块、I²C 电气总线或温箱。
+[DDM_Station.vi](DDM_Station.vi) 用于寄存器换算。浏览器中的 I²C 读取和温循使用仿真快照，不连接硬件。
 
 ## LabVIEW VI
 
-`DDM_Station.vi` 在 LabVIEW 2024 32 位中打开运行。VI 接收五组原始寄存器计数，分别换算温度、电压、偏置电流、Tx 光功率和 Rx 光功率。当前验证值为 42.6015625 °C、3.29 V、36.2 mA、0.7499 mW 和 0.0263 mW。该 VI 是计算演示，不含 I²C 驱动、循环状态机或温箱控制。
+`DDM_Station.vi` 在 LabVIEW 2024 32 位中打开运行。VI 接收五组原始寄存器计数，分别换算温度、电压、偏置电流、Tx 光功率和 Rx 光功率。当前验证值为 42.6015625 °C、3.29 V、36.2 mA、0.7499 mW 和 0.0263 mW。
 
-VI 由开源 `own-labview-studio` MCP 生成。`build.json` 保存输入图、执行结果与 VI 哈希，`build-mcp.ps1` 和 `build-vi.py` 保存构建流程。构建器副本位于项目工作区 `_work/DDM/mcp`，没有修改调研仓库。
+VI 由 [Own LabVIEW Studio](https://github.com/wtq1123/own-labview-studio) 通过 MCP 生成。可查看[前面板](panel.png)和[程序框图](diagram.png)。
 
 ## 软件 I²C 从机
 
@@ -16,12 +16,4 @@ VI 由开源 `own-labview-studio` MCP 生成。`build.json` 保存输入图、�
 
 设置低温、高温、各段保温时长和循环次数后开始。每 250 ms 推进一个仿真秒，模拟温度环境设为目标温度减 15 °C，以匹配现有温度模型的稳态偏移。每步记录模块温度、电压与温度状态，可中止并导出已采集 CSV。该演示没有升降温斜率约束，也没有温度稳定判据，保温时间按模拟秒计。
 
-## 验证范围
-
-浏览器解析器将生成的寄存器快照重新解码。温循 CSV 记录这些解码读数。运行项目测试可验证基础解析与现有仿真：
-
-```powershell
-node --test tests/parser.test.js tests/sim.test.js
-```
-
-本项目适合协议字段学习和测试流程演示，不能作为真实模块、I²C 硬件或温箱的验收记录。
+温循 CSV 保存的是浏览器从寄存器快照中解码的读数。测试命令见[主目录说明](../README.md#快速开始)。
