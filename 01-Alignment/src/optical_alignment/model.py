@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import exp, log10, sqrt
+from math import exp, isfinite, log10, sqrt
 from random import Random
 from typing import Optional
 
@@ -67,6 +67,11 @@ class MotionStage:
         return tuple(self.command)
 
     def move_absolute(self, target: tuple[float, float, float]) -> tuple[float, float, float]:
+        if len(target) != 3 or not all(map(isfinite, target)):
+            raise ValueError("需要三个有限的轴坐标")
+        gap = self.config.backlash_mm
+        if not 0 <= gap < float("inf"):
+            raise ValueError("回差必须是有限非负数")
         limits = (self.config.x_limit, self.config.y_limit, self.config.z_limit)
         for axis, value in enumerate(target):
             bounded = clamp(value, *limits[axis])
@@ -78,9 +83,6 @@ class MotionStage:
             # the play interval, including between successive partial reversals.
             if not self.initial_flank[axis] and direction:
                 self.initial_flank[axis] = direction
-            gap = self.config.backlash_mm
-            if not 0 <= gap < float("inf"):
-                raise ValueError("回差必须是有限非负数")
             if self.initial_flank[axis] >= 0:
                 low, high = bounded, bounded + gap
             else:
@@ -92,7 +94,7 @@ class MotionStage:
         return self.position
 
     def move_relative(self, delta: tuple[float, float, float]) -> tuple[float, float, float]:
-        return self.move_absolute(tuple(self.command[i] + delta[i] for i in range(3)))
+        return self.move_absolute(tuple(x + dx for x, dx in zip(self.command, delta, strict=True)))
 
 
 @dataclass

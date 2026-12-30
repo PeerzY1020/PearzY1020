@@ -34,14 +34,13 @@ def match(d, tol=TOL):
         ]
 
     pair = clean(x).merge(clean(y), on=MATCH, suffixes=("", "_2"), validate="1:1")
-    pair["days"] = (
-        (pd.to_datetime(pair.date_2) - pd.to_datetime(pair.date)) / pd.Timedelta(days=1)
-    ).round(3)
+    elapsed = pd.to_datetime(pair.date_2) - pd.to_datetime(pair.date)
+    pair["days"] = (elapsed / pd.Timedelta(days=1)).round(3)
     pair["dpin"] = (pair.pin_2 - pair.pin).round(6)
     pair["drift"] = (pair.gain_2 - pair.gain).round(6)
     pair["spectrum_delta"] = (pair.spectral_mean_2 - pair.spectral_mean).round(6)
     pair["reason"] = np.select(
-        [pair.suspect | pair.suspect_2, pair.days <= 0, pair.dpin.abs() > tol],
+        [pair.suspect | pair.suspect_2, ~(elapsed > pd.Timedelta(0)), pair.dpin.abs() > tol],
         ["PD 读数可疑", "时间顺序异常", "输入功率差超限"],
         default="已配对",
     )

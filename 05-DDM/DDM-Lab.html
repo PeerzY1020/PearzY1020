@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sjx8EiMt+o6YC3RXYRF3sCIBiYAq5MeHG7lF5o8eO48=' 'sha256-Pw4kvefMQDijYr/aFXJl54rQGyCo6Jp3qmro+V7Gilw=' 'sha256-imLXD1ka3V668Qk8PcAMwBDS9qtdVD2YbHaH0rR1PzM=' 'sha256-q0k8Z2o4aYt8P/4Iol6n7KXrm0b4YNPWmU2x7dFATLE=' 'sha256-zWFPs8RnTFFP8ox5Mvh1n8Cg7R6FLx+D9+8pmSoHq3c=' 'sha256-CdqnLZwtho2vC8HlJoWZZnS7z/Cxfd4MGbMSL00w2T8='; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sjx8EiMt+o6YC3RXYRF3sCIBiYAq5MeHG7lF5o8eO48=' 'sha256-Pw4kvefMQDijYr/aFXJl54rQGyCo6Jp3qmro+V7Gilw=' 'sha256-t0H0SHGieefPLZQ9LkLQGRMzOyjhjBKl+FC+UnHRnw8=' 'sha256-q0k8Z2o4aYt8P/4Iol6n7KXrm0b4YNPWmU2x7dFATLE=' 'sha256-zWFPs8RnTFFP8ox5Mvh1n8Cg7R6FLx+D9+8pmSoHq3c=' 'sha256-CdqnLZwtho2vC8HlJoWZZnS7z/Cxfd4MGbMSL00w2T8='; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>光模块数字诊断 · DDM Lab</title>
 <style>*{box-sizing:border-box}
 :root{
@@ -640,7 +640,7 @@ const DDMSim=(()=>{
  }
  class Run{
    constructor(protocol,demos){
-     if(!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
+     if(typeof protocol!=='string'||!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
      this.protocol=protocol;this.encode=encoder(protocol,demos);this.reset();
    }
    reset(){

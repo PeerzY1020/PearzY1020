@@ -11,6 +11,13 @@ import analyze
 
 
 class ZemaxModelTests(unittest.TestCase):
+    def test_xy_grid_broadcasts_like_individual_points(self):
+        x = np.array([-2., 0., 3.])[:, None]
+        y = np.array([0., 1.])
+        grid = analyze.eta(rx_um=x, ry_um=y)
+        expected = np.exp(-(x**2 + y**2) / 5.2**2)
+        np.testing.assert_allclose(grid, expected, atol=1e-14, rtol=0)
+
     def test_nominal_and_gaussian_limits(self):
         self.assertAlmostEqual(float(analyze.eta()), 1.0, places=12)
         self.assertAlmostEqual(float(analyze.eta(rx_um=2)), np.exp(-(2 / 5.2) ** 2), places=12)

@@ -94,7 +94,7 @@ uv pip install -r requirements.txt
 .\.venv\Scripts\python.exe -X utf8 -B test_quality.py
 ```
 
-[analyze_csv.py](analyze_csv.py) 可独立分析其他有序 CSV。必须包含唯一 case、从 1 连续编号的 group、每组 1 至 5 的 within，以及指定数值列。支持 26 至 1000 组，至少 25 组建限，并留出监测组。仅支持上限或双侧规格。默认量具未审核，只有确有量具评审依据时才加 --msa-approved。输出 JSON，--out 不覆盖已有文件。下例用本项目已完成模拟量具分析的位移数据。
+[analyze_csv.py](analyze_csv.py) 可独立分析其他有序 CSV。列名不能重复。每行须有唯一的 `case`、从 1 连续编号的 `group`、组内序号 `within`（1 至 5）和指定的测量值。支持 26 至 1000 组，至少 25 组建限，并留出监测组。仅支持上限或双侧规格。默认量具未审核，只有确有量具评审依据时才加 --msa-approved。输出 JSON，--out 不覆盖已有文件。下例用本项目已完成模拟量具分析的位移数据。
 
 ```powershell
 .\.venv\Scripts\python.exe -B -X utf8 analyze_csv.py data/after.csv --column cure_read_um --ref 50 --lsl 0.05 --usl 0.65 --msa-approved

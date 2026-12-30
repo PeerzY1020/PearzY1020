@@ -69,3 +69,12 @@ test('signed DINT rollovers progress normally and stale frames do not',()=>{
  assert.throws(()=>w.observe(2147483648,300),TypeError)
  assert.throws(()=>w.observe(1.5,300),TypeError)
 })
+
+test('a stale restart candidate cannot unlock the station',()=>{
+ const w=new ScanWatchdog(3000)
+ w.observe(500,0)
+ w.observe(1,100,true)
+ assert.equal(w.observe(2,3100,true).advanced,false)
+ assert.equal(w.online(3100),false)
+ assert.equal(w.observe(3,3150,true).restarted,true)
+})

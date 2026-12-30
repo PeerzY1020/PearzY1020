@@ -15,6 +15,30 @@ class Quality(unittest.TestCase):
         cls.doc=json.loads((OUT/'summary.json').read_text(encoding='utf8'))
         cls.b=cls.doc['batches']
         cls.good=read_groups(OUT/'after.csv','cure_read_um')
+    def test_csv_duplicate_column_is_ambiguous(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'input.csv'
+            path.write_text('case,group,within,value,value\n' + ''.join(
+                f'{i},{i//5+1},{i%5+1},1,2\n' for i in range(130)), encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                read_groups(path, 'value')
+
+    def test_run_boundaries_and_center_ties(self):
+        x = np.tile([-2., -1., 0., 1., 2.], (55, 1))
+        x[25:33] += 1
+        x[34:44] += 1
+        x[44:53] -= 1
+        self.assertEqual(charts(x, 25)['flags'], [
+            dict(group=i, rule='9同侧') for i in (43, 44, 53)])
+
+    def test_upstream_provenance(self):
+        import hashlib
+        origin = json.loads((ROOT/'input/origin.json').read_text(encoding='utf8'))
+        self.assertEqual(self.doc['source'], origin)
+        self.assertIn(origin['source'], (ROOT/'index.html').read_text(encoding='utf8'))
+        self.assertEqual(hashlib.sha256((ROOT/origin['source']).read_bytes()).hexdigest(),
+                         origin['sha256'])
+
     def test_01_reconstruction(self):
         raw=np.loadtxt(ROOT/'input/residuals.csv',delimiter=',',skiprows=1)
         self.assertEqual(len(raw),1000)

@@ -16,8 +16,10 @@ export class ScanWatchdog {
   let restarted=false
   if(this.hasSample&&delta>=0x80000000){
    const candidate=resetState&&tick>=0&&tick<this.tick
-   restarted=candidate&&this.restartTick!==undefined&&tick>this.restartTick
-   this.restartTick=candidate?tick:undefined
+   const previous=this.restartTick
+   restarted=candidate&&previous!==undefined&&tick>previous.tick&&
+     now>=previous.at&&now-previous.at<this.timeoutMs
+   this.restartTick=candidate?{tick,at:now}:undefined
    if(!restarted){
     const tripped=!this.tripped
     this.tripped=true

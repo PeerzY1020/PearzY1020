@@ -187,3 +187,13 @@ def test_snapshot_limit():
     change = dict(DEFAULT, loss=r["metrics"]["loss"])
     out = run("DEMO-0001", "A", "SMF-1310", change)
     assert out["checks"][0]["result"] == "PASS"
+
+def test_cohort_matches_equal_numeric_settings(tmp_path):
+    db = Store(tmp_path)
+    first = sample()
+    db.insert(first)
+    second = run("OTHER", "A", "SMF-1310", dict(DEFAULT, temp=25, step=1))
+    db.insert(second)
+    db.insert(run("DIFFERENT", "A", "SMF-1310", dict(DEFAULT, temp=26)))
+    for row in (first, second):
+        assert db.cohort(row)["ids"] == [1, 2]

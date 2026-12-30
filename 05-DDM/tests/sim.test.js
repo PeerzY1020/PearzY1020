@@ -67,3 +67,9 @@ for(const [protocol,n] of Object.entries(channels)){
    }
  });
 }
+
+test('reject array protocol names before choosing a register layout',()=>{
+ for(const protocol of Object.keys(channels)){
+   a.throws(()=>new Run([protocol],templates),/不支持该仿真协议/);
+ }
+});

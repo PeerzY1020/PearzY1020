@@ -90,10 +90,11 @@ class Store:
 
     def cohort(self, r):
         with closing(self.db()) as db:
+            plan_key = key(r["plan"])
             items = db.execute(
-                """SELECT id,sn,status,attempt,json_extract(payload,'$.metrics.power') FROM runs
-            WHERE product=? AND lot=? AND config=? AND attempt=1 AND status IN ('PASS','FAIL') ORDER BY id""",
-                (r["product"], r["lot"], key(r["plan"])),
+                """SELECT id,sn,status,attempt,config,json_extract(payload,'$.metrics.power') FROM runs
+            WHERE product=? AND lot=? AND attempt=1 AND status IN ('PASS','FAIL') ORDER BY id""",
+                (r["product"], r["lot"]),
             )
             return spc(
                 [
@@ -107,7 +108,9 @@ class Store:
                         product=r["product"],
                         plan=r["plan"],
                     )
-                    for i, sn, status, a, p in items
+                    for i, sn, status, a, config, p in items
+                    # Legacy JSON may store a setting as either 25 or 25.0.
+                    if config == plan_key or json.loads(config) == r["plan"]
                 ]
             )
 

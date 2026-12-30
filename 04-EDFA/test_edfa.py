@@ -185,3 +185,11 @@ def test_audit_matching(s):
     assert len(p[p.dpin.abs() <= 0.10]) == 10534
     assert len(p[p.dpin.abs() <= 0.30]) == 24703
     assert np.nanmin(s.gain(s.df.index[s.df.suspect])) > 0
+
+def test_match_uses_unrounded_timestamps(s):
+    pair = match(s.df).query("reason == '已配对'").iloc[0]
+    data = s.df.loc[[pair.id, pair.id_2]].copy()
+    for seconds, reason in [(1, "已配对"), (0, "时间顺序异常"), (-1, "时间顺序异常")]:
+        data["date"] = pd.to_datetime(["2023-01-01", "2023-01-01"])
+        data.loc[pair.id_2, "date"] += pd.Timedelta(seconds=seconds)
+        assert match(data).reason.item() == reason

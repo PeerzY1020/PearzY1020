@@ -319,7 +319,7 @@ const LIV=(()=>{
       if(!Number.isFinite(c[k])||c[k]<a||c[k]>b)bad(title+'须在 '+a+' 至 '+b+' 之间');
       if(['seed','hold'].includes(k)&&!Number.isInteger(c[k]))bad(title+'须为整数');
     }
-    if(!Object.hasOwn(modes,c.mode))bad('未知模拟场景');
+    if(typeof c.mode!=='string'||!Object.hasOwn(modes,c.mode))bad('未知模拟场景');
     if(!Array.isArray(c.temps)||!c.temps.length||c.temps.length>5||c.temps.some(t=>!Number.isFinite(t)||t<0||t>85)||new Set(c.temps).size!==c.temps.length)bad('请输入 1 至 5 个不重复的温度，范围 0 至 85 °C');
     const n=(c.end-c.start)/c.step;
     if(n<=0||Math.abs(n-Math.round(n))>1e-7)bad('终点须大于起点，扫描范围须能被步长整除');

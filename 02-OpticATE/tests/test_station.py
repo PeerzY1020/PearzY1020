@@ -196,3 +196,22 @@ def test_illegal_transition():
         Sequence().finish("PASS")
     with pytest.raises(RuntimeError):
         Sequence().enter("sens")
+
+def test_rejected_step_cannot_skip_connection():
+    seq = Sequence()
+    with pytest.raises(RuntimeError):
+        seq.enter("CONFIGURE")
+    with pytest.raises(RuntimeError):
+        seq.enter("CONFIGURE")
+    seq.enter("CONNECT")
+    seq.finish("ERROR")
+    with pytest.raises(RuntimeError):
+        seq.finish("INCOMPLETE")
+    with pytest.raises(RuntimeError):
+        seq.enter("CONFIGURE")
+
+
+@pytest.mark.parametrize("reading", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_measurements_cannot_pass(reading):
+    with pytest.raises(ValueError):
+        judge(reading, {"min": None, "max": 1, "unit": "dBm"})

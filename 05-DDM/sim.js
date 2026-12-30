@@ -47,7 +47,7 @@ const DDMSim=(()=>{
  }
  class Run{
    constructor(protocol,demos){
-     if(!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
+     if(typeof protocol!=='string'||!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
      this.protocol=protocol;this.encode=encoder(protocol,demos);this.reset();
    }
    reset(){

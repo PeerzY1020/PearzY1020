@@ -129,6 +129,8 @@ def load_plan(path):
 
 
 def judge(v, limit):
+    if not math.isfinite(v):
+        raise ValueError("测试读数必须是有限数")
     a, b = limit["min"], limit["max"]
     if a is not None and v < a:
         return "FAIL", f"{v:g} < 下限 {a:g} {limit['unit']}"

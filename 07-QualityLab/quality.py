@@ -73,13 +73,19 @@ def charts(x,ref):
     center=m[:ref].mean()
     rb=r[:ref].mean()
     bounds=[[center-.577*rb,center,center+.577*rb],[0,rb,2.115*rb]]
+    high_range=r>bounds[1][2]
+    outside=(m<bounds[0][0]) | (m>bounds[0][2])
+    # A tie breaks the run. Record each nine-point window at its last group.
+    side=(m>center).astype(np.int8)-(m<center).astype(np.int8)
+    runs=np.zeros(len(m),dtype=bool)
+    runs[8:]=np.abs(np.convolve(side,np.ones(9,dtype=np.int8),'valid'))==9
     flags=[]
-    for i in range(len(m)):
+    for i in np.flatnonzero(high_range | outside | runs):
         hits=[]
-        if r[i]>bounds[1][2]: hits.append('R')
-        if not bounds[0][0]<=m[i]<=bounds[0][2]: hits.append('X̄')
-        if i>=8 and (np.all(m[i-8:i+1]>center) or np.all(m[i-8:i+1]<center)): hits.append('9同侧')
-        if hits: flags.append(dict(group=i+1,rule=' / '.join(hits)))
+        if high_range[i]: hits.append('R')
+        if outside[i]: hits.append('X̄')
+        if runs[i]: hits.append('9同侧')
+        flags.append(dict(group=int(i)+1,rule=' / '.join(hits)))
     return dict(m=m,r=r,bounds=bounds,sigma=r.mean()/2.326,flags=flags,ref=ref)
 
 def capability(x,ref,lsl,usl,msa_ok,alpha=.05):

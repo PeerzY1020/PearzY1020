@@ -9,7 +9,13 @@ def read_groups(path,column):
     seen=set()
     result=[]
     with Path(path).open(encoding='utf-8-sig',newline='') as source:
-        for i,r in enumerate(csv.DictReader(source)):
+        reader=csv.DictReader(source)
+        fields=reader.fieldnames or []
+        if len(set(fields))!=len(fields):
+            raise ValueError('Duplicate CSV column')
+        if not {'case','group','within',column}.issubset(fields):
+            raise ValueError('Missing required CSV column')
+        for i,r in enumerate(reader):
             if (int(r['group']),int(r['within']))!=(1+i//5,1+i%5):
                 raise ValueError('Expected ordered groups 1..N with within 1..5')
             case=r['case'].strip()

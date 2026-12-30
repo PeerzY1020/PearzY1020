@@ -1,4 +1,5 @@
 import threading
+from collections import deque
 
 import pyvisa
 
@@ -20,18 +21,21 @@ class Sequence:
 
     def __init__(self):
         self.state = "READY"
-        self.remaining = iter(["CONNECT", "CONFIGURE", *ITEMS, "CLASSIFY"])
+        self.remaining = deque(["CONNECT", "CONFIGURE", *ITEMS, "CLASSIFY"])
 
     def enter(self, state):
-        if state != next(self.remaining, None):
+        if not self.remaining or state != self.remaining[0]:
             raise RuntimeError(f"非法测试步骤 {self.state} → {state}")
-        self.state = state
+        self.state = self.remaining.popleft()
 
     def finish(self, status):
+        if self.state in {"PASS", "FAIL", "ERROR", "INCOMPLETE"}:
+            raise RuntimeError(f"测试已结束：{self.state}")
         if status not in {"ERROR", "INCOMPLETE"} and (
             self.state != "CLASSIFY" or status not in {"PASS", "FAIL"}
         ):
             raise RuntimeError(f"未完成全部测试，禁止判定 {status}")
+        self.remaining.clear()
         self.state = status
 
 

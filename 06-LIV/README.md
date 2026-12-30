@@ -31,6 +31,6 @@
 
 - `node build.js` 打包历史回放版，`node web/build.js` 打包独立网页版
 - `node --test tests/engine.test.js` 用于执行测试
-- `node cli.js samples` 用于生成样例数据
+- `node cli.js output` 将模拟扫描数据写入 `output` 目录，同名文件会被覆盖
 
 在 PowerShell 7 中运行 `./desktop/build.ps1` 构建桌面版，需要 Node.js 和本地 NuGet 包 `Microsoft.Web.WebView2 1.0.3179.45`。

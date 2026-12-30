@@ -65,4 +65,6 @@ uv run --frozen python -X utf8 tests/gui_checks.py
 uv run --frozen python -X utf8 tests/workbench_check.py
 ```
 
+教学页的交互测试需要 Node.js、Playwright 和 Chrome。在 `lesson` 目录运行 `node verify.cjs`，可复核手动调节、算法回放和 CSV 导出。
+
 联调环境为 LabVIEW 2024（32 位，24.1f0）和 OpticStudio 24。重新联调需要 NI 分析库及支持 ZOS-API 和 POP 的许可。若更换安装位置，可通过 LABVIEW_EXE、LV_ANALYSIS、ZEMAX_ROOT 指定开发环境程序、NI 分析库目录和 OpticStudio 安装目录。修改工程路径后使用“打开主控VI.cmd”，不要沿用 VI 保存的旧命令路径。

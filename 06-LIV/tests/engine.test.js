@@ -103,3 +103,9 @@ test('扩展扫描范围及粗步进下区分热回落、突降、饱和和强�
         }
   console.log({faultCases:cases});
 });
+
+test('a JSON array cannot silently select a different scan scenario',()=>{
+  for(const engine of [L,require('../web/engine')]){
+    assert.throws(()=>new engine.Scan({...engine.defaults,mode:['dark']}),/未知模拟场景/);
+  }
+});

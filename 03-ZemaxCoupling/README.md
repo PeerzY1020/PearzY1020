@@ -47,7 +47,7 @@ gx、gy 为接收轴倾斜在 X、Y 平面的方向分量。gx 对应 POP TiltAb
 
 `data/correlated_mc.csv` 选用 1530 nm 工况、目标误差预算、30,000 个样本及随机种子 15502026，改变发射与接收端 X/Y 横移的相关系数 ρ。ρ=0 对应现有独立正态假设。通过率采用 Wilson 95% 区间，具体样本与预算见 CSV。
 
-复核命令为 `python -X utf8 -m unittest discover -s tests -v`。完整更新分析表运行 `python -X utf8 src/analyze.py`。固定像面跨波长误差超过 0.5 个百分点时，分析会失败退出。
+已安装 NumPy 和 SciPy 时，在项目目录运行 `python -X utf8 -m unittest discover -s tests -v`。如需保留原表，用 `./replay.ps1` 输出到新目录。直接运行 `python -X utf8 src/analyze.py` 会改写 `data` 中的分析表。固定像面跨波长误差超过 0.5 个百分点时，分析会失败退出。
 ## 参考资料
 
 [SIMTRUM  |  Fiber Coupled Laser Module SM, 2022 V1, p. 16](https://www.simtrum.com/upload/SIMTRUM/Lasers-Light/DPSS_Diode/CW_Pigtail_Laser_Diode%28TO_Butterfly%29/SIMTRUM_Fiber_Coupled_Laser_Module_SM_2022V1_R.pdf#page=16)

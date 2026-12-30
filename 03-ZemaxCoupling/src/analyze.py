@@ -40,7 +40,7 @@ def eta(rx_um=0,ry_um=0,sx_um=0,sy_um=0,z_um=0,gx_deg=0,gy_deg=0,gap_um=0,
     for r,s,g in ((rx_um,sx_um,gx_deg),(ry_um,sy_um,gy_deg)):
         dx=r-A*s
         phase=k*(np.sin(np.deg2rad(g))-C*s)
-        acc+=((2*b*dx+1j*phase)**2/(4*h)-b*dx**2).real
+        acc = acc + ((2*b*dx+1j*phase)**2/(4*h)-b*dx**2).real
     v=4*a.real*b/abs(h)**2*np.exp(2*acc)
     if details:return (v,a.real**-.5,-q.real,np.sqrt(2*q.imag/k))
     return np.clip(v,1e-300,1.)
@@ -158,7 +158,7 @@ def go():
     # Linear-optics composition check. A and B ray matrices must conserve determinant.
     for dz in (-120.,-50.,0.,50.,120.):
         for dg in (-200.,0.,200.):
-            d=D0+2400/n0+dg;u=F+dz-(dg if True else 0.)
+            d=D0+2400/n0+dg;u=F+dz-dg
             aa1=1-d*(n0-1)/R;cc=-(n0-1)/R*(1+aa1)
             aa=aa1+u*cc;bb=aa*F+d+u*aa1;dd=cc*F+aa1
             assert abs(aa*dd-bb*cc-1)<1e-12

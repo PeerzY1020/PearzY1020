@@ -6,6 +6,16 @@ def stage(gap=.018):
     return MotionStage(AlignmentConfig(backlash_mm=gap), [0.]*3, [0.]*3)
 
 class Backlash(unittest.TestCase):
+    def test_bad_move_is_atomic(self):
+        for target in [(0.1, float("nan"), 0), (1, 2), (1, 2, 0, 0), (0, 0, float("inf"))]:
+            with self.subTest(target=target):
+                motor = stage()
+                with self.assertRaises(ValueError):
+                    motor.move_absolute(target)
+                self.assertEqual(motor, stage())
+        with self.assertRaises(ValueError):
+            stage().move_relative((0, 0, 0, 1))
+
     def test_split_and_single(self):
         for sign in (-1,1):
             a,b=stage(),stage()
