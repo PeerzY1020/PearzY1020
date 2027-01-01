@@ -1,8 +1,8 @@
-import unittest,csv,json,tempfile
+import unittest,csv,json,tempfile,itertools
 import numpy as np
 from pathlib import Path
 from build import ROOT,OUT,P,experiment,optical,samples,measure
-from quality import charts,capability,crossed
+from quality import charts,capability,crossed,response
 from analyze_csv import read_groups
 from tools.analyze_secom import analyze as analyze_secom
 
@@ -109,6 +109,64 @@ class Quality(unittest.TestCase):
         self.assertIsNone(capability(self.good,50,.05,.65,False)['index'])
     def test_reject_constant(self):
         self.assertIsNone(capability(np.ones((60,5)),30,0,2,True)['index'])
+        for reps in (3,4):
+            u=np.array(list(itertools.product((-1,0,1),repeat=4))*reps,dtype=float)
+            for c in (5.0,0.1):
+                with self.assertRaises(ValueError):
+                    response(u,np.full(len(u),c))
+    def test_zero_pure_error_with_lack_of_fit_is_not_p_one(self):
+        for reps,base,scale in ((4,5.0,1.0),(3,0.1,1.0),(4,5.0,1e-8)):
+            u=np.array(list(itertools.product((-1,0,1),repeat=4))*reps,dtype=float)
+            y=base+scale*u[:,0]*u[:,1]*u[:,2]
+            _,table,diag,_=response(u,y)
+            self.assertEqual(diag['pure_ss'],0.0)
+            self.assertGreater(diag['lof_ss'],0.0)
+            self.assertAlmostEqual(diag['r2'],0.0)
+            self.assertIsNone(diag['lof_f'])
+            self.assertIsNone(diag['lof_p'])
+            self.assertIn('非零失拟',diag['lof_note'])
+            self.assertTrue(all(r['share']==0.0 for r in table))
+    def test_exact_fit_and_degenerate_diagnostics_are_safe_json(self):
+        u=np.array(list(itertools.product((-1,0,1),repeat=4))*4,dtype=float)
+        for y in (5.0+u[:,0], u[:,3], 5.0+u[:,0]+u[:,1]**2):
+            _,table,diag,_=response(u,y)
+            self.assertEqual(diag['sse'],0.0)
+            self.assertIsNone(diag['model_f'])
+            self.assertIsNone(diag['model_p'])
+            self.assertTrue(all(r['holm'] is None for r in table))
+            self.assertEqual([r['term'] for r in table if r['holm'] is not None and r['holm']<0.05],[])
+            json.dumps(diag,allow_nan=False)
+        _,table_deg,diag_deg,_=response(u,np.tile([-1.0,1.0],162))
+        self.assertIsNone(diag_deg['spread_p'])
+        json.dumps(diag_deg,allow_nan=False)
+        app_src=(ROOT/'app.js').read_text(encoding='utf8')
+        self.assertIn('t.holm!=null&&t.holm<P.alpha',app_src)
+        self.assertIn("t.holm==null?'不可检验'",app_src)
+        import shutil,subprocess
+        if shutil.which('node'):
+            _,t_d,d_d,_=response(u,u[:,3])
+            doc=json.loads((OUT/'summary.json').read_text(encoding='utf8'))
+            doc['doe']['terms']=t_d
+            doc['doe']['diagnostics']=d_d
+            notes=json.loads((OUT/'notes.json').read_text(encoding='utf8'))
+            secom=json.loads((ROOT/'input/external/secom_screen_summary.json').read_text(encoding='utf8'))
+            js_code=(
+                "const vm=require('node:vm');\n"
+                "const D="+json.dumps(doc,allow_nan=False)+";\n"
+                "const T="+json.dumps(notes,allow_nan=False)+";\n"
+                "const S="+json.dumps(secom,allow_nan=False)+";\n"
+                "const stub=()=>({innerHTML:'',textContent:'',classList:{toggle(){},contains(){return false}},setAttribute(){},style:{},value:''});\n"
+                "const ctx={D,T,S,document:{getElementById:stub,body:stub()},location:{hash:'#doe'},addEventListener(){},setInterval(){},clearInterval(){},Number,Math,Array,Object,String,Boolean,JSON,RegExp};\n"
+                "vm.createContext(ctx);\n"
+                "vm.runInContext("+json.dumps(app_src.split("document.addEventListener('click'")[0])+",ctx);\n"
+                "process.stdout.write(vm.runInContext('doe()',ctx));\n"
+            )
+            proc=subprocess.run(['node','-'],input=js_code,capture_output=True,text=True,encoding='utf-8',check=True)
+            rendered=proc.stdout
+            self.assertIn('0<i>/ 14</i>',rendered)
+            self.assertNotIn('>显著<',rendered)
+            self.assertNotIn('平方项显著',rendered)
+            self.assertEqual(rendered.count('<td>不可检验</td>'),42)
     def test_reject_dependency(self):
         s=capability(np.sort(self.good.ravel()).reshape(-1,5),50,.05,.65,True)
         self.assertIn('序列相关',s['reasons'])
@@ -163,6 +221,9 @@ class SecomScreen(unittest.TestCase):
         self.assertEqual(len(screened),590)
         self.assertTrue(all(0<=float(r['welch_q'])<=1 and 0<=float(r['missingness_q'])<=1 for r in screened))
         self.assertEqual(len(self.summary['top_effect_features']),10)
+        for item in self.summary['top_effect_features']:
+            self.assertLess(item['welch_q'],0.05)
+            self.assertLessEqual(item['missing_rate'],0.5)
 
 if __name__=='__main__':unittest.main(verbosity=2)
 

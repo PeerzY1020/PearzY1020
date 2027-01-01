@@ -8,8 +8,13 @@ from scipy.ndimage import center_of_mass
 import gzip
 figdir=root/'figures'
 ink='#13334a';teal='#007d79';blue='#245cb0';gold='#cb542b';muted='#567186'
-font_manager.fontManager.addfont('C:/Windows/Fonts/msyh.ttc')
-mpl.rcParams.update({'font.family':'Microsoft YaHei','axes.spines.right':False,'axes.spines.top':False,'axes.edgecolor':'#b6c8d1','font.size':11,'text.color':ink,'axes.labelcolor':ink,'xtick.color':muted,'ytick.color':muted,'axes.titlelocation':'left','axes.titleweight':'bold','axes.titlepad':11,'lines.linewidth':2.4,'legend.frameon':False,'legend.fontsize':9,'axes.unicode_minus':False})
+_font='DejaVu Sans'
+for _fp,_fn in (('C:/Windows/Fonts/msyh.ttc','Microsoft YaHei'),('/System/Library/Fonts/PingFang.ttc','PingFang SC'),('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','Noto Sans CJK SC')):
+    if Path(_fp).exists():
+        font_manager.fontManager.addfont(_fp)
+        _font=_fn
+        break
+mpl.rcParams.update({'font.family':_font,'axes.spines.right':False,'axes.spines.top':False,'axes.edgecolor':'#b6c8d1','font.size':11,'text.color':ink,'axes.labelcolor':ink,'xtick.color':muted,'ytick.color':muted,'axes.titlelocation':'left','axes.titleweight':'bold','axes.titlepad':11,'lines.linewidth':2.4,'legend.frameon':False,'legend.fontsize':9,'axes.unicode_minus':False})
 def init(h=3.45):
     fig,ax=plt.subplots(1,2,figsize=(10.6,h),layout='constrained')
     for a in ax:
@@ -48,7 +53,12 @@ for x in (4,5.2+D0/1000):a.axvspan(x,x+1.2,color=blue,alpha=.13)
 a.text(8.4,0,'准直段',va='center',ha='center')
 opt(a,'光束包络与 POP 采样点','距发射端面 (mm)','光束半径  ±w (µm)')
 a.set_xlim(0,z[-1]/1000);a.set_ylim(-450,450)
-M=np.loadtxt(root/'zemax_raw'/'POP_1550.txt',encoding='utf-16',skiprows=16)
+pop_txt=root/'zemax_raw'/'POP_1550.txt'
+if pop_txt.exists():
+    M=np.loadtxt(pop_txt,encoding='utf-16',skiprows=16)
+else:
+    with gzip.open(root/'zemax_raw'/'POP_1550.txt.gz','rt',encoding='utf-16') as _pf:
+        M=np.loadtxt(_pf,skiprows=16)
 iy,ix=np.unravel_index(M.argmax(),M.shape)
 M=M[iy-29:iy+30,ix-29:ix+30]/M.max()
 b.grid(False)
@@ -73,8 +83,10 @@ for fixed,label,c in [(False,'共架',teal),(True,'光纤固定',blue)]:
 mark(a,['G-200','G200','fixed'],'gap_um')
 opt(a,'透镜间距与装配方式','间距变化 (µm)')
 a.yaxis.set_major_formatter(PercentFormatter(1,0));a.set_ylim(0,1.06);a.legend(loc='lower center',ncol=3,columnspacing=.7,handlelength=1)
-scr=list(csv.DictReader((data/'sensitivity.csv').open(encoding='utf-8-sig')))
-values=[float(scr[i]['removed_mean_dB']) for i in [0,1,4,2,3,5,6,7]]
+with (data/'sensitivity.csv').open(encoding='utf-8-sig') as _f:
+    scr=[r for r in csv.DictReader(_f) if r['case']=='base']
+scr_map={r['parameter']:float(r['removed_mean_dB']) for r in scr}
+values=[scr_map[k] for k in ('rx_um','ry_um','z_um','sx_um','sy_um','gx_deg','gy_deg','gap_um')]
 y=np.arange(8)
 b.barh(y,values,color=[teal]*2+[blue]*6,height=.64)
 b.set_yticks(y,labels=['接收 X','接收 Y','端面 Z','发射 X','发射 Y','倾角 X','倾角 Y','纯间距'])
@@ -105,8 +117,10 @@ for ax,j,title,ylab in [(a,3,'最佳焦面相对标称端面的移动量','近�
 a.axhline(0,c=muted,lw=.8);b.yaxis.set_major_formatter(PercentFormatter(1,0))
 save('06_Spectrum')
 
-rows=list(csv.DictReader((data/'spectrum_design.csv').open(encoding='utf-8-sig')))
-corr=list(csv.DictReader((data/'correlated_mc.csv').open(encoding='utf-8-sig')))
+with (data/'spectrum_design.csv').open(encoding='utf-8-sig') as _f:
+    rows=list(csv.DictReader(_f))
+with (data/'correlated_mc.csv').open(encoding='utf-8-sig') as _f:
+    corr=list(csv.DictReader(_f))
 fig,a,b=init(3.35)
 waves=sorted({float(r['nm']) for r in rows})
 fixed=[next(r for r in rows if float(r['nm'])==nm and r['policy']=='fixed_1550') for nm in waves]

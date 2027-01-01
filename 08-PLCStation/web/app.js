@@ -78,6 +78,7 @@ function plot(){
   out.textContent=fmt(p.Tick-end)+' s　夹紧 '+p['ClampAxis.Pos']/10+'%　对接 '+p['DockAxis.Pos']/10+'%'
  }
 }
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 function rows(records,s){
  const filter=$('filter').value, matches=records.filter(r=>!filter||r[2]===filter)
  const signature=[live.runID,replay,records[0]?.[1],records.length,filter,replay?s.PartNo:0].join('/')
@@ -85,8 +86,8 @@ function rows(records,s){
  lastRows=signature
  $('count').textContent=matches.length+' / '+records.length+' 件'+(!replay&&records.length===80?' · 最近':'')
  $('history').innerHTML=matches.map(([,n,r,tx,er,err,secs,reason])=>{
-  const name=replay?'<button data-part="'+n+'" title="定位到该工件">'+no(n)+'</button>':no(n)
-  return '<tr class="'+(replay&&+n===s.PartNo?'chosen':'')+'"><td>'+name+'</td><td>'+(tx||'—')+'</td><td>'+(er||'—')+'</td><td>'+(err===''?'—':err)+'</td><td>'+(secs||'—')+'</td><td class="'+r.toLowerCase()+'">'+r+'</td><td>'+(r==='ABORT'?'中断于 '+steps[reason]:reasons[reason])+'</td></tr>'
+  const name=replay?'<button data-part="'+esc(n)+'" title="定位到该工件">'+esc(no(n))+'</button>':esc(no(n))
+  return '<tr class="'+(replay&&+n===s.PartNo?'chosen':'')+'"><td>'+name+'</td><td>'+esc(tx||'—')+'</td><td>'+esc(er||'—')+'</td><td>'+esc(err===''?'—':err)+'</td><td>'+esc(secs||'—')+'</td><td class="'+esc(String(r).toLowerCase())+'">'+esc(r)+'</td><td>'+esc(r==='ABORT'?'中断于 '+(steps[reason]||reason):(reasons[reason]||reason))+'</td></tr>'
  }).join('')||'<tr><td colspan="7" class="empty">'+(filter?'没有符合条件的记录':'等待首件完成')+'</td></tr>'
 }
 function render(){
@@ -117,7 +118,7 @@ function render(){
  }
  rows(replay?archive.rows:live.records||[],s)
  const history=replay?archive.events.filter(e=>e.tick<=s.Tick):live.events||[]
- $('events').innerHTML=history.slice(0,60).map(e=>'<div class="'+(/E1\d+/.test(e.msg)?'ng':'')+'"><time>'+e.at+'</time>'+desc(e)+'</div>').join('')||'<small>等待工步切换</small>'
+ $('events').innerHTML=history.slice(0,60).map(e=>'<div class="'+(/E1\d+/.test(e.msg)?'ng':'')+'"><time>'+esc(e.at)+'</time>'+esc(desc(e))+'</div>').join('')||'<small>等待工步切换</small>'
  points=(replay?archive.samples.slice(0,frame+1):timeline).filter(p=>p.Tick>=s.Tick-310)
  controls(s);machine(s);plot()
 }
@@ -129,11 +130,11 @@ async function loadArchive(){
  for(const row of trace){
   const [Tick,State,Alarm,StepTicks,PartNo,Good,Bad,Aborted,Paused,c,d,TestRequest,OKGate,NGGate,RequestID,ReplyID]=row.map(Number)
   if(Tick===previous?.Tick)continue
-  const record=rows[PartNo-1]
+  const record=PartNo>0?rows[PartNo-1]:undefined
   if(Good+Bad>(previous?.Good+previous?.Bad))lastOK=rows[Good+Bad+Aborted-1]
   const s={Tick,State,Alarm,StepTicks,PartNo,Good,Bad,Aborted,Paused,'ClampAxis.Pos':c,'DockAxis.Pos':d,TestRequest,OKGate,NGGate,RequestID,ReplyID,
-    Occupied:State>=18,FaultStep:Alarm?record[7]:0,LastNo:lastOK?.[1],LastTicks:lastOK?.[6]*20,
-    Route:State>=70&&State<=80?(record[2]==='OK'?1:2):0}
+    Occupied:State>=18&&State<=80,FaultStep:Alarm&&record?record[7]:0,LastNo:lastOK?.[1],LastTicks:lastOK?.[6]*20,
+    Route:State>=70&&State<=80&&record?(record[2]==='OK'?1:2):0}
   if(State!==previous?.State||Paused!==previous?.Paused)events.unshift({tick:Tick,at:fmt(Tick-first),msg:label(s)+(Paused?' · 已暂停':Alarm?' · E'+Alarm:'')})
   samples.push(s);previous=s
  }

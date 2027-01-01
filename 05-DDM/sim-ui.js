@@ -19,6 +19,7 @@
    const db=r.unit==='mW'&&unit==='dBm';
    const cv=x=>db?DDM.toDbm(x):x;
    const pts=sim.history.slice(-61).map(f=>({t:f.time,v:cv(f.points[k+l].value)}));
+   if(!r.thresholds||r.thresholds.length<4){$('trace').innerHTML='<div class="muted">缺少有效阈值</div>';return;}
    const [ha,la,hw,lw]=r.thresholds.map(cv);
    const vals=pts.map(p=>p.v).filter(Number.isFinite);
    const bottom=Math.min(la,...vals),top=Math.max(ha,...vals),span=top-bottom||1;
@@ -98,7 +99,7 @@
  $('step').onclick=()=>{stop();tick()};
  $('rate').onchange=()=>{if(timer)start()};
  $('demo').onclick=()=>{
-   const target=sim.lane;sim.reset();sim.lane=target;sim.history[0].lane=target;
+   const target=sim.lane;sim.reset(target);
    closeSide();automatic=true;$('metric').value='rx';sync();start();
  };
  for(const btn of document.querySelectorAll('[data-fault]'))btn.onclick=()=>{

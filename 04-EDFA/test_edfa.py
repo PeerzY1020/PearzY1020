@@ -192,4 +192,16 @@ def test_match_uses_unrounded_timestamps(s):
     for seconds, reason in [(1, "已配对"), (0, "时间顺序异常"), (-1, "时间顺序异常")]:
         data["date"] = pd.to_datetime(["2023-01-01", "2023-01-01"])
         data.loc[pair.id_2, "date"] += pd.Timedelta(seconds=seconds)
-        assert match(data).reason.item() == reason
+        m = match(data)
+        assert m.reason.item() == reason
+        sens = sensitivity(m)
+        row_020 = sens[sens.tolerance == 0.2]
+        assert row_020.n.item() == (1 if reason == "已配对" else 0)
+
+
+def test_emit_escapes_csv_formula_injection(tmp_path):
+    df = pd.DataFrame([{"device": "=CMD|'/C calc'!A0", "note": "+1+1", "val": -3.5}])
+    out = tmp_path / "safe.csv"
+    emit(df, out)
+    text = out.read_text(encoding="utf-8-sig")
+    assert "'=CMD" in text and "'+1+1" in text and "-3.5" in text

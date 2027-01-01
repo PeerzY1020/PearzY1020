@@ -25,7 +25,13 @@ def bh_adjust(pvalues):
 
 def load_data():
     if not (DATA / "secom.data").exists():
+        DATA.mkdir(parents=True, exist_ok=True)
+        root_resolved = DATA.resolve()
         with zipfile.ZipFile(OUT / "secom.zip") as archive:
+            for member in archive.infolist():
+                target = (DATA / member.filename).resolve()
+                if root_resolved != target and root_resolved not in target.parents:
+                    raise ValueError(f"Unsafe zip member path: {member.filename}")
             archive.extractall(DATA)
     X = np.loadtxt(DATA / "secom.data", dtype=float)
     y = np.loadtxt(DATA / "secom_labels.data", usecols=0, dtype=int)
@@ -93,7 +99,8 @@ def analyze():
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows(sorted(rows, key=lambda r: (r["welch_q"], r["feature"])))
-    top = sorted(rows, key=lambda r: (-abs(r["pooled_effect_size"]), r["welch_q"]))[:10]
+    eligible = [r for r in rows if r["welch_q"] < 0.05 and r["missing_rate"] <= 0.5]
+    top = sorted(eligible, key=lambda r: (-abs(r["pooled_effect_size"]), r["welch_q"]))[:10]
     summary = {
         "source": "UCI SECOM",
         "rows": int(len(y)),

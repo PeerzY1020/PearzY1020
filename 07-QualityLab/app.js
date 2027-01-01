@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), main=$('main'), P=D.plan, B=D.batches, E=D.doe, G=D.msa;
-const seriesBlue='#1165df',blue='#153568',orange='#c55a29',slate='#6a8197',fmt=(n,d=4)=>n==null?'—':Number(n).toFixed(d),pv=n=>n<.0001?'&lt;0.0001':fmt(n);
+const seriesBlue='#1165df',blue='#153568',orange='#c55a29',slate='#6a8197',fmt=(n,d=4)=>n==null?'—':Number(n).toFixed(d),pv=n=>n==null?'不可检验':n<.0001?'&lt;0.0001':fmt(n);
 const tabs={home:'验证总览',doe:'DOE 与方差分析',spc:'SPC 与能力',msa:'量具 GR&R',risk:'PFMEA 与 8D'};
 const shortTabs={home:'总览',doe:'DOE',spc:'SPC',msa:'GR&R',risk:'PFMEA 与 8D'};
 const labels={before:'调整前',after:'调整后',fault:'故障注入',fix:'撤销故障'}, factors=['A 横向预偏 / μm','B 轴向偏差 / μm','C 角度 / mrad','D 固化位移 / μm'];
@@ -136,11 +136,14 @@ function lines(series,names,xlabels,unit){
 }
 function doe(){
  let m=E.diagnostics,sorted=[...E.terms].sort((a,b)=>b.ss-a.ss),top=sorted.slice(0,7);
+ let testable=E.terms.some(t=>t.holm!=null);
+ let doeNote=testable?T.doe:'当前响应面残差为零（精确拟合），无法执行方差分析 F 检验与显著性判断。';
+ let lofSub=m.lof_note?m.lof_note:('纯误差自由度 '+m.pure_df);
  return title('01  /  随机化三水平全因子设计','哪些偏差会放大固化损耗？',[['data/doe.csv','试验矩阵'],['data/anova.csv','方差分析'],['data/offset_scan.csv','补偿扫描']])+
- cards(['独立读数',E.n,'次','81 种组合 × '+P.replicates+' 次重复'],['显著模型项',E.terms.filter(t=>t.holm<P.alpha).length,'/ 14','Holm 校正 · α = '+P.alpha],['决定系数 R²',fmt(m.r2,5),'','残差标准差 '+fmt(m.rmse,5)+' dB'],['失拟检验 p',pv(m.lof_p),'','纯误差自由度 '+m.pure_df])+
- grid(box('各项占模型平方和的比例',top.map(t=>'<div class="effect"><b>'+t.term+'</b><div class="bar"><i style="width:'+t.share+'%"></i></div><b>'+fmt(t.share,2)+'%</b></div>').join('')+'<p>'+T.doe+'</p>'),box('A × D 交互作用 · 平均损耗 / dB',lines(E.interaction,P.levels[3].map(x=>'D '+x+' μm'),P.levels[0],'dB')+'<small>横轴为 A 横向预偏 / μm，已对 B、C 和重复读数取平均。</small>'),'two')+
+ cards(['独立读数',E.n,'次','81 种组合 × '+P.replicates+' 次重复'],['显著模型项',E.terms.filter(t=>t.holm!=null&&t.holm<P.alpha).length,'/ 14','Holm 校正 · α = '+P.alpha],['决定系数 R²',fmt(m.r2,5),'','残差标准差 '+fmt(m.rmse,5)+' dB'],['失拟检验 p',pv(m.lof_p),'',lofSub])+
+ grid(box('各项占模型平方和的比例',top.map(t=>'<div class="effect"><b>'+t.term+'</b><div class="bar"><i style="width:'+t.share+'%"></i></div><b>'+fmt(t.share,2)+'%</b></div>').join('')+'<p>'+doeNote+'</p>'),box('A × D 交互作用 · 平均损耗 / dB',lines(E.interaction,P.levels[3].map(x=>'D '+x+' μm'),P.levels[0],'dB')+'<small>横轴为 A 横向预偏 / μm，已对 B、C 和重复读数取平均。</small>'),'two')+
  grid(box('因素与实际水平',table('因素|低|中|高',factors.map((v,i)=>[v,...P.levels[i]]))+'<small>独立读数噪声 σ = '+P.meter_sd_db+' dB。DOE 固定寻峰残差为零。</small>'),box('横向预偏响应', '<div id="response"></div><p class="caption">D = <span id="shiftLabel"></span> μm。点击曲线试算横向预偏 A / μm。预测值未叠加寻峰残差、装配散差和测量噪声。默认配方 A = '+E.candidate[0]+' μm。</p>'),'two')+
- box('逐项方差分析 · 编码系数与未校正的 95% 区间',table('模型项|系数 / dB|下限|上限|平方和|df|F|原始 p|Holm p|判断',sorted.map(t=>[t.term,fmt(t.coef,5),fmt(t.lo,5),fmt(t.hi,5),fmt(t.ss,6),t.df,fmt(t.F,2),pv(t.p),pv(t.holm),t.holm<P.alpha?tag('显著'):'未显著']))+
+ box('逐项方差分析 · 编码系数与未校正的 95% 区间',table('模型项|系数 / dB|下限|上限|平方和|df|F|原始 p|Holm p|判断',sorted.map(t=>[t.term,fmt(t.coef,5),fmt(t.lo,5),fmt(t.hi,5),fmt(t.ss,6),t.df,fmt(t.F,2),pv(t.p),pv(t.holm),t.holm==null?'不可检验':t.holm<P.alpha?tag('显著'):'未显著']))+
  '<div class="space">'+table('来源|平方和|df|均方|F|p',[['模型',m.model_ss,14,m.model_f,m.model_p],['残差',m.sse,m.df],['　失拟',m.lof_ss,m.lof_df,m.lof_f,m.lof_p],['　纯误差',m.pure_ss,m.pure_df],['总计',m.sse+m.model_ss,E.n-1]].map(([t,s,d,f,p])=>[t,fmt(s,6),d,fmt(s/d,7),fmt(f,3),p==null?'—':pv(p)]))+'</div><p>残差 Shapiro–Wilk p = '+pv(m.normal_p)+'，按固化水平分组的 Levene p = '+pv(m.spread_p)+'。显著性仅针对当前模型和水平范围。</p>')
 }
 let batch='after',metric='loss',group=1;

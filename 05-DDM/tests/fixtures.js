@@ -37,7 +37,7 @@ function cmis(){
  put(v,42,[18100,17840,16950,18430,17360,17400,16790,18360]);
  put(v,58,[3550,4130,263,5300,3970,4510,2580,4920]);
  v[150-128]=4;
- sum(a,0,94);sum(b,0,127);sum(t,0,127);
+ sum(a,0,94);sum(b,2,127);sum(t,0,127);
  return {protocol:'CMIS',pages:{lower:pack(l),'00':pack(a),'01':pack(b),'02':pack(t),'11':pack(v)}};
 }
 if(require.main===module){

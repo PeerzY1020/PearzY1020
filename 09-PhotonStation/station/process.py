@@ -97,15 +97,13 @@ class Process:
             f"MR 上限 {d['mr_limit']:.3f} mW    ·    σ = {d['sigma']:.4f} mW"
         )
         events = sorted(set(d["flags"] + d["jumps"]))
-        self.cap.setText(
-            msg
-            + f"    ·    前 20 件基准  Cp {d['cp']:.2f}    Cpk {d['cpk']:.2f}    ·    "
-            + (
-                f"{len(events)} 处信号，需排查过程稳定性"
-                if events
-                else "未发现单点越界"
-            )
-        )
+        if not d.get("baseline_stable", True) or d.get("cpk") is None:
+            cap_text = "    ·    建限期失控，暂停计算 Cp / Cpk"
+        elif events:
+            cap_text = f"    ·    过程存在 {len(events)} 处失控信号，暂停报告量产能力（前 20 件基准参考 Cpk {d['cpk']:.2f}）"
+        else:
+            cap_text = f"    ·    前 20 件基准  Cp {d['cp']:.2f}    Cpk {d['cpk']:.2f}    ·    未发现单点越界"
+        self.cap.setText(msg + cap_text)
         for g, vals, flags, offset in [
             (self.ig, x, d["flags"], 0),
             (self.mg, m, d["jumps"], 1),
@@ -146,7 +144,7 @@ class Process:
         v.addWidget(self.dinfo)
         l.addWidget(f)
         g = QGridLayout()
-        f, self.tplot, _, self.thint = graph("单轴装配公差", "偏移 / μm", "损耗 / dB")
+        f, self.tplot, _, self.thint = graph("单轴装配公差（按允许预算归一化）", "归一化偏移  δ / δ_budget", "损耗 / dB")
         g.addWidget(f, 0, 0)
         f, self.eplot, _, self.ehint = graph(
             "DOE 主效应与交互效应", "因子组合", "高低水平均值差 / dB"
@@ -196,15 +194,15 @@ class Process:
         )
         self.tplot.clear()
         self.eplot.clear()
-        self.thint.setText("蓝色为横向，绿色为轴向")
+        self.thint.setText(f"横轴 1.0 = 横向 ±{dx:.2f} μm（蓝）/ 轴向 ±{dz:.1f} μm（绿）")
         for j, t, color in [(0, dx, BLUE), (2, dz, TEAL)]:
-            x = [i * t / 50 for i in range(-75, 76)]
+            u = [i / 50 for i in range(-75, 76)]
             self.tplot.plot(
-                x,
+                u,
                 [
                     -10
-                    * math.log10(overlap([v if k == j else 0 for k in range(3)], w, nm))
-                    for v in x
+                    * math.log10(max(overlap([v * t if k == j else 0 for k in range(3)], w, nm), 1e-12))
+                    for v in u
                 ],
                 pen=pg.mkPen(color, width=2.4),
             )
@@ -214,16 +212,17 @@ class Process:
                 Path(__file__).with_name("zemax_pop.csv").open(encoding="utf-8") as file
             ):
                 for r in csv.DictReader(file):
-                    if r["case"] in ("X1", "X2", "X4", "Z-20", "Z20", "Z-50", "Z50"):
+                    if r["case"] in ("X1", "X2", "Z-20", "Z20", "Z-50", "Z50"):
+                        ux = float(r["X_um"]) / dx if float(r["X_um"]) else float(r["Z_um"]) / dz
                         self.tplot.plot(
-                            [float(r["X_um"]) + float(r["Z_um"])],
-                            [-10 * math.log10(float(r["receiver"]))],
+                            [ux],
+                            [-10 * math.log10(max(float(r["receiver"]), 1e-12))],
                             pen=None,
                             symbol="d",
                             symbolBrush=AMBER,
                             symbolPen="w",
                         )
-            self.thint.setText("横向蓝 / 轴向绿 / POP 橙菱形")
+            self.thint.setText(f"1.0 = 横向 ±{dx:.2f} μm（蓝）/ 轴向 ±{dz:.1f} μm（绿）· POP 橙菱形")
         rows, effects = design(p)
         self.eplot.getAxis("bottom").setTicks([list(enumerate(effects))])
         self.eplot.addItem(

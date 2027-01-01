@@ -78,3 +78,13 @@ test('a stale restart candidate cannot unlock the station',()=>{
  assert.equal(w.online(3100),false)
  assert.equal(w.observe(3,3150,true).restarted,true)
 })
+
+
+test('restart recovers cleanly even after signed DINT wraps into negative values',()=>{
+ const w=new ScanWatchdog(3000)
+ w.observe(2147483647,0)
+ assert.equal(w.observe(-2147483648,50).advanced,true)
+ assert.equal(w.observe(1,100,true).advanced,false)
+ const r=w.observe(2,150,true)
+ assert.ok(r.restarted&&r.advanced&&r.recovered&&w.online(150))
+})

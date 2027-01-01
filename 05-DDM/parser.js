@@ -206,7 +206,7 @@ const DDM = (() => {
       checksum('00',128,222);checksum('01',130,255);checksum('02',128,255);
       const rev=byte('lower',1),state=(byte('lower',3)>>1)&7,flat=byte('lower',2)&128;
       meta.revision=rev==null?'未知':(rev>>4)+'.'+(rev&15);
-      if((rev>>4)!==5||(rev&15)>3) warn('CMIS '+meta.revision+' 超出 5.0–5.3 预期范围');
+      if(rev!=null&&((rev>>4)!==5||(rev&15)>3)) warn('CMIS '+meta.revision+' 超出 5.0–5.3 预期范围');
       if(state!==3)warn('模块状态非 ModuleReady，读数需复核');
       if(flat)warn('平坦内存不提供分页诊断');
       const cap=byte('01',160),mult=cap==null?null:[1,2,4,null][(cap>>3)&3];

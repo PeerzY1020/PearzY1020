@@ -22,9 +22,11 @@ def worker(program, *args):
     with subprocess.Popen([str(ROOT / program), *map(str, args)], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as proc:
         def read():
-            for line in proc.stdout:
-                answers.put(line.decode("ascii").strip())
-            answers.put(None)
+            try:
+                for line in proc.stdout:
+                    answers.put(line.decode("utf-8", errors="replace").strip())
+            finally:
+                answers.put(None)
 
         def exchange(command=None):
             if command is not None:
@@ -57,7 +59,7 @@ def vector(values):
     return ",".join(map(str, values))
 
 
-def seek(initial, read, fit):
+def seek(initial, read, fit, drift_limit=0.2):
     """Only commanded coordinates, returned observations and curve fitting are available."""
     point = initial
     peak = read(point, "initial")
@@ -74,15 +76,24 @@ def seek(initial, read, fit):
             mid = max(-radius + 2*step, min(radius - 2*step, point[axis]))
             def candidate(u):
                 return (*point[:axis], mid + step*u, *point[axis+1:])
-            samples = [read(candidate(i), tag) for i in range(-2, 3)]
+            samples = []
+            best_sample_point, best_sample_power = None, float("-inf")
+            for i in range(-2, 3):
+                cand = candidate(i)
+                val = read(cand, tag)
+                samples.append(val)
+                if val > best_sample_power:
+                    best_sample_point, best_sample_power = cand, val
             u = fit(tag, samples)
             proposal = candidate(u)
             score = read(proposal, "fit_" + tag)
             if score > peak:
                 point, peak = proposal, score
+            if best_sample_power > peak:
+                point, peak = best_sample_point, best_sample_power
     final = read(point, "verify")
-    if peak - final > 0.2:
-        raise RuntimeError("回位后功率下降超过 0.2 dB，疑似漂移")
+    if peak - final > drift_limit:
+        raise RuntimeError(f"回位后功率下降超过 {drift_limit:g} dB，疑似漂移")
     return point, final
 
 
@@ -149,7 +160,7 @@ def _execute(dest, seed, notify, scan, noise, model, panel):
             notify("sample",row)
             return signal
         start = time.perf_counter()
-        point, final = seek(initial, read, fit)
+        point, final = seek(initial, read, fit, drift_limit=max(0.2, 4 * noise / (3 ** 0.5)))
         elapsed = time.perf_counter()-start
         ref = efficiency(target)
         if ref <= 0.8:

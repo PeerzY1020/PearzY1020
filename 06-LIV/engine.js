@@ -155,11 +155,12 @@ const LIV=(()=>{
     if(jump>0)end=Math.min(end,jump);
     if(clipped)end=Math.min(end,flat);
     let best=null;
-    for(let k=4;k<=end-limits.minPost;k++){
+    const minBase=step>=3?3:4;
+    for(let k=minBase;k<=end-limits.minPost;k++){
       const a=fit(0,k),b=fit(k,end),loss=a.sse+b.sse;
       if(!best||loss<best.loss)best={a,b,loss};
     }
-    if(!best||best.a.hi-best.a.lo<Math.max(1,2.9*step)){warn('拟合点不足');return result}
+    if(!best||best.a.hi-best.a.lo<Math.max(1,(minBase-1.1)*step)){warn('拟合点不足');return result}
     const {a,b,loss}=best,th=(a.b-b.b)/(b.m-a.m);
     result.rms=Math.sqrt(loss/end);
     if(result.rms>limits.maxRms)warn('拟合残差过大');

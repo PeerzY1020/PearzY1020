@@ -146,11 +146,14 @@ class Store:
             }
 
     def stats(self):
-        return self.rows("""SELECT count(*) total,sum(status='PASS') passed,
-        sum(status IN ('PASS','FAIL')) valid, sum(status='FAIL') failed,
-        sum(status='ERROR') errors, sum(status='INCOMPLETE') incomplete,
-        sum(status='PASS' AND attempt=1) first_pass,
-        sum(status IN ('PASS','FAIL') AND attempt=1) first_valid
+        return self.rows("""SELECT count(*) total,
+        COALESCE(sum(status='PASS'), 0) passed,
+        COALESCE(sum(status IN ('PASS','FAIL')), 0) valid,
+        COALESCE(sum(status='FAIL'), 0) failed,
+        COALESCE(sum(status='ERROR'), 0) errors,
+        COALESCE(sum(status='INCOMPLETE'), 0) incomplete,
+        COALESCE(sum(status='PASS' AND attempt=1), 0) first_pass,
+        COALESCE(sum(status IN ('PASS','FAIL') AND attempt=1), 0) first_valid
         FROM runs""")[0]
 
 
@@ -236,12 +239,20 @@ def export(store, path, rid=None):
         frames[title] = pd.DataFrame(
             [list(x.values()) for x in data[key]], columns=cols.split()
         )
+    def safe_cell(v):
+        if isinstance(v, str) and v and v[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + v
+        return v
+
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".xlsx")
     os.close(fd)
     try:
         with pd.ExcelWriter(tmp, engine="openpyxl") as writer:
             for name, frame in frames.items():
-                frame.to_excel(writer, sheet_name=name, index=False)
+                out_frame = frame.copy()
+                for col in out_frame.select_dtypes(include=["object", "string"]).columns:
+                    out_frame[col] = out_frame[col].map(safe_cell)
+                out_frame.to_excel(writer, sheet_name=name, index=False)
                 sheet = writer.sheets[name]
                 sheet.freeze_panes = "B2"
                 sheet.auto_filter.ref = sheet.dimensions

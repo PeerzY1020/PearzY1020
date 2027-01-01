@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 
@@ -6,12 +7,16 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
 root = Path(__file__).resolve().parents[1]
-p = json.loads((root / "plans/SFP-LR.json").read_text(encoding="utf-8"))
-p.update(model="SFP+-SR", revision="SR-01", attenuation=3)
-p["limits"]["sens"]["max"] = -12
+base = json.loads((root / "plans/SFP-LR.json").read_text(encoding="utf-8"))
+sr = copy.deepcopy(base)
+sr.update(model="SFP+-SR", revision="SR-01", attenuation=3)
+sr["limits"]["tx"].update(min=-7.3, max=-1.0)
+sr["limits"]["rx"].update(min=-11.1, max=-1.0)
+sr["limits"]["sens"]["max"] = -11.1
 (root / "plans/SFP-SR.yaml").write_text(
-    yaml.safe_dump(p, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    yaml.safe_dump(sr, allow_unicode=True, sort_keys=False), encoding="utf-8"
 )
+p = copy.deepcopy(base)
 p.update(model="SFP+", revision="HOT-01", temperature=60)
 p["limits"]["sens"]["max"] = -14.4
 w = Workbook()

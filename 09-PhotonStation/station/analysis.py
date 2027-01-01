@@ -68,8 +68,10 @@ def spc(records):
     ucl, lcl = center + 3 * sigma, center - 3 * sigma
     flags = [i for i, v in enumerate(x) if v < lcl or v > ucl]
     jumps = [i for i, v in enumerate(mr, 1) if v > 3.267 * meanrange]
-    cp = (p["high"] - p["low"]) / (6 * sigma)
-    cpk = min(p["high"] - center, center - p["low"]) / (3 * sigma)
+    baseline_unstable = any(i < 20 for i in flags) or any(i < 20 for i in jumps)
+    stable = not (flags or jumps)
+    cp = None if baseline_unstable else (p["high"] - p["low"]) / (6 * sigma)
+    cpk = None if baseline_unstable else min(p["high"] - center, center - p["low"]) / (3 * sigma)
     out.update(
         center=center,
         ucl=ucl,
@@ -79,6 +81,8 @@ def spc(records):
         flags=flags,
         jumps=jumps,
         sigma=sigma,
+        stable=stable,
+        baseline_stable=not baseline_unstable,
         cp=cp,
         cpk=cpk,
     )

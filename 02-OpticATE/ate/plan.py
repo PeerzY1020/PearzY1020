@@ -103,14 +103,30 @@ def load_plan(path):
 
         book = load_workbook(path, read_only=True)
         try:
-            params, limits = (list(book[k].values) for k in ("settings", "limits"))
-            if params[0] != ("key", "value") or limits[0] != (
+            def trim_rows(ws):
+                out = []
+                for row in ws.values:
+                    r = list(row)
+                    while r and r[-1] is None:
+                        r.pop()
+                    if r:
+                        out.append(tuple(r))
+                return out
+
+            try:
+                params = trim_rows(book["settings"])
+                limits = trim_rows(book["limits"])
+            except KeyError as exc:
+                raise ValueError(f"Excel 缺少工作表 {exc}") from None
+            if not params or not limits or params[0] != ("key", "value") or limits[0] != (
                 "item",
                 "min",
                 "max",
                 "unit",
             ):
                 raise ValueError("Excel 表头不匹配")
+            if any(len(r) != 2 for r in params[1:]) or any(len(r) != 4 for r in limits[1:]):
+                raise ValueError("Excel 列数不匹配")
             p = keyed(params[1:])
             if "limits" in p:
                 raise ValueError("settings 中不可配置 limits")

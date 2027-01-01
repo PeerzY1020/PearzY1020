@@ -11,9 +11,9 @@ goto python
 :test
 set "TASK=test_quality.py"
 :python
-set "PY=E:\OptoTools\Python312\Scripts\python.exe"
+set "PY="
 if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
-if exist "%PY%" goto local
+if defined PY goto local
 where uv.exe >nul 2>&1
 if errorlevel 1 goto system
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -X utf8 -B "%TASK%"

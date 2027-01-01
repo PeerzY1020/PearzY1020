@@ -69,6 +69,10 @@ class Station:Form {
         Controls.Add(browser);
         Shown+=LoadApp;
     }
+    protected override void Dispose(bool disposing){
+        if(disposing && Icon!=null) Icon.Dispose();
+        base.Dispose(disposing);
+    }
     async void LoadApp(object sender,EventArgs args){
         try {
             string dir=Path.Combine(App.Runtime,"1.0.3179.45-x64");
@@ -102,7 +106,9 @@ class Station:Form {
                 var wait=e.GetDeferral();
                 BeginInvoke(new Action(()=>{
                     try {
-                        using(var dlg=new SaveFileDialog{FileName=file,Filter="导出文件 |*"+Path.GetExtension(file),OverwritePrompt=true}){
+                        var ext=Path.GetExtension(file);
+                        var filter=string.IsNullOrEmpty(ext)?"所有文件 (*.*)|*.*":"导出文件 (*"+ext+")|*"+ext;
+                        using(var dlg=new SaveFileDialog{FileName=file,Filter=filter,OverwritePrompt=true}){
                             if(dlg.ShowDialog(this)==DialogResult.OK)e.ResultFilePath=dlg.FileName;
                             else e.Cancel=true;
                         }

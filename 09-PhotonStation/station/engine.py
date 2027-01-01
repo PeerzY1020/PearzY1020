@@ -157,7 +157,7 @@ def run(
                 guard()
                 m.update(x=pos[0], y=pos[1], z=pos[2], peak=signal)
                 event("固化复测")
-                m["loss"] = -10 * math.log10(b.cure())
+                m["loss"] = -10 * math.log10(max(b.cure(), 1e-12))
                 m["dx"], m["dz"] = tolerance(p["w"], p["nm"], p["loss"])
                 emit("metrics", m.copy())
                 event("L-I-V 扫描")
@@ -171,7 +171,7 @@ def run(
                     fit(r["liv"]),
                     power=row["mW"],
                     voltage=row["V"],
-                    dbm=10 * math.log10(row["mW"]),
+                    dbm=10 * math.log10(max(row["mW"], 1e-12)),
                 )
                 event("DDM 解析")
                 raw = b.diagnostic(m["power"])

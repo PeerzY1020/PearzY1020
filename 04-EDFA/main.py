@@ -1,4 +1,4 @@
-import sys, traceback
+import re, sys, traceback
 from pathlib import Path
 from PySide6.QtCore import Qt, QAbstractTableModel, QThread, Signal, QTimer, QSize
 from PySide6.QtGui import QColor, QFont, QPixmap, QIcon
@@ -830,11 +830,12 @@ class Window(QMainWindow):
             f"汇总已排除 {base.suspect.sum():,} 条可疑读数，原始记录可在测量明细中查看。"
         )
         if page == 2:
+            valid_base = base[~base.suspect]
             cards = [
-                ("18 dB 配对数 / 初测数", f"{len(frame):,}", f"/ {len(base):,}"),
+                ("18 dB 配对数 / 初测数", f"{len(frame):,}", f"/ {len(valid_base):,}"),
                 (
                     "配对覆盖率",
-                    f"{100 * len(frame) / len(base):.1f}" if len(base) else "—",
+                    f"{100 * len(frame) / len(valid_base):.1f}" if len(valid_base) else "—",
                     "%",
                 ),
                 ("总增益 |变化| P95", db(frame.abs_drift.quantile(0.95)), "dB"),
@@ -879,8 +880,9 @@ class Window(QMainWindow):
             self.key = key
             grid = summarize(frame, [key], page == 2)
             if page == 2:
+                valid_base = base[~base.suspect]
                 grid = (
-                    base.groupby("device")
+                    valid_base.groupby("device")
                     .size()
                     .rename("eligible")
                     .reset_index()
@@ -994,12 +996,13 @@ class Window(QMainWindow):
         ticks = []
         for i, v in enumerate(g[key]):
             if key == "device":
-                typ, site = v.split(" / ")
-                v = (
-                    ("B" if typ == "booster" else "P")
-                    + site[1]
-                    + ("L" if "LG" in site else "C")
-                )
+                typ, site = v.split(" / ", 1) if " / " in str(v) else ("", str(v))
+                m = re.match(r"^R(\d+)-(CO|LG)\d+$", site)
+                if m:
+                    v = ("B" if typ == "booster" else "P") + m.group(1) + ("L" if m.group(2) == "LG" else "C")
+                else:
+                    prefix = "B-" if typ == "booster" else ("P-" if typ == "preamp" else "")
+                    v = (prefix + site)[:10]
             ticks.append((i, str(v)))
         if key == "device":
             w.setToolTip("B 功放，P 前放。数字为设备号，C 代表 CO1，L 代表 LG1。")

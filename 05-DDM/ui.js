@@ -39,13 +39,16 @@ function analysisPanel(){
   const v=cv(r.value),th=(r.thresholds||[]).map(cv),[hi,lo,hw,lw]=th;
   const name=r.key==='bias'?'偏置电流':r.key.toUpperCase()+' 光功率';
   const label='<span>'+name+' <b>'+fmt(r,r.value,true)+'</b></span>';
-  if(th.length!==4||!th.every(Number.isFinite)||hi<=lo||v==null)
+  if(th.length!==4||!Number.isFinite(hi)||!Number.isFinite(hw)||!Number.isFinite(lw)||(lo!==-Infinity&&!Number.isFinite(lo))||hi<=lo||v==null)
    return '<div class="rail">'+label+'<div class="muted">'+escapeHTML(r.reason||'缺少有效阈值')+'</div>'+badge(r.status)+'</div>';
-  const min=Math.min(lo,Number.isFinite(v)?v:lo),max=Math.max(hi,v);
-  const pos=n=>n===-Infinity?0:7+86*(n-min)/(max-min);
+  const finiteVals=[hi,hw,lw,lo,v].filter(Number.isFinite);
+  const floor=Math.min(...finiteVals)-10;
+  const loPlot=Number.isFinite(lo)?lo:floor;
+  const min=Math.min(loPlot,Number.isFinite(v)?v:loPlot),max=Math.max(hi,Number.isFinite(v)?v:hi);
+  const pos=n=>n===-Infinity?0:7+86*(n-min)/(max-min||1);
   const mark=(x,t)=>'<i class="'+t+'" style="left:'+pos(x)+'%"></i>';
-  return '<div class="rail">'+label+'<div class="track"><div class="band" style="left:'+pos(lw)+'%;width:'+(pos(hw)-pos(lw))+'%"></div>'+mark(lw,'caution')+mark(hw,'caution')+mark(lo,'edge')+mark(hi,'edge')+mark(v,'pin '+type(r.status))+
-    '<small style="left:'+pos(lo)+'%">'+fmt(r,r.thresholds[1])+'</small><small style="left:'+pos(hi)+'%">'+fmt(r,r.thresholds[0])+'</small></div>'+badge(r.status)+'</div>';
+  return '<div class="rail">'+label+'<div class="track"><div class="band" style="left:'+pos(lw)+'%;width:'+(pos(hw)-pos(lw))+'%"></div>'+mark(lw,'caution')+mark(hw,'caution')+mark(loPlot,'edge')+mark(hi,'edge')+mark(v,'pin '+type(r.status))+
+    '<small style="left:'+pos(loPlot)+'%">'+fmt(r,r.thresholds[1])+'</small><small style="left:'+pos(hi)+'%">'+fmt(r,r.thresholds[0])+'</small></div>'+badge(r.status)+'</div>';
  }).join('');
  return '<section class="analysis"><div class="head"><h2>'+ch(focusLane)+' · 读数与阈值</h2><div class="legend"><span><i class="point"></i>当前读数</span><span><i class="orange"></i>预警线</span><span><i class="red"></i>告警线</span></div></div>'+rails+'</section>';
 }
@@ -102,7 +105,7 @@ function home(){
  const list=data.lanes.map(l=>{
    const tr=['bias','tx','rx'].map(k=>row(k,l));
    const worst=severity(l);
-   return '<tr data-lane="'+l+'" class="'+(l===focusLane?'selected ':'')+(type(worst.status)==='bad'?'fault':'')+'"><td><strong>'+ch(l)+'</strong></td>'+tr.map(r=>'<td class="'+(type(r.status)==='bad'?'danger':'')+'" title="'+(r.reason||r.label+' · '+r.address)+'">'+fmt(r)+'</td>').join('')+'<td>'+badge(worst.status)+'</td></tr>';
+   return '<tr data-lane="'+l+'" class="'+(l===focusLane?'selected ':'')+(type(worst.status)==='bad'?'fault':'')+'"><td><strong>'+ch(l)+'</strong></td>'+tr.map(r=>'<td class="'+(type(r.status)==='bad'?'danger':'')+'" title="'+escapeHTML(r.reason||r.label+' · '+r.address)+'">'+fmt(r)+'</td>').join('')+'<td>'+badge(worst.status)+'</td></tr>';
  }).join('');
  const t=table('<h2>逐通道读数</h2><span class="muted">'+data.lanes.length+' 个媒体通道</span>',['通道','偏置 (mA)','Tx ('+unit+')','Rx ('+unit+')','状态'],list);
  return '<div class="grid">'+chart()+t+'</div>'+analysisPanel();
@@ -112,8 +115,8 @@ function details(){
   const raw=r.raw==null?'—':'0x'+r.raw.toString(16).toUpperCase().padStart(4,'0');
   const flagAddr=r.flagPairs?.map(([k,a,b])=>k+' ['+a+'].'+b).join(' / ')||'';
   const validFlags=r.flagPairs?.every(([k,a])=>data.pages[k]?.split(' ')[a-(k==='lower'||k==='A2'?0:128)]!=null);
-  return '<tr><td>'+(r.lane?ch(r.lane)+' · ':'')+r.label+'</td><td>'+r.address+'</td><td>'+raw+'</td><td><strong>'+fmt(r,r.value,true)+'</strong></td>'+
-   [1,3,2,0].map(i=>'<td title="'+r.thresholdAddress+'">'+(r.thresholds?fmt(r,r.thresholds[i]):'—')+'</td>').join('')+'<td>'+ (r.reason||r.comparison||'无判据')+'</td><td title="'+flagAddr+'">'+(r.flags.join(' / ')||(!r.flagPairs||!validFlags||r.reason?'—':'未置位'))+'</td><td>'+badge(r.status)+'</td></tr>';
+  return '<tr><td>'+(r.lane?ch(r.lane)+' · ':'')+escapeHTML(r.label)+'</td><td>'+escapeHTML(r.address)+'</td><td>'+raw+'</td><td><strong>'+fmt(r,r.value,true)+'</strong></td>'+
+   [1,3,2,0].map(i=>'<td title="'+escapeHTML(r.thresholdAddress)+'">'+(r.thresholds?fmt(r,r.thresholds[i]):'—')+'</td>').join('')+'<td>'+escapeHTML(r.reason||r.comparison||'无判据')+'</td><td title="'+escapeHTML(flagAddr)+'">'+(r.flags.join(' / ')||(!r.flagPairs||!validFlags||r.reason?'—':'未置位'))+'</td><td>'+badge(r.status)+'</td></tr>';
  }).join('');
  return table('<h2>阈值与模块标志</h2><span class="muted">阈值单位同读数 · 地址为十进制</span>',['测量项','寄存器','原码','当前读数','低告警','低预警','高预警','高告警','软件比较','模块标志','状态'],body,true);
 }

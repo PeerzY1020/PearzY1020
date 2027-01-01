@@ -3,10 +3,12 @@ import {createInterface} from 'node:readline'
 import {resolve} from 'node:path'
 import {existsSync,mkdirSync} from 'node:fs'
 export async function connect(){
- const exe=process.env.CODESYS_EXE||'E:/CODESYS/CODESYS/Common/CODESYS.exe'
+ const candidates=[process.env.CODESYS_EXE,'C:/Program Files/CODESYS 3.5.22.60/CODESYS/Common/CODESYS.exe','C:/Program Files/CODESYS/CODESYS/Common/CODESYS.exe'].filter(Boolean)
+ const exe=candidates.find(p=>existsSync(p))||process.env.CODESYS_EXE||''
  const profile=process.env.CODESYS_PROFILE||'CODESYS V3.5 SP22 Patch 6'
- if(!existsSync(exe))throw Error('找不到 CODESYS，请设置 CODESYS_EXE 和 CODESYS_PROFILE')
- const cli=resolve(existsSync('vendor/dist/cli.mjs')?'vendor/dist/cli.mjs':'../_work/plc08-mcp/dist/cli.js')
+ if(!exe||!existsSync(exe))throw Error('找不到 CODESYS，请设置 CODESYS_EXE 和 CODESYS_PROFILE')
+ const cli=resolve('vendor/dist/cli.mjs')
+ if(!existsSync(cli))throw Error('找不到内置 MCP 桥接文件 vendor/dist/cli.mjs')
  mkdirSync('runtime',{recursive:true})
  const cp=spawn(process.execPath,[cli,'--no-viewer','--no-shared','--codesys-path',exe,'--codesys-profile',profile,'--workspace',resolve('runtime')],{windowsHide:true,stdio:['pipe','pipe','inherit'],env:{...process.env,CODESYS_MCP_STATE_DIR:resolve('runtime/state')}})
  let id=0; const pending=new Map()

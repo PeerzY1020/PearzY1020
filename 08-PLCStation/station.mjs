@@ -36,7 +36,10 @@ const server=http.createServer(async(req,res)=>{
    if(req.url==='/state')return send(JSON.stringify({phase,offline,instance:process.env.STATION_INSTANCE,online:!!current(),data,records,events,stamp,runID}),'application/json')
    if(req.url==='/trace.csv')return send(fs.readFileSync('evidence/trace.csv'),'text/csv')
    if(req.url==='/archive.csv')return send(fs.readFileSync('evidence/records.csv'),'text/csv')
-   if(req.url==='/records.csv')return send(fs.readFileSync(hist),'text/csv')
+   if(req.url==='/records.csv'){
+    if(offline||!fs.existsSync(hist))return send('暂无在线运行记录','text/plain',404)
+    return send(fs.readFileSync(hist),'text/csv')
+   }
    const file={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}[req.url]
    if(file)return send(fs.readFileSync('web/'+file),file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html')
   }
@@ -113,7 +116,7 @@ async function main(){
     await call('codesys_sim_write',{values:{'PLC_PRG.Cmd':job.n}})
    }
    const seq=data?.CmdSeq
-   for(let i=0;i<(job?16:1);i++){
+   for(let i=0;i<(job?25:1);i++){
     const s=parse(await call('codesys_sim_read',{names}))
     if(!data)console.log('READY',s)
     record(s)
@@ -121,8 +124,11 @@ async function main(){
     await delay(20)
    }
    if(job){
-    if(!current()||seq===data.CmdSeq||data.LastCmd!==job.n)throw Error('未收到 PLC 命令回执')
-    job.ok(data.CmdStatus===1)
+    if(!current()||seq===data.CmdSeq||data.LastCmd!==job.n){
+     job.bad(Error('未收到 PLC 命令回执'))
+    }else{
+     job.ok(data.CmdStatus===1)
+    }
    }
   }catch(e){job?.bad(e);throw e}finally{busy=false}
   await delay(35)

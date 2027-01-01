@@ -1,6 +1,8 @@
 # 基于 Zemax 的光模块耦合光路设计与公差分析
 
-模型见 [SMF1550.zmx](model/SMF1550.zmx)，POP 配置为 [标称](model/POP_nominal.CFG) 和 [菲涅耳](model/POP_fresnel.CFG) 两组。对同一批 10 万组装配误差样本，耦合损耗不超过 0.5 dB 的比例在 `base` 和 `target` 两套公差下分别为 74.40% 和 99.62%，见[仿真结果](data/mc_summary.csv)。
+模型见 [SMF1550.zmx](model/SMF1550.zmx)，POP 配置为 [标称](model/POP_nominal.CFG) 和 [菲涅耳](model/POP_fresnel.CFG) 两组。对同一批 10 万组装配误差样本，不含表面反射的**附加对准模态损耗**不超过 0.5 dB 的比例在 `base` 和 `target` 两套公差下分别为 74.40% 和 99.62%（未镀膜 N-BK7 双透镜 4 个空气-玻璃界面的固有菲涅尔反射损耗另计约 0.72 dB，工程需镀 AR 增透膜），见[仿真结果](data/mc_summary.csv)。
+
+![SMF-1550 光路与蒙特卡洛公差总览](figures/preview.png)
 
 ![OpticStudio 1550 nm 双透镜光路](figures/00_Zemax.png)
 

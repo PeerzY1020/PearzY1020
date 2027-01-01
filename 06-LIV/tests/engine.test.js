@@ -109,3 +109,47 @@ test('a JSON array cannot silently select a different scan scenario',()=>{
     assert.throws(()=>new engine.Scan({...engine.defaults,mode:['dark']}),/未知模拟场景/);
   }
 });
+
+
+test('合法粗步长 4 mA 与 5 mA 在低温 0°C 下仍可准确提取正常器件阈值',()=>{
+  for(const engine of [L,require('../web/engine')]){
+    for(const step of [4,5]){
+      const f=new engine.Scan({...engine.defaults,start:0,end:80,step,temps:[0],seed:2026}).run().groups[0].fit;
+      assert.deepEqual(f.flags,[]);
+      assert.ok(Math.abs(f.threshold-engine.nominal(0).threshold)<.25);
+      assert.ok(Math.abs(f.slope-engine.nominal(0).slope)<.01);
+    }
+  }
+});
+
+test('根目录与 web 版引擎保持一致',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const rootSrc=fs.readFileSync(path.join(__dirname,'..','engine.js'),'utf8').replace(/\r\n/g,'\n').trim();
+  const webSrc=fs.readFileSync(path.join(__dirname,'..','web','engine.js'),'utf8').replace(/\r\n/g,'\n').trim();
+  assert.equal(rootSrc,webSrc);
+});
+
+
+test('CLI 拒绝顶层非对象、空对象及未知字段的 JSON 配置且不建目录或覆盖已有输出',()=>{
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'liv-cli-'));
+  try{
+    const outDir=path.join(dir,'out');
+    fs.mkdirSync(outDir);
+    const sentinel=path.join(outDir,'normal-raw.csv');
+    fs.writeFileSync(sentinel,'KEEP');
+    const freshOut=path.join(dir,'not-created');
+    for(const payload of ['[{"mode":"dark"}]','null','"dark"','123','{}','{"typo":true}']){
+      const cfg=path.join(dir,'bad.json');
+      fs.writeFileSync(cfg,payload);
+      const r1=cp.spawnSync(process.execPath,[path.join(__dirname,'..','cli.js'),outDir,cfg],{encoding:'utf8'});
+      assert.notEqual(r1.status,0);
+      assert.equal(fs.readFileSync(sentinel,'utf8'),'KEEP');
+      const r2=cp.spawnSync(process.execPath,[path.join(__dirname,'..','cli.js'),freshOut,cfg],{encoding:'utf8'});
+      assert.notEqual(r2.status,0);
+      assert.equal(fs.existsSync(freshOut),false);
+    }
+  }finally{
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+});

@@ -197,3 +197,36 @@ def test_cohort_matches_equal_numeric_settings(tmp_path):
     db.insert(run("DIFFERENT", "A", "SMF-1310", dict(DEFAULT, temp=26)))
     for row in (first, second):
         assert db.cohort(row)["ids"] == [1, 2]
+
+
+def test_spc_baseline_unstable_pauses_capability():
+    items = [
+        dict(
+            lot="A",
+            product="S",
+            plan=DEFAULT,
+            attempt=1,
+            status="PASS",
+            sn=f"B{i}",
+            id=i,
+            metrics=dict(power=4 + 0.03 * (-1) ** i),
+        )
+        for i in range(25)
+    ]
+    items[5]["metrics"]["power"] = 1.5
+    d = spc(items)
+    assert d["baseline_stable"] is False
+    assert d["stable"] is False
+    assert d["cp"] is None and d["cpk"] is None
+
+
+def test_encode_clamps_out_of_range_and_store_missing_id(tmp_path):
+    from station.physics import ddm, encode
+
+    raw = encode(200.0, -1.0, 200.0, 9.9, -0.5)
+    decoded = ddm(raw)
+    assert decoded["vcc"] == 0.0 and decoded["rx"] == 0.0
+    assert decoded["tx"] == pytest.approx(6.5535)
+    db = Store(tmp_path)
+    with pytest.raises(KeyError):
+        db.get(99999)

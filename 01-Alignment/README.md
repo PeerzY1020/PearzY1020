@@ -14,7 +14,7 @@ Windows 下安装 uv，双击 `启动联调.cmd` 打开回放。控制器只根�
 
 界面采用 PySide6、Matplotlib 和 SciPy。布局参考 [taste-skill](https://github.com/leonxlnx/taste-skill) 的 Worktop 方案。离线报告内嵌 Figtree 字体和 [OFL 许可](src/optical_alignment/OFL.txt)。
 
-首次联调前，先在 PowerShell 中运行 `./zemax/build.ps1` 和 `./labview/build.ps1`，编译 C# 接口和控制程序。OpticStudio 安装目录默认为 `E:\ZEMAX`，可用 `./zemax/build.ps1 -Root <安装目录>` 指定。
+首次联调前，先在 PowerShell 中运行 `./zemax/build.ps1` 和 `./labview/build.ps1`，编译 C# 接口和控制程序。可通过环境变量 `ZEMAX_ROOT` 或 `./zemax/build.ps1 -Root <安装目录>` 指定 OpticStudio 安装路径。
 
 ## 三软件联调
 
@@ -26,13 +26,13 @@ Windows 下安装 uv，双击 `启动联调.cmd` 打开回放。控制器只根�
 
 `FiberPeakStep.vi` 由 [Own LabVIEW Studio](https://github.com/wtq1123/own-labview-studio) 通过 MCP 自动生成并连线，生成时调整了节点位置。图结构保存在同名 JSON 文件中。运行工程不依赖 MCP。可查看[主控前面板与框图](labview/documentation/VI.html)和[寻峰计算框图](labview/FiberPeakStep.png)。
 
-[主控联调样例](outputs/pop/20261225_011717_782918/result.json) · [113 个位置的寻峰轨迹](outputs/pop/20261225_011717_782918/trace.csv)
+[桌面端 POP 联调样例](outputs/pop/20261225_011717_782918/result.json)（`panel: false`，含 625 点扫图） · [LabVIEW 主控联调样例](outputs/pop/20261224_185130_734272/result.json)（`panel: true`） · [113 个位置的寻峰轨迹](outputs/pop/20261225_011717_782918/trace.csv)
 
 ## 光学模型和输出
 
 两种模型均采用 1550 nm 波长，按 1 mW 入射功率换算，忽略偏振。所有结果均来自仿真，未接入硬件。
 
-- POP 使用自设计 N-BK7 双曲面非球面单透镜，前后表面半径分别为 +2.50326 mm 和 −2.50326 mm，圆锥系数均为 −2.251956425104。物距、中心厚度和名义像距分别为 5、2、5 mm，发射与接收束腰半径均为 5.2 µm。通过 ZOS-API 调用 OpticStudio 的物理光学传播和光纤耦合积分。128×128 网格的运行记录保存在 `outputs/pop`，包括处方 Asphere.zmx、配置 Asphere.CFG、逐点分析表头 headers.txt 和同轴辐照度 irradiance.csv。这份处方未经实物标定。8 个位置的 128、256、512 网格复核结果见 `outputs/pop_check/check.json`。
+- POP 使用自设计 N-BK7 双曲面非球面单透镜，前后表面半径分别为 +2.50326 mm 和 −2.50326 mm，圆锥系数均为 −2.251956425104。物距、中心厚度和名义像距分别为 5、2、5 mm，发射与接收束腰半径均为 5.2 µm。通过 ZOS-API 调用 OpticStudio 的物理光学传播和光纤耦合积分（未计界面菲涅尔反射，且采用平移不变场假设，不含发射端离轴像差）。128×128 网格的运行记录保存在 `outputs/pop`，包括处方 Asphere.zmx、配置 Asphere.CFG、逐点分析表头 headers.txt 和同轴辐照度 irradiance.csv。这份处方未经实物标定。8 个位置的 128、256、512 网格复核结果见 `outputs/pop_check/check.json`。
 - FICL 使用 5 mm 焦距的近轴透镜，物距、像距均为 10 mm，发射与接收数值孔径均为 0.095，采样网格为 64×64。结果保存在 `outputs/joint`。
 
 每次搜索包括初始测量 1 点、全域捕获 75 点、两轮逐轴精调 36 点和最终回位 1 点，共 113 个位置、339 次读数。搜索结束后才计算同轴参考效率。以 100% 耦合为参考，按 ideal_loss_db = −10 log₁₀(最终效率) ≤ 0.2 dB 判定。另存 loss_db = 10 log₁₀(同轴效率 / 最终效率) 供比较，部分离轴点略优于名义同轴点时该差值为负。早期记录按同轴参考判定，复核脚本保留了原口径。每次运行保留轨迹 trace.csv 和结果 result.json，启用扫图时另存 map.csv。
@@ -47,7 +47,7 @@ Windows 下安装 uv，双击 `启动联调.cmd` 打开回放。控制器只根�
 
 快速高斯仿真在每个轴初次移动时假设已贴紧该方向的传动面，反向移动时先消除回差，连续小步移动会保留尚未消除的间隙。该行为仅限快速模型。
 
-1000 组配对测试仅用于独立的 Python 高斯模型，涵盖全网格、分层螺旋加局部网格、带弱光捕获的爬山以及粗精两级四种算法。测试每 9 组轮换三档噪声与回差配置，发生随机掉光时原位最多重试两次，平台和测量耗时均为模拟值。
+1000 组配对测试仅用于独立的 Python 高斯模型（毫米级可分离高斯，非微米级单模光纤重叠模型），涵盖全网格（17×17×9 固定粗步距，主要作遍历开销参考，非同精度基线）、分层螺旋加局部网格、带弱光捕获的爬山以及粗精两级四种算法。测试每 9 组轮换三档噪声与回差配置，发生随机掉光时原位最多重试两次，平台和测量耗时均为模拟值。
 
 点击“算法仿真”可单独设置种子、噪声、机械回差、采样周期与爬山初始步长倍率。选择正常工况或六种故障预设，点击“运行四种算法”，再点表格中的算法查看功率与轨迹。平台超限时会截断指令并累计限位次数。连续 9 次掉光会触发中断，漂移过大也可能先耗尽采样预算。打开时自动预览，点击“运行四种算法”才会写入 outputs/simulation 下的独立目录。快速模型的行程与回差单位为 mm，光学联调位移单位为 µm。故障预设只作用于快速模型。
 

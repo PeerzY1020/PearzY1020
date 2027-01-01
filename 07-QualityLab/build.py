@@ -131,14 +131,17 @@ def analyze():
         for tag in ('loss','cure'):
             s=row[tag]
             print(k,tag,'mean,p95,SW,LB',*[round(s[u],6) for u in ['mu','p95','sw','lb']],s['reject'],s['index'],s['reasons'],len(s['flags']),s['flags'][:2])
-    print(doe['candidate'],doe['diagnostics'],[r['term'] for r in doe['terms'] if r['holm']<.05])
+    print(doe['candidate'],doe['diagnostics'],[r['term'] for r in doe['terms'] if r['holm'] is not None and r['holm']<.05])
     print({k:(v['pct'],v['ndc']) for k,v in msa.items()},doc['paired'],check)
     return doc
 
 def render():
     txt=(ROOT/'template.html').read_text(encoding='utf-8')
     for name,f in [('STYLE','style.css'),('DATA','data/summary.json'),('COPY','data/notes.json'),('APP','app.js'),('SECOM','input/external/secom_screen_summary.json')]:
-        txt=txt.replace('@@'+name+'@@',(ROOT/f).read_text(encoding='utf-8'))
+        raw=(ROOT/f).read_text(encoding='utf-8')
+        if name in ('DATA','COPY','SECOM'):
+            raw=raw.replace('</','<\\/')
+        txt=txt.replace('@@'+name+'@@',raw)
     (ROOT/'index.html').write_text(txt,encoding='utf-8')
 
 if __name__=='__main__':

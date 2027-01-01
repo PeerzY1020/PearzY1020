@@ -21,8 +21,9 @@ const DDMSim=(()=>{
      const n=limits[a+j*2]*256+limits[a+j*2+1];
      return !i&&n>=32768?n-65536:n;
    }));
+   const biasMult=cmis&&pages['01']?([1,2,4,1][(pages['01'][32]>>3)&3]):1;
    function put(i,lane,reading){
-     const n=Math.round(reading*[256,10000,500,10000,10000][i]);
+     const n=Math.round(reading*[256,10000,500/biasMult,10000,10000][i]);
      if(!Number.isFinite(n)||n<(i?0:-32768)||n>(i?65535:32767))throw RangeError('读数超出寄存器量程');
      const addr=sfp?96+2*i:cmis?[14,16,42,26,58][i]+2*lane:[22,26,42,50,34][i]+2*lane;
      const target=cmis&&i>=2?upper:lower;
@@ -50,9 +51,9 @@ const DDMSim=(()=>{
      if(typeof protocol!=='string'||!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
      this.protocol=protocol;this.encode=encoder(protocol,demos);this.reset();
    }
-   reset(){
+   reset(lane){
      this.time=-1;this.temp=40;this.seed=2026;this.history=[];this.events=[];
-     this.controls=defaults();this.lane=Math.min(3,channels[this.protocol]);this.step();
+     this.controls=defaults();this.lane=lane??Math.min(3,channels[this.protocol]);this.step();
    }
    jitter(){
      this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;

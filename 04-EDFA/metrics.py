@@ -128,7 +128,7 @@ def summarize(a, keys, drift=False):
 def sensitivity(p):
     out = []
     for t in [0.05, 0.1, 0.2, 0.3, 0.5]:
-        b = p[(p.dpin.abs() <= t) & ~p.suspect & ~p.suspect_2 & (p.days > 0)]
+        b = p[(p.dpin.abs() <= t) & ~p.suspect & ~p.suspect_2 & p.reason.ne("时间顺序异常")]
         c = (
             b.groupby("device")
             .agg(
@@ -146,8 +146,17 @@ def sensitivity(p):
     return pd.concat(out).round(6)
 
 
+def _safe_csv_cell(v):
+    if isinstance(v, str) and v and v[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
+
 def emit(df, path):
-    df.to_csv(path, index=False, encoding="utf-8-sig", float_format="%.10g")
+    out = df.copy()
+    for col in out.select_dtypes(include=["object", "string"]).columns:
+        out[col] = out[col].map(_safe_csv_cell)
+    out.to_csv(path, index=False, encoding="utf-8-sig", float_format="%.10g")
 
 
 def report(s, out):
@@ -270,6 +279,7 @@ def report(s, out):
         .reset_index()
         .rename(
             columns={
+                "attenuation": "delta_attenuation",
                 "pin": "delta_pin",
                 "error": "delta_error",
                 "spectral_error": "delta_spectrum",

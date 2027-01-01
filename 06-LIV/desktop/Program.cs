@@ -51,6 +51,10 @@ internal sealed class Lab:Form {
         Controls.Add(view);Controls.Add(status);
         Shown+=Initialize;
     }
+    protected override void Dispose(bool disposing){
+        if(disposing && Icon!=null) Icon.Dispose();
+        base.Dispose(disposing);
+    }
     void Failed(Exception e){
         Environment.ExitCode=1;
         if(verify){Directory.CreateDirectory(evidence);File.WriteAllText(Path.Combine(evidence,"failure.txt"),e.ToString());Close();}
@@ -82,7 +86,11 @@ internal sealed class Lab:Form {
             core.Settings.AreBrowserAcceleratorKeysEnabled=false;
             core.NewWindowRequested+=(s,e)=>e.Handled=true;
             core.PermissionRequested+=(s,e)=>e.State=CoreWebView2PermissionState.Deny;
-            bool first=true;core.NavigationStarting+=(s,e)=>{if(!first&&!e.Uri.StartsWith("blob:"))e.Cancel=true;first=false;};
+            bool first=true;core.NavigationStarting+=(s,e)=>{
+                bool ok=(first && e.Uri.StartsWith("data:text/html",StringComparison.OrdinalIgnoreCase)) || (!first && e.Uri.StartsWith("blob:",StringComparison.OrdinalIgnoreCase));
+                if(!ok)e.Cancel=true;
+                first=false;
+            };
             core.DownloadStarting+=Save;
             core.NavigationCompleted+=async(s,e)=>{
                 try{

@@ -97,8 +97,22 @@ def run(store, rid, plan, sn, scenario, stop=None, emit=lambda k, v: None, speed
         reason = f"{phase} · {e}"
     except Exception as e:
         reason = f"{phase} · 软件异常 {type(e).__name__} {e}"
-    sequence.finish(status)
-    store.finish(rid, status, reason, bench.trace)
+    try:
+        sequence.finish(status)
+    except Exception as e:
+        status = "ERROR"
+        reason = f"{reason} / 状态机收尾异常 {e}".strip(" /")
+    try:
+        store.finish(rid, status, reason, bench.trace)
+    except Exception as e:
+        try:
+            store.write(
+                "UPDATE runs SET finished=datetime('now','localtime'),status=?,reason=? WHERE id=? AND status='RUNNING'",
+                ("ERROR", f"写回终态失败 {e}", rid),
+            )
+        except Exception:
+            pass
+        raise
     log(f"{STATUS[status]}   {reason}")
     emit("done", (status, reason))
     return status, reason

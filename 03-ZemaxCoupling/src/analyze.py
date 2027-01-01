@@ -4,22 +4,30 @@ from pathlib import Path
 from scipy.optimize import brentq
 root=Path(__file__).resolve().parents[1]
 data=root/'data'
-pop={r['case']:r for r in csv.DictReader((data/'zemax_pop.csv').open(encoding='utf-8-sig'))}
+with (data/'zemax_pop.csv').open(encoding='utf-8-sig') as _f:
+    pop={r['case']:r for r in csv.DictReader(_f)}
 F=4000.
 n0=float(pop['nominal']['index'])
 R=F*(n0-1)
 D0=2*F-2400/n0
-T0=float(pop['fresnel']['total'])
+T0=float(pop['fresnel']['system'])
 keys='rx_um ry_um sx_um sy_um z_um gx_deg gy_deg gap_um'.split()
 def export(name,cols,rows):
     with (data/(name+'.csv')).open('w',newline='',encoding='utf-8-sig') as f:
         w=csv.writer(f);w.writerow(cols.split()); w.writerows(rows)
+def _as_float(v):
+    arr=np.asarray(v,dtype=float)
+    return float(arr) if arr.ndim==0 else arr
+
 def eta(rx_um=0,ry_um=0,sx_um=0,sy_um=0,z_um=0,gx_deg=0,gy_deg=0,gap_um=0,
         nm=1550,n=n0,wi=5.2,wf=5.2,details=False,fixed=False):
+    rx_um,ry_um,sx_um,sy_um,z_um,gx_deg,gy_deg,gap_um,nm,n,wi,wf = (
+        _as_float(v) for v in (rx_um,ry_um,sx_um,sy_um,z_um,gx_deg,gy_deg,gap_um,nm,n,wi,wf)
+    )
     vals=(rx_um,ry_um,sx_um,sy_um,z_um,gx_deg,gy_deg,gap_um,nm,n,wi,wf)
     if not all(np.isfinite(v).all() for v in vals):
         raise ValueError('Optical inputs must be finite')
-    if nm<=0 or n<=1 or wi<=0 or wf<=0:
+    if (np.asarray(nm)<=0).any() or (np.asarray(n)<=1).any() or (np.asarray(wi)<=0).any() or (np.asarray(wf)<=0).any():
         raise ValueError('Wavelength and mode radii must be positive, refractive index must exceed 1')
     # Ray coordinate (height, n*angle). P(f+z) L P(gap+2t/n) L P(f).
     k=2*np.pi/(nm*.001)
@@ -106,7 +114,8 @@ def go():
     export('wavelength','nm MFD_um index focus_shift_um waist_um fixed_radius_um POP_radius_um eta_model eta_POP',sorted(wavelengths))
     wave_cases,spectrum=spectrum_design()
     export('spectrum_design','case nm index MFD_um policy image_shift_um focus_shift_um eta_model eta_POP delta_pp',spectrum)
-    corr_rows=correlated_tolerance(*wave_cases[2][1:4],5.2,False)
+    _,c_nm,c_idx,c_wi=wave_cases[2][:4]
+    corr_rows=correlated_tolerance(c_nm,c_idx,c_wi,c_wi,False)
     export('correlated_mc','rho N seed mean_dB P50 P90 P95 P99 P_le_02 P_le_05 CI95_lo CI95_hi',corr_rows)
     print(sorted(check,key=lambda l:-abs(l[3]))[:6])
     limits=[]; curves=[]

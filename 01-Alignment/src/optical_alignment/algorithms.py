@@ -41,7 +41,7 @@ class SearchContext:
                 self.trajectory.append((*self.stage.position, power))
                 if power > self.best_power:
                     self.best_power = power
-                    self.best_position = self.stage.position
+                    self.best_position = self.stage.commanded_position
                 return power
             self.invalid_measurements += 1
             self.consecutive_invalid += 1
@@ -122,7 +122,7 @@ def _hill_climb(ctx: SearchContext) -> None:
     min_step = [0.018, 0.018, 0.025]
     directions = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
     rounds_without_gain = 0
-    while not ctx.fault and max(step) > max(min_step) and ctx.samples < config.max_measurements-1:
+    while not ctx.fault and any(s > m for s, m in zip(step, min_step)) and ctx.samples < config.max_measurements-1:
         improved = False
         for direction in directions:
             candidate = tuple(current[i] + direction[i] * step[i] for i in range(3))

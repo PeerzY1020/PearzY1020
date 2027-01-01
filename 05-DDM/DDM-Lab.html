@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sjx8EiMt+o6YC3RXYRF3sCIBiYAq5MeHG7lF5o8eO48=' 'sha256-Pw4kvefMQDijYr/aFXJl54rQGyCo6Jp3qmro+V7Gilw=' 'sha256-t0H0SHGieefPLZQ9LkLQGRMzOyjhjBKl+FC+UnHRnw8=' 'sha256-q0k8Z2o4aYt8P/4Iol6n7KXrm0b4YNPWmU2x7dFATLE=' 'sha256-zWFPs8RnTFFP8ox5Mvh1n8Cg7R6FLx+D9+8pmSoHq3c=' 'sha256-CdqnLZwtho2vC8HlJoWZZnS7z/Cxfd4MGbMSL00w2T8='; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M3Dm4v/R8dyrC2H3Bw03irr9lzkKqAS3WABQg1b600Y=' 'sha256-Pw4kvefMQDijYr/aFXJl54rQGyCo6Jp3qmro+V7Gilw=' 'sha256-7RlLni1KXyan/6kZuaFpX0KRUgsE5uwX3bAhf4fqEUI=' 'sha256-3mSlC2KuIm+x41hU9yoJWwECaKH0DcmP8RUKV5qnw9Q=' 'sha256-KuS7jqM300s5wu8T9rr1tSfnhlL05/abGAoe0+yIivg=' 'sha256-CdqnLZwtho2vC8HlJoWZZnS7z/Cxfd4MGbMSL00w2T8='; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>光模块数字诊断 · DDM Lab</title>
 <style>*{box-sizing:border-box}
 :root{
@@ -539,7 +539,7 @@ const DDM = (() => {
       checksum('00',128,222);checksum('01',130,255);checksum('02',128,255);
       const rev=byte('lower',1),state=(byte('lower',3)>>1)&7,flat=byte('lower',2)&128;
       meta.revision=rev==null?'未知':(rev>>4)+'.'+(rev&15);
-      if((rev>>4)!==5||(rev&15)>3) warn('CMIS '+meta.revision+' 超出 5.0–5.3 预期范围');
+      if(rev!=null&&((rev>>4)!==5||(rev&15)>3)) warn('CMIS '+meta.revision+' 超出 5.0–5.3 预期范围');
       if(state!==3)warn('模块状态非 ModuleReady，读数需复核');
       if(flat)warn('平坦内存不提供分页诊断');
       const cap=byte('01',160),mult=cap==null?null:[1,2,4,null][(cap>>3)&3];
@@ -614,8 +614,9 @@ const DDMSim=(()=>{
      const n=limits[a+j*2]*256+limits[a+j*2+1];
      return !i&&n>=32768?n-65536:n;
    }));
+   const biasMult=cmis&&pages['01']?([1,2,4,1][(pages['01'][32]>>3)&3]):1;
    function put(i,lane,reading){
-     const n=Math.round(reading*[256,10000,500,10000,10000][i]);
+     const n=Math.round(reading*[256,10000,500/biasMult,10000,10000][i]);
      if(!Number.isFinite(n)||n<(i?0:-32768)||n>(i?65535:32767))throw RangeError('读数超出寄存器量程');
      const addr=sfp?96+2*i:cmis?[14,16,42,26,58][i]+2*lane:[22,26,42,50,34][i]+2*lane;
      const target=cmis&&i>=2?upper:lower;
@@ -643,9 +644,9 @@ const DDMSim=(()=>{
      if(typeof protocol!=='string'||!Object.hasOwn(templates,protocol))throw Error('不支持该仿真协议');
      this.protocol=protocol;this.encode=encoder(protocol,demos);this.reset();
    }
-   reset(){
+   reset(lane){
      this.time=-1;this.temp=40;this.seed=2026;this.history=[];this.events=[];
-     this.controls=defaults();this.lane=Math.min(3,channels[this.protocol]);this.step();
+     this.controls=defaults();this.lane=lane??Math.min(3,channels[this.protocol]);this.step();
    }
    jitter(){
      this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;
@@ -749,13 +750,16 @@ function analysisPanel(){
   const v=cv(r.value),th=(r.thresholds||[]).map(cv),[hi,lo,hw,lw]=th;
   const name=r.key==='bias'?'偏置电流':r.key.toUpperCase()+' 光功率';
   const label='<span>'+name+' <b>'+fmt(r,r.value,true)+'</b></span>';
-  if(th.length!==4||!th.every(Number.isFinite)||hi<=lo||v==null)
+  if(th.length!==4||!Number.isFinite(hi)||!Number.isFinite(hw)||!Number.isFinite(lw)||(lo!==-Infinity&&!Number.isFinite(lo))||hi<=lo||v==null)
    return '<div class="rail">'+label+'<div class="muted">'+escapeHTML(r.reason||'缺少有效阈值')+'</div>'+badge(r.status)+'</div>';
-  const min=Math.min(lo,Number.isFinite(v)?v:lo),max=Math.max(hi,v);
-  const pos=n=>n===-Infinity?0:7+86*(n-min)/(max-min);
+  const finiteVals=[hi,hw,lw,lo,v].filter(Number.isFinite);
+  const floor=Math.min(...finiteVals)-10;
+  const loPlot=Number.isFinite(lo)?lo:floor;
+  const min=Math.min(loPlot,Number.isFinite(v)?v:loPlot),max=Math.max(hi,Number.isFinite(v)?v:hi);
+  const pos=n=>n===-Infinity?0:7+86*(n-min)/(max-min||1);
   const mark=(x,t)=>'<i class="'+t+'" style="left:'+pos(x)+'%"></i>';
-  return '<div class="rail">'+label+'<div class="track"><div class="band" style="left:'+pos(lw)+'%;width:'+(pos(hw)-pos(lw))+'%"></div>'+mark(lw,'caution')+mark(hw,'caution')+mark(lo,'edge')+mark(hi,'edge')+mark(v,'pin '+type(r.status))+
-    '<small style="left:'+pos(lo)+'%">'+fmt(r,r.thresholds[1])+'</small><small style="left:'+pos(hi)+'%">'+fmt(r,r.thresholds[0])+'</small></div>'+badge(r.status)+'</div>';
+  return '<div class="rail">'+label+'<div class="track"><div class="band" style="left:'+pos(lw)+'%;width:'+(pos(hw)-pos(lw))+'%"></div>'+mark(lw,'caution')+mark(hw,'caution')+mark(loPlot,'edge')+mark(hi,'edge')+mark(v,'pin '+type(r.status))+
+    '<small style="left:'+pos(loPlot)+'%">'+fmt(r,r.thresholds[1])+'</small><small style="left:'+pos(hi)+'%">'+fmt(r,r.thresholds[0])+'</small></div>'+badge(r.status)+'</div>';
  }).join('');
  return '<section class="analysis"><div class="head"><h2>'+ch(focusLane)+' · 读数与阈值</h2><div class="legend"><span><i class="point"></i>当前读数</span><span><i class="orange"></i>预警线</span><span><i class="red"></i>告警线</span></div></div>'+rails+'</section>';
 }
@@ -812,7 +816,7 @@ function home(){
  const list=data.lanes.map(l=>{
    const tr=['bias','tx','rx'].map(k=>row(k,l));
    const worst=severity(l);
-   return '<tr data-lane="'+l+'" class="'+(l===focusLane?'selected ':'')+(type(worst.status)==='bad'?'fault':'')+'"><td><strong>'+ch(l)+'</strong></td>'+tr.map(r=>'<td class="'+(type(r.status)==='bad'?'danger':'')+'" title="'+(r.reason||r.label+' · '+r.address)+'">'+fmt(r)+'</td>').join('')+'<td>'+badge(worst.status)+'</td></tr>';
+   return '<tr data-lane="'+l+'" class="'+(l===focusLane?'selected ':'')+(type(worst.status)==='bad'?'fault':'')+'"><td><strong>'+ch(l)+'</strong></td>'+tr.map(r=>'<td class="'+(type(r.status)==='bad'?'danger':'')+'" title="'+escapeHTML(r.reason||r.label+' · '+r.address)+'">'+fmt(r)+'</td>').join('')+'<td>'+badge(worst.status)+'</td></tr>';
  }).join('');
  const t=table('<h2>逐通道读数</h2><span class="muted">'+data.lanes.length+' 个媒体通道</span>',['通道','偏置 (mA)','Tx ('+unit+')','Rx ('+unit+')','状态'],list);
  return '<div class="grid">'+chart()+t+'</div>'+analysisPanel();
@@ -822,8 +826,8 @@ function details(){
   const raw=r.raw==null?'—':'0x'+r.raw.toString(16).toUpperCase().padStart(4,'0');
   const flagAddr=r.flagPairs?.map(([k,a,b])=>k+' ['+a+'].'+b).join(' / ')||'';
   const validFlags=r.flagPairs?.every(([k,a])=>data.pages[k]?.split(' ')[a-(k==='lower'||k==='A2'?0:128)]!=null);
-  return '<tr><td>'+(r.lane?ch(r.lane)+' · ':'')+r.label+'</td><td>'+r.address+'</td><td>'+raw+'</td><td><strong>'+fmt(r,r.value,true)+'</strong></td>'+
-   [1,3,2,0].map(i=>'<td title="'+r.thresholdAddress+'">'+(r.thresholds?fmt(r,r.thresholds[i]):'—')+'</td>').join('')+'<td>'+ (r.reason||r.comparison||'无判据')+'</td><td title="'+flagAddr+'">'+(r.flags.join(' / ')||(!r.flagPairs||!validFlags||r.reason?'—':'未置位'))+'</td><td>'+badge(r.status)+'</td></tr>';
+  return '<tr><td>'+(r.lane?ch(r.lane)+' · ':'')+escapeHTML(r.label)+'</td><td>'+escapeHTML(r.address)+'</td><td>'+raw+'</td><td><strong>'+fmt(r,r.value,true)+'</strong></td>'+
+   [1,3,2,0].map(i=>'<td title="'+escapeHTML(r.thresholdAddress)+'">'+(r.thresholds?fmt(r,r.thresholds[i]):'—')+'</td>').join('')+'<td>'+escapeHTML(r.reason||r.comparison||'无判据')+'</td><td title="'+escapeHTML(flagAddr)+'">'+(r.flags.join(' / ')||(!r.flagPairs||!validFlags||r.reason?'—':'未置位'))+'</td><td>'+badge(r.status)+'</td></tr>';
  }).join('');
  return table('<h2>阈值与模块标志</h2><span class="muted">阈值单位同读数 · 地址为十进制</span>',['测量项','寄存器','原码','当前读数','低告警','低预警','高预警','高告警','软件比较','模块标志','状态'],body,true);
 }
@@ -926,6 +930,7 @@ $('sample').onchange();
    const db=r.unit==='mW'&&unit==='dBm';
    const cv=x=>db?DDM.toDbm(x):x;
    const pts=sim.history.slice(-61).map(f=>({t:f.time,v:cv(f.points[k+l].value)}));
+   if(!r.thresholds||r.thresholds.length<4){$('trace').innerHTML='<div class="muted">缺少有效阈值</div>';return;}
    const [ha,la,hw,lw]=r.thresholds.map(cv);
    const vals=pts.map(p=>p.v).filter(Number.isFinite);
    const bottom=Math.min(la,...vals),top=Math.max(ha,...vals),span=top-bottom||1;
@@ -1005,7 +1010,7 @@ $('sample').onchange();
  $('step').onclick=()=>{stop();tick()};
  $('rate').onchange=()=>{if(timer)start()};
  $('demo').onclick=()=>{
-   const target=sim.lane;sim.reset();sim.lane=target;sim.history[0].lane=target;
+   const target=sim.lane;sim.reset(target);
    closeSide();automatic=true;$('metric').value='rx';sync();start();
  };
  for(const btn of document.querySelectorAll('[data-fault]'))btn.onclick=()=>{

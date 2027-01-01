@@ -49,9 +49,18 @@ def files(path):
         for p in paths:
             yield p.relative_to(path).as_posix(), p.read_bytes(), p.as_posix()
     elif path.suffix.lower() == ".zip":
+        max_member = 64 * 1024 * 1024
+        max_total = 1024 * 1024 * 1024
+        total_read = 0
         with zipfile.ZipFile(path) as z:
             for n in sorted(z.namelist()):
                 if accept(n):
+                    info = z.getinfo(n)
+                    if info.file_size > max_member:
+                        raise ValueError(f"压缩包内文件过大: {n}")
+                    total_read += info.file_size
+                    if total_read > max_total:
+                        raise ValueError("压缩包解压总大小超限")
                     yield (
                         (
                             n.split("/", 1)[1]

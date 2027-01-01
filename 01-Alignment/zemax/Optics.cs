@@ -9,7 +9,11 @@ using ZOSAPI.Editors.MFE;
 class Optics {
  static int Main(string[] args) {
    CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
-   string root=Environment.GetEnvironmentVariable("ZEMAX_ROOT")??@"E:\ZEMAX";
+   string root=Environment.GetEnvironmentVariable("ZEMAX_ROOT");
+   if(string.IsNullOrWhiteSpace(root)){
+     string pf=@"C:\Program Files\Ansys Zemax OpticStudio 2024 R1";
+     root=Directory.Exists(pf)?pf:@"C:\Program Files\Zemax OpticStudio";
+   }
    AppDomain.CurrentDomain.AssemblyResolve += (s,e) => {
      string p=Path.Combine(root,new AssemblyName(e.Name).Name+".dll");
      return File.Exists(p)?Assembly.LoadFrom(p):null;

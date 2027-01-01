@@ -215,3 +215,110 @@ def test_rejected_step_cannot_skip_connection():
 def test_nonfinite_measurements_cannot_pass(reading):
     with pytest.raises(ValueError):
         judge(reading, {"min": None, "max": 1, "unit": "dBm"})
+
+
+def test_empty_stats_returns_zeros(db):
+    assert db.stats() == dict(
+        total=0,
+        passed=0,
+        valid=0,
+        failed=0,
+        errors=0,
+        incomplete=0,
+        first_pass=0,
+        first_valid=0,
+    )
+
+
+def test_excel_formula_injection_escaped(tmp_path, db, p):
+    rid = db.start(p, "SN-INJ", "LOT-01", "Station-01", "normal")
+    db.finish(rid, "ERROR", '=HYPERLINK("http://evil")', [("OPM", "MEAS?", "-100,Error")])
+    path = tmp_path / "safe.xlsx"
+    export(db, path)
+    w = load_workbook(path)
+    try:
+        assert w["测试记录"]["L2"].value.startswith("'")
+        assert w["SCPI"]["D2"].value.startswith("'")
+    finally:
+        w.close()
+
+
+def test_corrupt_xlsx_plan_raises_value_error(tmp_path):
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    wb.active.title = "wrong"
+    bad = tmp_path / "bad.xlsx"
+    wb.save(bad)
+    with pytest.raises(ValueError):
+        load_plan(bad)
+
+
+def test_store_finish_failure_releases_running_lock(db, p, monkeypatch):
+    rid = db.start(p, "SN-LOCK", "LOT-01", "Station-01", "normal")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(db, "finish", boom)
+    with pytest.raises(RuntimeError, match="disk full"):
+        run(db, rid, p, "SN-LOCK", "normal", speed=0)
+    assert db.last("SN-LOCK")["status"] == "ERROR"
+
+
+def test_voa_reset_failure_alone_marks_error(db, p, monkeypatch):
+    from ate.bench import Bench, Equipment
+
+    orig_write = Bench.write
+    orig_sweep = Bench.sweep
+    in_sweep = {"on": False}
+
+    def wrapped_sweep(self, record):
+        in_sweep["on"] = True
+        try:
+            return orig_sweep(self, record)
+        finally:
+            in_sweep["on"] = False
+
+    def fail_reset(self, name, command):
+        if in_sweep["on"] and name == "VOA" and command == f"SOUR:ATT {self.att}":
+            raise Equipment("VOA 复位通信失败")
+        return orig_write(self, name, command)
+
+    monkeypatch.setattr(Bench, "sweep", wrapped_sweep)
+    monkeypatch.setattr(Bench, "write", fail_reset)
+    status, reason, _ = execute(db, p, "normal", sn="SN-RST-ERR")
+    assert status == "ERROR" and "VOA 复位通信失败" in reason
+
+
+def test_voa_reset_failure_preserves_primary_scan_error(db, p, monkeypatch):
+    from ate.bench import Bench, Equipment
+
+    orig_write = Bench.write
+    orig_read = Bench.read
+    orig_sweep = Bench.sweep
+    in_sweep = {"on": False}
+
+    def wrapped_sweep(self, record):
+        in_sweep["on"] = True
+        try:
+            return orig_sweep(self, record)
+        finally:
+            in_sweep["on"] = False
+
+    def fail_scan_ber(self, name, ch, unit, value=None):
+        if in_sweep["on"] and name == "BERT":
+            raise Equipment("BERT 主扫描断连")
+        return orig_read(self, name, ch, unit, value)
+
+    def fail_reset(self, name, command):
+        if in_sweep["on"] and name == "VOA" and command == f"SOUR:ATT {self.att}":
+            raise Equipment("VOA 复位通信失败")
+        return orig_write(self, name, command)
+
+    monkeypatch.setattr(Bench, "sweep", wrapped_sweep)
+    monkeypatch.setattr(Bench, "read", fail_scan_ber)
+    monkeypatch.setattr(Bench, "write", fail_reset)
+    status, reason, detail = execute(db, p, "normal", sn="SN-BOTH-ERR")
+    assert status == "ERROR" and "BERT 主扫描断连" in reason
+    assert any("VOA 衰减复位失败" in r["message"] for r in detail["logs"])

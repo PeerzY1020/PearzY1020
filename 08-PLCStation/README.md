@@ -52,7 +52,7 @@ Modbus FC03 地址 0–49 保留旧映射，其中 DINT 仅读取低 16 位。�
 | [桌面版](evidence/desktop/desktop-records.csv) | 10 | 3 | 2 | 5 |
 | [Modbus 集成](evidence/records.csv) | 13 | 3 | 2 | 8 |
 
-Modbus 测试另含 E106–E108 三个故障场景。正常件用时 188 个扫描周期，按每周期 50 ms 计算为 9.40 秒，不含暂停。以上为软件仿真，未接入现场 PLC、光模块或仪表，未验证安全回路、机械重复性和实际节拍。
+Modbus 测试另含 E106–E108 三个故障场景。正常件用时 188 个扫描周期，按每周期 50 ms 计算为 9.40 秒，不含暂停。`evidence/acceptance.txt` 已更新为包含 0–67 共 68 个寄存器（含 50–67 的 9 个 32 位 DINT 计数器）的 CODESYS 实测验收存档。以上为软件仿真，未接入现场 PLC、急停/安全光栅回路、光模块或仪表，未验证机械重复性和实际节拍。
 
 ## 文件与复现入口
 
@@ -69,4 +69,4 @@ Modbus 测试另含 E106–E108 三个故障场景。正常件用时 188 个扫�
 | 桌面版验收 | [Modbus 检查](evidence/desktop/acceptance.txt) · [仿真运行记录](evidence/desktop/desktop-records.csv) · [前端操作](evidence/desktop/hmi.txt) · [验收回放](evidence/replay.png) |
 | 画面 | [自动测试](evidence/active.png) · [超时报警](evidence/alarm.png) · [复位后](evidence/recovery.png) |
 | MCP 来源与许可 | [版本、提交号和来源](vendor/ORIGIN.txt) · [许可证](vendor/LICENSE) |
-| CODESYS 路径变量 | `CODESYS_EXE` 默认 `E:\CODESYS\CODESYS\Common\CODESYS.exe`，`CODESYS_PROFILE` 默认 `CODESYS V3.5 SP22 Patch 6` |
+| CODESYS 路径变量 | 优先自动探测 `Program Files` 下的标准 CODESYS 安装目录，或通过环境变量 `CODESYS_EXE`、`CODESYS_PROFILE`（默认 `CODESYS V3.5 SP22 Patch 6`）指定 |

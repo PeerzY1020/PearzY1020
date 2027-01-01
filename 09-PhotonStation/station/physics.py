@@ -74,11 +74,12 @@ def fit(rows):
         [0, 0.0003, 0.15, 13],
         bounds=([-0.1, -0.01, 0, 3], [0.2, 0.02, 1, x[-1] - 4]),
     )
-    _, _, slope, threshold = result.x
+    _, base_m, slope, threshold = result.x
+    total_slope = float(base_m + slope)
     rms = float(np.sqrt(np.mean(result.fun**2)))
-    if not result.success or slope < 0.02 or rms > 0.025 or result.active_mask[-1]:
+    if not result.success or total_slope < 0.02 or rms > 0.025 or result.active_mask[-1]:
         raise ValueError("L-I-V 拐点不可靠")
-    return dict(ith=float(threshold), slope=float(slope), rms=rms)
+    return dict(ith=float(threshold), slope=total_slope, rms=rms)
 
 
 def ddm(raw):
@@ -100,10 +101,9 @@ def ddm(raw):
 
 
 def encode(temp, vcc, bias, tx, rx):
-    return struct.pack(
-        ">hHHHH",
-        *(
-            round(v * s)
-            for v, s in zip((temp, vcc, bias, tx, rx), (256, 10000, 500, 10000, 10000))
-        ),
-    )
+    scaled = [round(v * s) for v, s in zip((temp, vcc, bias, tx, rx), (256, 10000, 500, 10000, 10000))]
+    clamped = [
+        max(-32768, min(32767, scaled[0])),
+        *(max(0, min(65535, x)) for x in scaled[1:]),
+    ]
+    return struct.pack(">hHHHH", *clamped)

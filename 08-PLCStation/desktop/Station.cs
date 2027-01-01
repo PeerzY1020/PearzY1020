@@ -39,10 +39,12 @@ static class Boot {
                 Dir=Path.Combine(Root,"app-BUILDSTAMP");
                 if(!File.Exists(Path.Combine(Dir,"ready"))){
                     Directory.CreateDirectory(Dir);
+                    var rootFull=Path.GetFullPath(Dir+Path.DirectorySeparatorChar);
                     using(var z=new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("package"),ZipArchiveMode.Read)){
                         foreach(var e in z.Entries){
                             if(e.Name=="")continue;
-                            var file=Path.Combine(Dir,e.FullName);
+                            var file=Path.GetFullPath(Path.Combine(Dir,e.FullName));
+                            if(!file.StartsWith(rootFull,StringComparison.OrdinalIgnoreCase))throw new IOException("非法压缩包路径: "+e.FullName);
                             Directory.CreateDirectory(Path.GetDirectoryName(file));
                             e.ExtractToFile(file,true);
                         }
@@ -82,8 +84,13 @@ class Station : Form {
     bool closing,done,owned;
     Label hint=new Label();
     public Station(string[] args){
-        var plc=Environment.GetEnvironmentVariable("CODESYS_EXE")??@"E:\CODESYS\CODESYS\Common\CODESYS.exe";
-        offline=Array.IndexOf(args,"--replay")>=0||!File.Exists(plc);
+        var plc=Environment.GetEnvironmentVariable("CODESYS_EXE");
+        if(string.IsNullOrEmpty(plc)){
+            foreach(var cand in new[]{@"C:\Program Files\CODESYS 3.5.22.60\CODESYS\Common\CODESYS.exe",@"C:\Program Files\CODESYS\CODESYS\Common\CODESYS.exe"}){
+                if(File.Exists(cand)){plc=cand;break;}
+            }
+        }
+        offline=Array.IndexOf(args,"--replay")>=0||string.IsNullOrEmpty(plc)||!File.Exists(plc);
         verify=Array.IndexOf(args,"--verify")>=0;
         Text="光模块测试工站"+(offline?"  ·  离线回放":"");
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);

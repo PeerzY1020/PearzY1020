@@ -50,7 +50,10 @@ def main():
 
         def start():
             win.go.click()
-            win.job.finished.connect(lambda: QTimer.singleShot(200, done))
+            if win.job is None or not win.job.isRunning():
+                QTimer.singleShot(200, done)
+            else:
+                win.job.finished.connect(lambda: QTimer.singleShot(200, done))
 
         QTimer.singleShot(200, start)
         QTimer.singleShot(40000, lambda: app.exit(4))

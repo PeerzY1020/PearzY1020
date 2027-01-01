@@ -127,3 +127,17 @@ test('all SFP truncation points retain only fully present words',()=>{
    if(n<362)a.notEqual(d.summary.status,'正常');
  }
 });
+
+test('CMIS Page 01h checksum skips bytes 128-129',()=>{
+  const sample=cmis();
+  const b=Buffer.from(fromHex(sample.pages['01']));
+  b[0]=0x12;b[1]=0x34;
+  sum(b,2,127);
+  sample.pages['01']=pack(b);
+  const ok=decode(sample);
+  a.ok(!ok.issues.some(w=>w.includes('校验和不符')));
+  b[127]=(b[127]+1)&255;
+  sample.pages['01']=pack(b);
+  const bad=decode(sample);
+  a.ok(bad.issues.some(w=>w.includes('01 [255] 校验和不符')));
+});

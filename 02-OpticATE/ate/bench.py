@@ -152,6 +152,7 @@ class Bench(ExitStack):
     def sweep(self, record):
         step = self.p["step_db"]
         last = None
+        primary_error = False
         try:
             for i in range(math.floor(30 / step) + 1):
                 self.wait(0.095)
@@ -167,8 +168,16 @@ class Bench(ExitStack):
                     return last
                 last = rx
             raise Incomplete("扫描至量程末端仍未跨越 BER 门限")
+        except BaseException:
+            primary_error = True
+            raise
         finally:
-            self.write("VOA", f"SOUR:ATT {self.att}")
+            try:
+                self.write("VOA", f"SOUR:ATT {self.att}")
+            except Exception as exc:
+                self.log(f"VOA 衰减复位失败：{exc}")
+                if not primary_error:
+                    raise
 
 
 class Module:
@@ -177,26 +186,31 @@ class Module:
         self.voltage = round(v + rng.uniform(-0.012, 0.012), 4)
         self.temp = round(t + 3 + rng.uniform(-0.75, 0.75), 2)
         self.bias = round(24 + 0.18 * (self.temp - 28) + rng.uniform(-2, 2), 2)
+        is_sr = "SR" in str(p["model"]).upper()
+        base_tx = -3.0 if is_sr else -2.8
+        base_knee = -12.8 if is_sr else -16.7
         self.tx = round(
-            -2.8
+            base_tx
             + rng.uniform(-0.7, 0.7)
             + 1.5 * (self.voltage - 3.3)
             - 0.018 * (self.temp - 28),
             3,
         )
         lower = p["limits"]["tx"]["min"]
+        if fault in ("low", "edge") and lower is None:
+            raise ValueError("tx 下限缺失，无法构造 low/edge 故障场景")
         if fault == "low":
             self.tx = round(lower - 1.2, 4)
         if fault == "edge":
             self.tx = lower
         self.knee = (
-            -16.7
+            base_knee
             + rng.uniform(-0.45, 0.45)
             + 0.034 * abs(self.temp - 28)
             + 2 * abs(self.voltage - 3.3)
         )
         if fault == "weak":
-            self.knee = -11.6
+            self.knee = -9.5 if is_sr else -11.6
 
     def rx(self, att):
         return round(self.tx - 1 - att, 4)

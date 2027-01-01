@@ -70,6 +70,28 @@ class ZemaxModelTests(unittest.TestCase):
         self.assertTrue(all(0 <= r[9] <= 1 for r in first))
         self.assertTrue(all(r[10] <= r[9] <= r[11] for r in first))
 
+    def test_vectorized_optical_domain_checks(self):
+        val = analyze.eta(nm=np.array([1310.0, 1550.0]), n=np.array([1.503, 1.500]), wi=np.array([4.6, 5.2]), wf=np.array([4.6, 5.2]))
+        self.assertEqual(val.shape, (2,))
+        int_wf = analyze.eta(wf=np.array([5, 6]))
+        flt_wf = analyze.eta(wf=np.array([5.0, 6.0]))
+        np.testing.assert_allclose(int_wf, flt_wf, atol=1e-15, rtol=0)
+        int_all = analyze.eta(nm=np.array([1310, 1550]), wi=np.array([5, 6]), wf=np.array([5, 6]))
+        flt_all = analyze.eta(nm=np.array([1310.0, 1550.0]), wi=np.array([5.0, 6.0]), wf=np.array([5.0, 6.0]))
+        np.testing.assert_allclose(int_all, flt_all, atol=1e-15, rtol=0)
+        with self.assertRaises(ValueError):
+            analyze.eta(nm=np.array([1550.0, 0.0]))
+
+    def test_saved_correlated_mc_uses_matched_1530_mfd(self):
+        wave_cases, _ = analyze.spectrum_design()
+        _, c_nm, c_idx, c_wi = wave_cases[2][:4]
+        expected = analyze.correlated_tolerance(c_nm, c_idx, c_wi, c_wi, False)
+        with (analyze.data / 'correlated_mc.csv').open(encoding='utf-8-sig') as f:
+            saved = list(csv.DictReader(f))
+        self.assertEqual(len(saved), len(expected))
+        for row, exp in zip(saved, expected):
+            self.assertAlmostEqual(float(row['P_le_05']), exp[9], places=6)
+
 
 if __name__ == '__main__':
     unittest.main()

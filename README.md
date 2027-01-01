@@ -23,13 +23,13 @@
 | 01 · 自动耦合 | 02 · OpticATE |
 | --- | --- |
 | [![光纤自动耦合](01-Alignment/outputs/preview.png)](01-Alignment) | [![光模块回环测试](02-OpticATE/evidence/preview.png)](02-OpticATE) |
-| **03 · Zemax POP 光斑** | **04 · EDFA** |
-| [![Zemax POP 光斑](03-ZemaxCoupling/figures/01_Zemax_POP.png)](03-ZemaxCoupling) | [![EDFA 光放大器分析](04-EDFA/checks/preview.png)](04-EDFA) |
+| **03 · 光路公差分析** | **04 · EDFA** |
+| [![单模光纤耦合公差分析](03-ZemaxCoupling/figures/preview.png)](03-ZemaxCoupling) | [![EDFA 光放大器分析](04-EDFA/checks/preview.png)](04-EDFA) |
 | **05 · DDM** | **06 · LIV 网页版** |
 | [![DDM 诊断](05-DDM/docs/preview.png)](05-DDM) | [![激光器变温扫描](06-LIV/web/preview.png)](06-LIV/web) |
 | **07 · QualityLab** | **08 · PLC 工站** |
 | [![工艺质量分析](07-QualityLab/preview.png)](07-QualityLab) | [![工站验收回放](08-PLCStation/evidence/preview.png)](08-PLCStation) |
-| **09 · PhotonStation** | **06 · LIV 历史回放版** |
-| [![PhotonStation 测试界面](09-PhotonStation/evidence/preview.png)](09-PhotonStation) | [![LIV 历史回放版](06-LIV/preview.png)](06-LIV) |
+| **09 · PhotonStation 测试工位** | **09 · PhotonStation 公差与 DOE** |
+| [![PhotonStation 测试界面](09-PhotonStation/evidence/preview.png)](09-PhotonStation) | [![PhotonStation 公差与 DOE](09-PhotonStation/evidence/tolerance_doe.png)](09-PhotonStation) |
 
-[自动耦合教学页](01-Alignment/lesson/preview.png) · [EDFA 分析报告](04-EDFA/checks/report.png) · [LabVIEW 寄存器换算](05-DDM/labview/panel.png) · [CODESYS 分拣互锁](08-PLCStation/evidence/FB_Permit.png)
+[自动耦合教学页](01-Alignment/lesson/preview.png) · [Zemax POP 原始光斑](03-ZemaxCoupling/figures/01_Zemax_POP.png) · [EDFA 分析报告](04-EDFA/checks/report.png) · [LabVIEW 寄存器换算](05-DDM/labview/panel.png) · [LIV 历史回放版](06-LIV/preview.png) · [QualityLab SPC 控制图](07-QualityLab/spc.png) · [CODESYS 分拣互锁](08-PLCStation/evidence/FB_Permit.png) · [PhotonStation 过程监控](09-PhotonStation/evidence/spc.png)

@@ -14,6 +14,8 @@ class Store:
         self.root.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "station.db"
         with closing(self.db()) as db, db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=NORMAL")
             db.executescript("""
             CREATE TABLE IF NOT EXISTS plans(product TEXT PRIMARY KEY, config TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, start TEXT, product TEXT,sn TEXT,
@@ -79,14 +81,10 @@ class Store:
 
     def get(self, i):
         with closing(self.db()) as db:
-            return dict(
-                json.loads(
-                    db.execute("SELECT payload FROM runs WHERE id=?", (i,)).fetchone()[
-                        0
-                    ]
-                ),
-                id=i,
-            )
+            row = db.execute("SELECT payload FROM runs WHERE id=?", (i,)).fetchone()
+            if row is None:
+                raise KeyError(f"未找到记录 #{i}")
+            return dict(json.loads(row[0]), id=i)
 
     def cohort(self, r):
         with closing(self.db()) as db:
@@ -155,9 +153,16 @@ def export(store, r):
         frames["控制限"] = [
             {k: v for k, v in control.items() if not isinstance(v, list)}
         ]
+    def safe_cell(v):
+        if isinstance(v, str) and v and v[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + v
+        return v
+
     with pd.ExcelWriter(dest / "report.xlsx", engine="openpyxl") as writer:
         for name, data in frames.items():
             frame = pd.DataFrame(data)
+            for col in frame.select_dtypes(include=["object", "string"]).columns:
+                frame[col] = frame[col].map(safe_cell)
             frame.to_csv(dest / f"{name}.csv", index=False, encoding="utf-8-sig")
             frame.to_excel(writer, index=False, sheet_name=name, freeze_panes=(1, 0))
             ws = writer.sheets[name]

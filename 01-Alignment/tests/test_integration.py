@@ -52,3 +52,36 @@ class Regression(unittest.TestCase):
     def test_drift(self):
         with self.assertRaisesRegex(RuntimeError,"漂移"):
             seek((0.,0.,0.),lambda p,tag: -1. if tag=="verify" else 0.,lambda *_:0)
+
+    def test_best_position_uses_commanded_not_physical(self):
+        cfg = replace(self.cfg, backlash_mm=0.05)
+        stage = MotionStage(cfg, [0.0, 0.0, 0.0], [0.0, 0.0, 0.0])
+        ctx = SearchContext(cfg, "hill", stage, lambda pos: type("M", (), {"valid": True, "power_dbm": -1.0, "reason": None})(), 0)
+        ctx.move_and_measure((0.5, 0.0, 0.0))
+        ctx.move_and_measure((0.0, 0.0, 0.0))
+        self.assertEqual(stage.commanded_position, (0.0, 0.0, 0.0))
+        self.assertAlmostEqual(stage.position[0], 0.05)
+        ctx2 = SearchContext(cfg, "hill", stage, lambda pos: type("M", (), {"valid": True, "power_dbm": 0.0, "reason": None})(), 0)
+        ctx2.move_and_measure((0.0, 0.0, 0.0))
+        self.assertEqual(ctx2.best_position, stage.commanded_position)
+        self.assertNotEqual(ctx2.best_position, stage.position)
+
+    def test_hill_climb_refines_xy_when_z_hits_min_step(self):
+        cfg = replace(self.cfg, step_scale=0.07, max_measurements=120, backlash_mm=0.0, noise_db=0.0, dropout_probability=0.0, drift_db_per_sample=0.0)
+        scene = replace(create_scenario(cfg, 1, 125), initial_command=(0.0, 0.0, 0.0), optimum=(0.022, 0.0, 0.0))
+        res = run_search(cfg, "hill", scene)
+        self.assertGreater(abs(res.final_position[0]), 0.015)
+
+    def test_verified_1000_matches_current_controller_sample(self):
+        import json
+        from pathlib import Path
+        from optical_alignment.experiment import run_benchmark
+        saved = json.loads((Path(__file__).resolve().parents[1] / "outputs/verified_1000/benchmark_results.json").read_text(encoding="utf-8"))
+        sample = run_benchmark(AlignmentConfig(max_measurements=3200), 5, 20261224, vary=True)
+        saved_head = saved["results"][:len(sample)]
+        for got, exp in zip(sample, saved_head, strict=True):
+            self.assertEqual(got.algorithm, exp["algorithm"])
+            self.assertEqual(got.trial_id, exp["trial_id"])
+            self.assertEqual(got.success, exp["success"])
+            self.assertEqual(got.samples, exp["samples"])
+            self.assertAlmostEqual(got.loss_db, exp["loss_db"], places=9)

@@ -1,5 +1,5 @@
 """Statistical routines. No GUI or file I/O."""
-import itertools
+import itertools, warnings
 import numpy as np
 from scipy import stats
 
@@ -7,39 +7,91 @@ def terms(u):
     m=np.asarray(u,float).reshape(-1,4)
     return np.column_stack([np.ones(len(m)),m,m*m-2/3,*[m[:,i]*m[:,j] for i,j in itertools.combinations(range(4),2)]])
 
+def _finite_p(fn):
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', RuntimeWarning)
+        val=float(fn())
+    return val if np.isfinite(val) else None
+
 def response(u,y):
     X=terms(u)
     labels=['A','B','C','D','A²','B²','C²','D²']
     labels=labels+['×'.join(pair) for pair in itertools.combinations('ABCD',2)]
     gram=X.T@X
     if not np.allclose(gram,np.diag(gram.diagonal()),atol=1e-9): raise ValueError('Unbalanced design')
+    y=np.asarray(y,float)
+    if not np.isfinite(y).all(): raise ValueError('Non-finite response')
+    if np.ptp(y)==0: raise ValueError('Constant response')
+    y_scale=max(float(np.max(np.abs(y))),1.0)
+    yc=y-y.mean()
+    sst=float(yc@yc)
+    eps=np.finfo(float).eps
+    if sst<=len(y)*(eps*y_scale)**2: raise ValueError('Constant response')
     b=np.linalg.solve(gram,X.T@y)
     residual=y-X@b
     df=len(y)-len(b)
-    ss=residual@residual
+    if df<=0: raise ValueError('Insufficient residual degrees of freedom')
+    zero_ss_tol=max(1e-24*sst,len(y)*(16*eps*y_scale)**2)
+    ss_raw=float(residual@residual)
+    ss=0.0 if ss_raw<=zero_ss_tol else ss_raw
     mse=ss/df
     ssj=b[1:]**2*gram.diagonal()[1:]
-    f=ssj/mse
-    p=stats.f.sf(f,1,df)
-    idx=np.argsort(p)
-    adjusted=np.empty_like(p)
-    adjusted[idx]=np.minimum(1,np.maximum.accumulate(p[idx]*np.arange(len(p),0,-1)))
-    half=stats.t.ppf(.975,df)*np.sqrt(mse/gram.diagonal()[1:])
-    table=[dict(term=t,df=1,coef=v,lo=v-h,hi=v+h,ss=s,F=ff,p=pp,holm=ph,share=100*s/ssj.sum())
+    ssj_sum=float(ssj.sum())
+    if mse>0:
+        f=ssj/mse
+        p=stats.f.sf(f,1,df)
+        idx=np.argsort(p)
+        adjusted=np.empty_like(p)
+        adjusted[idx]=np.minimum(1,np.maximum.accumulate(p[idx]*np.arange(len(p),0,-1)))
+        half=stats.t.ppf(.975,df)*np.sqrt(mse/gram.diagonal()[1:])
+        mf=float(ssj.mean()/mse)
+        mp=float(stats.f.sf(mf,len(p),df))
+    else:
+        f=[None]*len(labels)
+        p=[None]*len(labels)
+        adjusted=[None]*len(labels)
+        half=np.zeros(len(labels))
+        mf=None
+        mp=None
+    table=[dict(term=t,df=1,coef=v,lo=v-h,hi=v+h,ss=s,F=ff,p=pp,holm=ph,share=(100*s/ssj_sum if ssj_sum>1e-12*sst else 0.0))
            for t,v,h,s,ff,pp,ph in zip(labels,b[1:],half,ssj,f,p,adjusted)]
     cells,group=np.unique(u,axis=0,return_inverse=True)
-    means=np.bincount(group,weights=y)/np.bincount(group)
-    pure=((y-means[group])**2).sum()
+    group_has_var=False
+    pure_raw=0.0
+    for gi in range(len(cells)):
+        vals=y[group==gi]
+        if len(vals)>1 and np.ptp(vals)>0:
+            group_has_var=True
+            v0=vals-vals.mean()
+            pure_raw+=float(v0@v0)
+    pure=0.0 if (not group_has_var or pure_raw<=zero_ss_tol) else pure_raw
     pdf=len(y)-len(cells)
     ldf=len(cells)-len(b)
-    lof=max(0,ss-pure)
-    lf=(lof/ldf)/(pure/pdf)
-    mf=ssj.mean()/mse
-    diag=dict(intercept=b[0],r2=1-ss/np.sum((y-y.mean())**2),rmse=np.sqrt(mse),df=df,sse=ss,
-              model_ss=ssj.sum(),model_f=mf,model_p=stats.f.sf(mf,len(p),df),
-              pure_ss=pure,pure_df=pdf,lof_ss=lof,lof_df=ldf,lof_f=lf,lof_p=stats.f.sf(lf,ldf,pdf),
-              normal_p=stats.shapiro(residual).pvalue,
-              spread_p=stats.levene(*[residual[u[:,3]==i] for i in (-1,0,1)]).pvalue)
+    lof_raw=max(0.0,ss-pure)
+    lof=0.0 if lof_raw<=zero_ss_tol else lof_raw
+    if ldf>0 and pdf>0 and pure>0:
+        lf=float((lof/ldf)/(pure/pdf))
+        lof_p=float(stats.f.sf(lf,ldf,pdf))
+        if not (np.isfinite(lf) and np.isfinite(lof_p)):
+            lf=None; lof_p=None; lof_note='失拟 F 检验数值退化，无法执行检验'
+        else:
+            lof_note=''
+    else:
+        lf=None
+        lof_p=None
+        if ldf<=0 or pdf<=0:
+            lof_note='失拟或纯误差自由度不足，无法执行失拟 F 检验'
+        elif lof>0:
+            lof_note='纯误差为零且存在非零失拟，无法执行失拟 F 检验'
+        else:
+            lof_note='纯误差与失拟均为零，无法执行失拟 F 检验'
+    normal_p=_finite_p(lambda: stats.shapiro(residual).pvalue) if ss>0 and np.ptp(residual)>0 else None
+    spread_p=_finite_p(lambda: stats.levene(*[residual[u[:,3]==i] for i in (-1,0,1)]).pvalue) if ss>0 and np.ptp(residual)>0 else None
+    diag=dict(intercept=b[0],r2=1-ss/sst,rmse=np.sqrt(mse),df=df,sse=ss,
+              model_ss=ssj_sum,model_f=mf,model_p=mp,
+              pure_ss=pure,pure_df=pdf,lof_ss=lof,lof_df=ldf,lof_f=lf,lof_p=lof_p,lof_note=lof_note,
+              normal_p=normal_p,
+              spread_p=spread_p)
     return b,table,diag,residual
 
 def crossed(y):
@@ -109,14 +161,19 @@ def capability(x,ref,lsl,usl,msa_ok,alpha=.05):
     else: corr=norm=0.
     if corr<alpha: reasons.append('序列相关')
     if norm<alpha: reasons.append('偏离正态')
+    sd=a.std(ddof=1)
     index=None
+    ppk=None
     if not reasons:
         index=(usl-mu)/(3*sigma)
         if lsl is not None: index=min(index,(mu-lsl)/(3*sigma))
+        if sd>0:
+            ppk=(usl-mu)/(3*sd)
+            if lsl is not None: ppk=min(ppk,(mu-lsl)/(3*sd))
     reject=None if not valid else int(np.count_nonzero(a>usl)+(np.count_nonzero(a<lsl) if lsl is not None else 0))
     hist,edges=np.histogram(a,bins=24)
-    return dict(**chart,n=n,mu=mu,sd=a.std(ddof=1),p95=np.quantile(a,.95),reject=reject,
-                lsl=lsl,usl=usl,sw=norm,lb=corr,reasons=reasons,index=index,
+    return dict(**chart,n=n,mu=mu,sd=sd,p95=np.quantile(a,.95),reject=reject,
+                lsl=lsl,usl=usl,sw=norm,lb=corr,reasons=reasons,index=index,ppk=ppk,
                 label='Cpu' if lsl is None else 'Cpk',hist=hist,edges=edges)
 
 

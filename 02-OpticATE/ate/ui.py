@@ -730,8 +730,14 @@ class Window(QMainWindow):
     def configure(self):
         dialog = Config(self)
         if dialog.exec():
-            self.plan.update({k: w.value() for k, w in dialog.edit.items()})
-            validate(self.plan)
+            candidate = copy.deepcopy(self.plan)
+            candidate.update({k: w.value() for k, w in dialog.edit.items()})
+            try:
+                validate(candidate)
+            except Exception as exc:
+                QMessageBox.warning(self, "参数无效，已保留原方案", str(exc))
+                return
+            self.plan = candidate
             self.sync_sn()
 
     def begin(self, retest):
@@ -816,6 +822,14 @@ class Window(QMainWindow):
             self.replay.add(v)
             self.reading.setText(f"正在扫描   ·   已采集 {len(self.chart.points)} 个点")
         if k in ("done", "error"):
+            if k == "error" and self.current is not None:
+                try:
+                    self.store.write(
+                        "UPDATE runs SET finished=datetime('now','localtime'),status='ERROR',reason=? WHERE id=? AND status='RUNNING'",
+                        (str(v), self.current),
+                    )
+                except Exception:
+                    pass
             self.livetext.setToolTip("")
             self.show_latest()
             status, reason = v if k == "done" else ("INCOMPLETE", v)
