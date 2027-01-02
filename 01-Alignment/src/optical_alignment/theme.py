@@ -10,22 +10,22 @@ from PySide6 import QtGui as G
 from PySide6 import QtWidgets as W
 from PySide6.QtSvg import QSvgRenderer
 
-BG = "#f4f5f7"
+BG = "#f6f7f9"
 PANEL = "#ffffff"
-GRID = "#e9e9ea"
-TRACK = "#e5eaed"
-INK = "#2c313a"
-MUTED = "#616a76"
+GRID = "#eceef2"
+TRACK = "#e5e7eb"
+INK = "#111827"
+MUTED = "#6b7280"
 ACCENT = "#3a6a9b"
-AMBER = "#ac651e"
-RED = "#b03636"
+AMBER = "#92400e"
+RED = "#b91c1c"
 # Keep measurement colors independent of the controls and window theme.
 FIELD = "viridis"
 POWER = "#177ca0"
 PEAK = "#df8139"
 TRACE = "#5597b9"
 POSITION = "#e76727"
-FIT_Z = "#1e9480"
+FIT_Z = "#166534"
 rcParams.update(
     {
         "font.family": "Microsoft YaHei",
@@ -56,57 +56,57 @@ QFrame#readings {background:@paper;border-bottom:1px solid @grid}
 QFrame#bar {background:@paper;border-bottom:1px solid @grid}
 QFrame#footer {background:@paper;border-top:1px solid @grid}
 QLabel {background:transparent}
-QLabel#title {font-size:19px;font-weight:600}
-QLabel#section {font-size:16px;font-weight:600}
+QLabel#title {font-size:17px;font-weight:600;color:@ink}
+QLabel#section {font-size:15px;font-weight:600;color:@ink}
 QLabel#muted,QCheckBox {color:@muted}
 QLabel#small {color:@muted;font-size:12px}
-QLabel#num {font:15px 'Segoe UI';color:@ink}
-QLabel#success {color:@accent;font-weight:600}
+QLabel#num {font:600 15px 'Consolas','Segoe UI';color:@ink}
+QLabel#success {color:#166534;font-weight:600}
 QLabel#warning {color:@warn}
 QLabel#failure {color:@red}
 QFrame#rule {background:@grid}
-QFrame#rail QFrame#rule {background:#d6d8db}
-QToolTip {background:@paper;color:@ink;border:1px solid #ccd6d9;padding:5px}
-QComboBox,QLineEdit,QDoubleSpinBox {background:@paper;border:1px solid #dcddde;
-    border-radius:6px;padding:4px 8px;min-height:23px;selection-background-color:@accent;selection-color:white}
-QLineEdit,QDoubleSpinBox {font:14px 'Segoe UI'}
-QComboBox {padding-right:18px}
+QFrame#rail QFrame#rule {background:#e2e5ea}
+QToolTip {background:@paper;color:@ink;border:1px solid #e2e5ea;padding:6px 8px}
+QComboBox,QLineEdit,QDoubleSpinBox {background:@paper;border:1px solid #e2e5ea;
+    border-radius:8px;padding:5px 10px;min-height:24px;selection-background-color:@accent;selection-color:white}
+QLineEdit,QDoubleSpinBox {font:13.5px 'Consolas','Segoe UI'}
+QComboBox {padding-right:20px}
 QComboBox::drop-down {width:24px;border:none}
-QComboBox QAbstractItemView {background:@paper;border:1px solid #dcddde;
-    selection-background-color:#ecf1f6;selection-color:@ink;outline:none}
-QListView::item {min-height:32px;padding:0 6px}
-QPushButton {background:transparent;border:1px solid transparent;border-radius:4px;
-    min-height:24px;padding:4px 10px}
-QPushButton#link {color:@ink}
-QPushButton#tab {color:@muted;padding:1px 8px;font-size:12px}
-QPushButton#tab:checked {border-bottom:2px solid @accent;font-weight:600;background:#ecf1f6;color:@accent}
-QPushButton:hover,QPushButton#link:hover,QPushButton#tab:hover {background:#f0f3f7;color:@ink}
-QPushButton#tab:disabled {color:#87959b;background:transparent}
-QPushButton:pressed {background:#dee7f0}
-QPushButton#go {border-radius:6px;background:@accent;color:white;font-size:14px;font-weight:600;min-height:32px}
-QPushButton#go:hover {background:#2c537a}
-QPushButton#go:pressed {background:#203f61}
-QPushButton#stop {background:@paper;border-color:#e8c7c7;color:@red;min-height:32px}
-QPushButton#stop:hover {background:#fbe9e9}
+QComboBox QAbstractItemView {background:@paper;border:1px solid #e2e5ea;
+    selection-background-color:#eef3f8;selection-color:@ink;outline:none}
+QListView::item {min-height:32px;padding:0 8px}
+QPushButton {background:transparent;border:1px solid transparent;border-radius:8px;
+    min-height:26px;padding:5px 12px}
+QPushButton#link {color:#4b5563}
+QPushButton#tab {color:@muted;padding:4px 10px;font-size:12.5px;border-radius:6px}
+QPushButton#tab:checked {font-weight:600;background:#eef0f4;color:@ink;border:0}
+QPushButton:hover,QPushButton#link:hover,QPushButton#tab:hover {background:#f1f3f6;color:@ink}
+QPushButton#tab:disabled {color:#9ca3af;background:transparent}
+QPushButton:pressed {background:#e5e7eb}
+QPushButton#go {border-radius:8px;background:@accent;color:white;border:1px solid @accent;font-size:13.5px;font-weight:600;min-height:34px}
+QPushButton#go:hover {background:#2c537a;border-color:#2c537a}
+QPushButton#go:pressed {background:#203f61;border-color:#203f61}
+QPushButton#stop {background:@paper;border:1px solid #f5c6cb;border-radius:8px;color:@red;min-height:34px}
+QPushButton#stop:hover {background:#fdecec}
 QPushButton:disabled,QPushButton#go:disabled,QPushButton#stop:disabled,
-QLineEdit:disabled,QComboBox:disabled,QDoubleSpinBox:disabled {color:#738187;background:#e9edef;border-color:transparent}
+QLineEdit:disabled,QComboBox:disabled,QDoubleSpinBox:disabled {color:#9ca3af;background:#f3f4f6;border-color:transparent}
 QPushButton:focus,QLineEdit:focus,QComboBox:focus,QDoubleSpinBox:focus {border:1px solid @accent}
-QCheckBox {spacing:8px;min-height:23px}
+QCheckBox {spacing:8px;min-height:24px}
 QCheckBox:checked {color:@ink}
 QCheckBox::indicator {width:16px;height:16px}
-QCheckBox::indicator:unchecked {background:white;border:1px solid #b7c2cf;border-radius:3px;width:14px;height:14px}
+QCheckBox::indicator:unchecked {background:white;border:1px solid #cbd2d9;border-radius:4px;width:14px;height:14px}
 QCheckBox::indicator:checked {image:url("@check")}
-QPushButton#stop:disabled {background:#e2e3e6;color:#787b82}
-QProgressBar {border:0;background:@grid;max-height:3px}
-QProgressBar::chunk {background:@accent}
+QPushButton#stop:disabled {background:#f3f4f6;color:#9ca3af;border-color:transparent}
+QProgressBar {border:0;background:@grid;max-height:4px;border-radius:2px}
+QProgressBar::chunk {background:@accent;border-radius:2px}
 QSlider {background:@paper}
 QTableWidget {background:@paper;alternate-background-color:@paper;border:0;outline:0;
-    selection-background-color:#ecf1f6;selection-color:@ink}
-QTableWidget::item {padding:4px 10px;border-bottom:1px solid @grid}
-QTableWidget::item:selected {background:#ecf1f6;color:@ink}
-QHeaderView::section {background:@base;color:@muted;border:0;padding:8px}
+    selection-background-color:#eef3f8;selection-color:@ink}
+QTableWidget::item {padding:6px 10px;border-bottom:1px solid @grid}
+QTableWidget::item:selected {background:#eef3f8;color:@ink}
+QHeaderView::section {background:@base;color:@muted;border:0;border-bottom:1px solid @grid;padding:8px;font-size:12px}
 QScrollBar:vertical {background:@base;width:8px}
-QScrollBar::handle:vertical {background:#b7c2c7;min-height:22px;border-radius:4px}
+QScrollBar::handle:vertical {background:#cbd2d9;min-height:24px;border-radius:4px}
 """
 for token, color in {
     "check": Path(__file__).with_name("check.svg").resolve().as_posix(),

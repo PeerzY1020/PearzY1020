@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>光模块测试工站</title>
@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-<h1>光模块测试工站</h1><span id="link" role="status">连接中</span>
+<div class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg><h1>光模块测试工站</h1><span class="spec-chip mono">PLC-08</span></div><span id="link" role="status">连接中</span>
 <nav>
 <div class="tabs"><button id="live" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>实时监控</button><button id="replay" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>验收回放</button></div>
 <a id="export" href="/records.csv" download="工件记录.csv"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</a>
@@ -86,7 +86,7 @@
 </div>
 <div id="player" hidden><button id="play">播放</button><input aria-label="验收回放进度" id="cursor" type="range" min="0" value="0"><output id="position"></output></div>
 <div class="bottom">
-<section><div class="line"><h2>测试记录</h2><small id="count"></small><select id="filter" aria-label="按结果筛选"><option value="">全部结果</option><option>OK</option><option>NG</option><option>ABORT</option></select></div>
+<section><div class="line"><h2>测试记录</h2><small id="count"></small><select id="filter" aria-label="按结果筛选"><option value="">全部结果</option><option>OK</option><option>NG</option><option>ABORT</option><option>MISSING</option></select></div>
 <div class="scroll"><table><thead><tr><th>工件编号</th><th>Tx / dBm</th><th>ER / dB</th><th>误码 / bit</th><th>周期 / s</th><th>结果</th><th>说明</th></tr></thead><tbody id="history"></tbody></table></div>
 </section>
 <section><div class="line"><h2>事件日志</h2><small id="time"></small></div><div class="scroll" id="events"></div></section>

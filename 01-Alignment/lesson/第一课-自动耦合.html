@@ -1,15 +1,46 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第一课 · 光纤自动耦合</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#162e4e;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1040px,94%);margin:24px auto}header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:19px;margin-bottom:8px}small,.note{font-size:13px;color:#536a84}nav{margin:16px 0}button,select{font:inherit;border:1px solid #c6d6e8;background:white;color:inherit;padding:8px 12px;border-radius:6px;cursor:pointer}button:hover{border-color:#105dce}button.active,.go{background:#105dce;color:white;border-color:#105dce}button:disabled{opacity:.4;cursor:default}
-section{padding:clamp(14px,3vw,28px);background:white;border:1px solid #d6e2ef;border-radius:10px}article{display:grid;grid-template-columns:minmax(240px,370px) minmax(300px,1fr);gap:24px;margin:16px 0}canvas{display:block;width:100%;height:auto;border-radius:8px}strong{font-weight:600;color:#105dce}output{display:block;font-size:clamp(18px,3vw,25px);font-weight:600;margin:16px 0;line-height:1.5;overflow-wrap:anywhere}.well{padding:16px;background:#edf5ff;border-radius:10px;margin:12px 0}input{width:100%;accent-color:#105dce}label{display:inline-block}#manual label{display:block;margin-top:17px}#steps{flex:auto;min-width:130px;width:35%}#xyz{white-space:pre-wrap;font-family:Consolas,monospace;font-size:14px}#noiseBars{display:flex;align-items:flex-end;height:140px;border-bottom:1px solid #536a84;gap:2%}#noiseBars i{width:6.5%;background:#1165df;min-height:2px}#samples{max-width:690px}footer{margin:12px 0}.line{margin:10px 0}#count{min-width:74px}#details{min-height:54px}summary{cursor:pointer;color:#105dce}#pos{font-weight:bold}#manual .line{margin:16px 0} @media(max-width:740px){article{grid-template-columns:1fr;gap:12px}#xy{max-width:330px;margin:auto}nav,header{gap:6px}button,select{padding:8px 9px;font-size:14px}h1{font-size:22px}}
-#slice{border:1px solid #d6e2ef}nav button.active{font-weight:600}button:focus-visible,select:focus-visible{outline:2px solid #1165df;outline-offset:2px}h1,h2{font-weight:600}button.active:hover,.go:hover{background:#084fb4}nav{gap:8px}
-@media(max-width:520px){main{margin:16px auto}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav button{padding:8px 0;font-size:13px}section{padding:12px}article{grid-template-columns:minmax(0,1fr)}.line{gap:8px}#manual button{padding:8px}select{max-width:100%}}
-#noiseBars{margin:16px 0 8px 48px;height:120px;border-bottom:1px solid #b6cbe0;position:relative;background:repeating-linear-gradient(to top, transparent 0 39px,#d6e2ef 39px 40px)}
-#noiseBars:before{content:"0.006\A 0.004\A 0.002\A 0.000";position:absolute;white-space:pre;left:-48px;top:-20px;font:12px/40px Consolas,monospace;color:#536a84}
-#samples h2+p:after{content:"光功率 / mW";display:block;font-size:13px;margin-top:16px;color:#536a84}
-#noiseBars i:last-child{outline:1px solid #0e4d9a}
+*{box-sizing:border-box}
+:root{
+ --bg:#FFFFFF;--surface:#F6F7F9;--raised:#EEF0F4;--border:rgba(17,24,39,.10);--line-soft:rgba(17,24,39,.07);
+ --ink:#111827;--ink-2:#4B5563;--muted:#6B7280;--blue:#3A6A9B;--hover:#2C537A;--soft:#EEF3F8;--brand-line:#D3DFEC;
+ --font:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+ --mono:"Consolas","Cascadia Mono","JetBrains Mono",ui-monospace,monospace;
+}
+body{margin:0;background:var(--surface);color:var(--ink);font:400 14px/1.6 var(--font);font-variant-numeric:tabular-nums;line-break:strict;-webkit-font-smoothing:antialiased}
+main{width:min(1040px,94%);margin:24px auto}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h1,h2,p{margin:0}h1{font-size:20px;font-weight:600;letter-spacing:0}h2{font-size:16px;font-weight:600;margin-bottom:8px;letter-spacing:0}
+small,.note{font-size:12.5px;color:var(--muted)}p{color:var(--ink-2)}
+nav{margin:16px 0;gap:8px}
+button,select{font:500 13px/1.3 var(--font);border:1px solid var(--border);background:var(--bg);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;transition:background-color 140ms cubic-bezier(0.22,1,0.36,1),border-color 140ms cubic-bezier(0.22,1,0.36,1),transform 140ms cubic-bezier(0.22,1,0.36,1)}
+button:hover,select:hover{border-color:rgba(17,24,39,.2);background:var(--surface)}
+button:active{transform:scale(0.98)}
+button.active,.go{background:var(--blue);color:#FFFFFF;border-color:var(--blue);font-weight:500}
+button.active:hover,.go:hover{background:var(--hover);border-color:var(--hover);color:#FFFFFF}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section{padding:24px;background:var(--bg);border:1px solid var(--border);border-radius:12px}
+article{display:grid;grid-template-columns:minmax(240px,370px) minmax(300px,1fr);gap:24px;margin:16px 0}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+#slice{border:1px solid var(--border)}
+strong{font-weight:600;color:var(--blue)}
+output{display:block;font:600 clamp(20px,2.6vw,28px)/1.25 var(--font);letter-spacing:-0.02em;color:var(--ink);margin:12px 0;overflow-wrap:anywhere}
+.well{padding:12px 16px;background:var(--soft);border:1px solid var(--brand-line);border-radius:8px;margin:12px 0;color:var(--ink);font-size:13.5px}
+input{width:100%;accent-color:var(--blue)}label{display:inline-block}#manual label{display:block;margin-top:16px}
+#steps{flex:auto;min-width:130px;width:35%}#xyz,#pos,#count{font-family:var(--mono);font-size:13px}
+#pos{font-weight:600;color:var(--ink-2)}#count{min-width:74px;color:var(--muted)}#details{min-height:52px}
+#noiseBars{display:flex;align-items:flex-end;margin:16px 0 8px 48px;height:120px;border-bottom:1px solid var(--border);gap:2%;position:relative;background:repeating-linear-gradient(to top,transparent 0 39px,var(--line-soft) 39px 40px)}
+#noiseBars:before{content:"0.006\A 0.004\A 0.002\A 0.000";position:absolute;white-space:pre;left:-48px;top:-20px;font:12px/40px var(--mono);color:var(--muted)}
+#noiseBars i{width:6.5%;background:var(--blue);min-height:2px;border-radius:2px 2px 0 0}
+#noiseBars i:last-child{outline:1px solid var(--hover)}
+#samples{max-width:690px}#samples h2+p:after{content:"光功率 / mW";display:block;font-size:12.5px;margin-top:16px;color:var(--muted)}
+footer{margin:12px 0}.line{margin:12px 0}summary{cursor:pointer;color:var(--blue);font-weight:500}#manual .line{margin:16px 0}
+@media(max-width:740px){article{grid-template-columns:1fr;gap:12px}#xy{max-width:330px;margin:auto}nav,header{gap:8px}h1{font-size:18px}}
+@media(max-width:520px){main{margin:16px auto}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav button{padding:8px 0;font-size:13px}section{padding:16px}article{grid-template-columns:minmax(0,1fr)}select{max-width:100%}}
 </style>
 <main>
 <header><h1>光纤自动耦合 <small> / 第一课</small></h1><small>1310 nm　·　离线仿真　·　位置单位 μm</small></header>
@@ -64,11 +95,11 @@ function manual(){
  $("reading").textContent=p.toFixed(5)+" mW　"+loss.toFixed(3)+" dB";
  $("hint").textContent=loss<=.2?"已达标。再试着沿原方向移动，观察功率在哪一步开始下降。":x<10?"先点 X +5，观察接收功率。只要它继续升高，就再往这个方向试一步。":"试着调 Z。如果功率下降，先退回上一步，再往反方向试。";
  for(let b of document.querySelectorAll("[data-dx],[data-dz]")){let a=x+(+b.dataset.dx||0),d=z+(+b.dataset.dz||0);b.disabled=Math.abs(a)>12||Math.abs(d)>60;b.onclick=()=>{x=a;z=d;manual()}}
- const c=$("slice").getContext("2d");c.fillStyle="#f7faff";c.fillRect(0,0,640,520);c.fillStyle="#354f70";c.font="24px sans-serif";
- for(let v of [0,.5,1]){let h=445-365*v;line(c,[[68,h],[600,h]],"#d6e2ef",2);c.fillText(v,15,h+7)}
+ const c=$("slice").getContext("2d");c.fillStyle="#f9fafb";c.fillRect(0,0,640,520);c.fillStyle="#4b5563";c.font="22px Consolas,sans-serif";
+ for(let v of [0,.5,1]){let h=445-365*v;line(c,[[68,h],[600,h]],"#e5e7eb",2);c.fillText(v,15,h+7)}
  c.fillText("P / mW",65,46);
  for(let u of [-10,-5,0,5,10])c.fillText(u,322+22*u,488);
- line(c,Array.from({length:241},(_,j)=>[335+22*(j/10-12),445-365*f(j/10-12)]),"#1165df",6);dot(c,335+22*x,445-365*p);
+ line(c,Array.from({length:241},(_,j)=>[335+22*(j/10-12),445-365*f(j/10-12)]),"#3a6a9b",6);dot(c,335+22*x,445-365*p);
 }
 $("reset").onclick=()=>{x=z=0;manual()};manual();
 function measure(){$("noiseBars").replaceChildren();for(let m of samples.slice(0,n)){let b=document.createElement("i");b.style.height=m/.006*100+"%";b.title=m.toFixed(6)+" mW";$("noiseBars").append(b)}$("meter").textContent="第 "+n+" 次　"+samples[n-1].toFixed(6)+" mW";$("again").disabled=n===samples.length}
@@ -96,8 +127,8 @@ function draw(){
  let xx=i=>65+750*i/(L-1),yy=db=>23-1.8*db;
  for(let [s,h] of [["0",23],["−60",131],["+60",175],["−60",280]]){c.fillText(s,5,h+7);line(c,[[65,h],[815,h]],"#d4dfe4",2)}
  c.setLineDash([8,6]);let th=yy(10*Math.log10(.015));line(c,[[65,th],[815,th]],"#bd6618",2);c.setLineDash([]);
- line(c,pts.map((t,i)=>[xx(i),yy(10*Math.log10(t[6]))]),"#105dce",3);
- line(c,pts.map((t,i)=>[xx(i),227.5-.875*t[5]]),"#376bad",3);
+ line(c,pts.map((t,i)=>[xx(i),yy(10*Math.log10(t[6]))]),"#3a6a9b",3);
+ line(c,pts.map((t,i)=>[xx(i),227.5-.875*t[5]]),"#177ca0",3);
  line(c,[[xx(k-1),8],[xx(k-1),290]],"#d45519",3);
  $("details").textContent="截至这一步，最高读数 "+mx.toFixed(6)+" mW。"+(k<L?"":r.state==="no_signal"?"低于 0.015 mW，未找到可靠信号。":"末点损耗 "+r.loss.toFixed(6)+" dB，"+(r.state==="pass"?"达标。":"超差。"));
 }

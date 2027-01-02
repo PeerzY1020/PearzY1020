@@ -22,29 +22,45 @@ def chart():
     def y(v):return 57-v*305
     svg=['<svg viewBox="0 0 880 278" role="img" aria-label="R5-CO1 前放各波长增益变化均值，单位 dB">']
     for v in [0.1,0,-.1,-.2,-.3,-.4,-.5,-.6]:
-        svg.append(f'<path stroke="#d8e3ed" d="M54 {y(v)}h790"/><text x="39" y="{y(v)+4}" text-anchor="end">{v:.1f}</text>')
+        svg.append(f'<path stroke="#eaecef" d="M54 {y(v)}h790"/><text x="39" y="{y(v)+4}" text-anchor="end">{v:.1f}</text>')
     for n in range(1530,1567,5):
         svg.append(f'<text x="{x(n)}" y="266" text-anchor="middle">{n}</text>')
-    svg.append(f'<rect fill="#f3a244" opacity=".16" x="{x(1541.95)}" y="20" width="52" height="219"/>')
-    svg.append('<polyline fill="none" stroke="#1165df" stroke-width="2.4" points="'+' '.join(f'{x(r.nm)},{y(r.mean)}' for r in a.itertuples())+'"/>')
+    svg.append(f'<rect fill="#df8139" opacity=".14" x="{x(1541.95)}" y="20" width="52" height="219"/>')
+    svg.append('<polyline fill="none" stroke="#3a6a9b" stroke-width="2.2" points="'+' '.join(f'{x(r.nm)},{y(r.mean)}' for r in a.itertuples())+'"/>')
     for r in a.itertuples():
-        fill='#d2701b' if 57<=r.channel<=62 else '#155bb9'
+        fill='#df8139' if 57<=r.channel<=62 else '#3a6a9b'
         svg.append(f'<circle cx="{x(r.nm)}" cy="{y(r.mean)}" r="3.6" stroke="white" fill="{fill}"><title>CH {r.channel}　{r.nm:.2f} nm　{r.n} 对　均值 {r.mean:+.3f} dB　中位数 {r.median:+.2f} dB</title></circle>')
     return ''.join(svg)+'</svg>'
 
-doc="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COSMOS EDFA 性能与复测分析</title>
+doc="""<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COSMOS EDFA 性能与复测分析</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6fb;font:16px/1.8 'Microsoft YaHei UI',sans-serif;color:#162e4e}main{max-width:1030px;margin:auto;background:white;padding:4% 6%}header{background:#edf5ff;color:#162e4e;padding:24px 32px;border-radius:8px;border-left:4px solid #105dce}
-h1{font-size:clamp(24px,4vw,37px);line-height:1.35;margin:.3em 0}small{color:#1555af;letter-spacing:2px}h2{margin:1.8em 0 .4em;font-size:22px;line-height:1.4}strong,a{color:#105dce}
-figure{margin:20px 0;border:1px solid #dae7ee;padding:14px;border-radius:9px}figcaption,footer,.note{color:#4c6276;font-size:14px}svg{width:100%;font:13px 'Segoe UI';fill:#4c6276}circle:hover{stroke:#f08a1f;stroke-width:4}
-.scroll{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}td,th{text-align:right;padding:6px 10px;border-bottom:1px solid #dce6ed}th{color:#153568;background:#e4efff}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(even){background:#f2f7fa}tbody tr:hover{background:#e7f2ff}footer{margin-top:2em;border-top:1px solid #ccdfe8;padding-top:12px;overflow-wrap:anywhere}
-@media print{main{padding:0}body{font-size:11pt}figure,tr{break-inside:avoid}th{background:#ddd;color:#112b3b}h2{break-after:avoid}td,th{font-size:9pt;padding:4px}header{color:#122d43;background:white;padding:0}small{color:#1555af}.scroll{overflow:visible}}
-@media screen{main{padding:32px 48px 48px}h1,h2{font-weight:600;text-wrap:balance}h2{margin:32px 0 12px}figure{margin:24px 0;padding:16px;border-radius:8px}.scroll{border-radius:6px}td,th{padding:8px 12px}td:first-child,th:first-child{position:sticky;left:0}td:first-child{background:white}tbody tr:nth-child(even) td:first-child{background:#f2f7fa}}
-@media screen and (max-width:760px){main{padding:16px}header{padding:16px}h1{font-size:24px}h2{font-size:19px;margin-top:24px}figure{margin:16px 0;padding:12px}figure svg{width:100%;display:block;margin:12px 0;overflow:visible}figure svg text{font-size:20px}figure svg polyline{stroke-width:3.2}h2 span{white-space:nowrap}td,th{padding:8px}body{font-size:15px}}
-.scope{display:flex;flex-wrap:wrap;gap:4px 20px;color:#395476}.scope span{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:580px){.scope{display:grid;grid-template-columns:auto auto;gap:4px 8px;font-size:13px}figure svg text{font-size:26px}figure svg text:nth-of-type(even){display:none}figure svg circle{r:4px}figure svg{padding-inline:6px}figure svg polyline{stroke-width:4px}}
-@media(max-width:360px){header{padding:12px}.scope{font-size:12px;gap:4px}}
-</style><main><header><small>COSMOS　 /　 EDFA　　实验数据分析</small><h1>光放大器性能与复测分析</h1><div class="scope"><span>16 台放大器</span><span>95 个波长通道</span><span>252,640 条测量</span><span>18,351 对可比记录</span></div></header>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F7F9;font:400 15px/1.75 'Microsoft YaHei UI','PingFang SC','Noto Sans SC',sans-serif;color:#111827;line-break:strict;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:24px auto;background:#FFFFFF;border:1px solid rgba(17,24,39,.10);border-radius:12px;padding:36px 48px 48px}
+header{background:#F6F7F9;color:#111827;padding:24px 28px;border-radius:12px;border:1px solid rgba(17,24,39,.08)}
+h1{font-size:clamp(22px,3.2vw,30px);line-height:1.3;margin:8px 0 12px;font-weight:600;text-wrap:balance;letter-spacing:0}
+small{color:#3A6A9B;font:600 12px Consolas,ui-monospace,monospace;letter-spacing:.06em}
+h2{margin:32px 0 12px;font-size:19px;line-height:1.4;font-weight:600;text-wrap:balance;color:#111827}
+p{color:#4B5563}strong,a{color:#3A6A9B;font-weight:600}a{text-decoration:none}a:hover{text-decoration:underline;color:#2C537A}
+figure{margin:20px 0;border:1px solid rgba(17,24,39,.10);padding:16px 20px;border-radius:12px;background:#FFFFFF}
+figcaption,footer,.note{color:#6B7280;font-size:13px}
+svg{width:100%;font:12px Consolas,ui-monospace,monospace;fill:#6B7280}circle:hover{stroke:#DF8139;stroke-width:3}
+.scroll{overflow:auto;border:1px solid rgba(17,24,39,.08);border-radius:8px}
+table{font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:13.5px;width:100%;white-space:nowrap}
+td,th{text-align:right;padding:10px 12px;border-bottom:1px solid rgba(17,24,39,.07)}
+td:not(:first-child){font-family:Consolas,ui-monospace,monospace}
+th{color:#6B7280;background:#F6F7F9;font-size:12px;font-weight:500}
+td:first-child,th:first-child{text-align:left;color:#111827;font-weight:500;position:sticky;left:0}
+td:first-child{background:#FFFFFF}th:first-child{color:#6B7280}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#EEF3F8}
+footer{margin-top:32px;border-top:1px solid rgba(17,24,39,.10);padding-top:16px;overflow-wrap:anywhere}
+.scope{display:flex;flex-wrap:wrap;gap:8px 16px;color:#4B5563;font:500 13px Consolas,ui-monospace,monospace}
+.scope span{white-space:nowrap;padding:2px 8px;background:#FFFFFF;border:1px solid rgba(17,24,39,.08);border-radius:4px}
+@media print{main{padding:0;margin:0;border:0}body{font-size:11pt;background:#fff}figure,tr{break-inside:avoid}th{background:#f3f4f6;color:#111}h2{break-after:avoid}td,th{font-size:9pt;padding:4px}header{background:#fff;padding:0;border:0}.scroll{overflow:visible;border:0}}
+@media screen and (max-width:760px){main{padding:20px 16px;margin:0;border:0;border-radius:0}header{padding:16px}h1{font-size:22px}h2{font-size:18px;margin-top:24px}figure{margin:16px 0;padding:12px}figure svg{width:100%;display:block;margin:12px 0;overflow:visible}figure svg text{font-size:20px}figure svg polyline{stroke-width:3}h2 span{white-space:nowrap}td,th{padding:8px}}
+@media(max-width:580px){.scope{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}figure svg text{font-size:24px}figure svg text:nth-of-type(even){display:none}figure svg circle{r:4px}}
+</style><main><header><small>COSMOS / EDFA 实验数据分析</small><h1>光放大器性能与复测分析</h1><div class="scope"><span>16 台放大器</span><span>95 个波长通道</span><span>252,640 条测量</span><span>18,351 对可比记录</span></div></header>
 <h2>先复查前置放大器 <span>R5-CO1</span> 的 <span>57–62 号通道</span></h2>
 <p>在这台前放的 1,085 对可比记录中，总增益变化中位数仅为 <strong>+0.010 dB</strong>，而每条记录的已开启通道平均增益（下称谱均）变化中位数为 <strong>−0.233 dB</strong>。只看总功率会漏掉一段连续的波长变化。57–62 号通道约对应 1542.14–1544.13 nm，增益变化中位数介于 −0.5 和 −0.4 dB 之间。以 58 号通道为例，248 对记录的中位数为 −0.5 dB。</p>
 <figure><strong>R5-CO1 前放各通道增益变化均值（dB）</strong>"""+chart()+"""<figcaption>横轴为波长（nm）。橙色标出 57–62 号通道。鼠标悬停可查看样本数、均值和中位数。每个点只统计两期都开启该通道的配对。各点的加载组合和样本数可能不同。</figcaption></figure>

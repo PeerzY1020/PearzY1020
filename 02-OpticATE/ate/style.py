@@ -7,19 +7,19 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QP
 from PySide6.QtWidgets import QWidget
 
 WHITE = "#FFFFFF"
-SIDE = "#F4F5F7"
-INK = "#2C313A"
-MUTED = "#616A76"
+SIDE = "#F6F7F9"
+INK = "#111827"
+MUTED = "#6B7280"
 BLUE = "#3A6A9B"
 HOVER = "#2C537A"
 DOWN = "#203F61"
-SEL = "#ECF1F6"
-BORDER = "#DCDDDE"
-GRID = "#E9E9EA"
-OFF = "#E2E3E6"
-GRAY = "#787B82"
-RED = "#B03636"
-TEAL = "#167459"
+SEL = "#EEF3F8"
+BORDER = "#E2E5EA"
+GRID = "#ECEEF2"
+OFF = "#F3F4F6"
+GRAY = "#9CA3AF"
+RED = "#B91C1C"
+TEAL = "#166534"
 TRACE = "#177CA0"
 REF = "#DF8139"
 SKY = "#5597B9"
@@ -29,65 +29,67 @@ COLORS = {
     "FAIL": RED,
     "RUNNING": BLUE,
     "ERROR": RED,
-    "INCOMPLETE": "#945513",
+    "INCOMPLETE": "#92400E",
     "READY": MUTED,
     "异常": RED,
-    "中断": "#945513",
+    "中断": "#92400E",
     "测量中": BLUE,
 }
 
 STYLE = """
 QWidget {font:13px "Microsoft YaHei UI";color:@INK;}
 QWidget#base,QStackedWidget,QDialog,QTabWidget::pane,QScrollArea {background:@WHITE;border:0;}
-QFrame#nav{background:@WHITE;border-bottom:1px solid @GRID;}
+QFrame#nav{background:@WHITE;border-bottom:1px solid @BORDER;}
 QFrame#side{background:@SIDE;border-right:1px solid @GRID;}
 QFrame#foot{background:@WHITE;border-top:1px solid @BORDER;}
-QFrame#rule{background:@BORDER;border:none;}
+QFrame#rule{background:@GRID;border:none;}
 QLabel{background:transparent;border:0;}
-QLabel#big{font-size:19px;font-weight:600;}
-QLabel#brand{font:650 19px "Segoe UI";color:@BLUE;}
-QLabel#section{font-size:16px;font-weight:600;}
+QLabel#big{font-size:17px;font-weight:600;color:@INK;}
+QLabel#brand{font:600 17px "Microsoft YaHei UI","Segoe UI";color:@INK;}
+QLabel#section{font-size:15px;font-weight:600;color:@INK;}
 QLabel#mini,QLabel#unit{font-size:12px;color:@MUTED;}
-QLabel#unit{font:13px "Segoe UI";padding-bottom:4px;}
-QLabel#cap{font-size:14px;color:@MUTED;}
-QLabel#value{font:28px "Segoe UI","Microsoft YaHei UI";color:@INK;}
-QLabel#current{font:600 13px "Segoe UI";color:@BLUE;}
-QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox{background:@WHITE;border:1px solid @BORDER;border-radius:4px;padding:4px 8px;min-height:20px;selection-background-color:@BLUE;selection-color:@WHITE;}
-QComboBox{padding-right:23px;}
+QLabel#unit{font:12.5px "Consolas","Segoe UI";padding-bottom:4px;}
+QLabel#cap{font-size:13px;color:#4B5563;}
+QLabel#value{font:600 30px "Segoe UI","Microsoft YaHei UI";color:@INK;}
+QLabel#current{font:600 13px "Consolas","Segoe UI";color:@BLUE;}
+QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox{background:@WHITE;border:1px solid @BORDER;border-radius:8px;padding:5px 10px;min-height:22px;selection-background-color:@BLUE;selection-color:@WHITE;font-family:"Consolas","Microsoft YaHei UI";}
+QComboBox{padding-right:24px;font-family:"Microsoft YaHei UI";}
 QComboBox::drop-down{width:22px;border:0;}
 QComboBox::down-arrow{image:url(__ARROW__);width:11px;height:7px;}
-QComboBox QAbstractItemView{background:@WHITE;selection-background-color:@SEL;selection-color:@HOVER;outline:0;}
+QComboBox QAbstractItemView{background:@WHITE;border:1px solid @BORDER;selection-background-color:@SEL;selection-color:@HOVER;outline:0;}
 QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QDoubleSpinBox:focus{border:1px solid @BLUE;}
-QPushButton{background:@WHITE;border:1px solid @BORDER;border-radius:6px;padding:6px 12px;min-height:19px;}
-QPushButton:hover{background:@SEL;color:@HOVER;border-color:@BLUE;}
-QPushButton:pressed{background:@OFF;}
+QPushButton{background:@WHITE;border:1px solid @BORDER;border-radius:8px;padding:6px 12px;min-height:22px;}
+QPushButton:hover{background:#F1F3F6;color:@INK;border-color:#CBD2D9;}
+QPushButton:pressed{background:#E5E7EB;}
 QPushButton:focus{border:1px solid @BLUE;}
-QPushButton#primary{background:@BLUE;color:@WHITE;border:1px solid @BLUE;font-weight:600;font-size:14px;}
+QPushButton#primary{background:@BLUE;color:@WHITE;border:1px solid @BLUE;font-weight:600;font-size:13.5px;}
 QPushButton#primary:hover{background:@HOVER;border-color:@HOVER;}
-QPushButton#primary:pressed{background:@DOWN;}
-QPushButton#stop{color:@RED;border-color:@RED;}
+QPushButton#primary:pressed{background:@DOWN;border-color:@DOWN;}
+QPushButton#stop{color:@RED;border-color:#F5C6CB;background:@WHITE;}
+QPushButton#stop:hover{background:#FDECEC;}
 QPushButton:disabled,QPushButton#primary:disabled,QPushButton#stop:disabled{background:@OFF;color:@GRAY;border-color:@OFF;}
-QPushButton#tool,QPushButton#navbtn,QPushButton#text{background:transparent;color:@INK;border:1px solid transparent;padding:5px 8px;}
-QPushButton#navbtn{border-color:@BORDER;padding:5px 12px;}
-QPushButton#text{color:@MUTED;padding:3px 8px;}
-QPushButton#tool:hover,QPushButton#navbtn:hover,QPushButton#text:hover,QPushButton#text:checked{color:@BLUE;background:@SEL;}
+QPushButton#tool,QPushButton#navbtn,QPushButton#text{background:transparent;color:#4B5563;border:1px solid transparent;padding:5px 10px;border-radius:8px;}
+QPushButton#navbtn{border-color:@BORDER;padding:5px 12px;color:@INK;}
+QPushButton#text{color:@MUTED;padding:4px 10px;border-radius:6px;}
+QPushButton#tool:hover,QPushButton#navbtn:hover,QPushButton#text:hover{color:@INK;background:#F1F3F6;border-color:transparent;}
+QPushButton#text:checked{color:@INK;background:#EEF0F4;font-weight:600;}
 QPushButton#tool:disabled,QPushButton#text:disabled{color:@GRAY;background:transparent;}
 QTableWidget{background:@WHITE;border:0;outline:none;selection-background-color:@SEL;selection-color:@DOWN;gridline-color:@GRID;}
-QTableWidget::item{border-bottom:1px solid @GRID;}
-QHeaderView::section{background:@SIDE;color:@MUTED;font-size:12px;border:0;padding:7px 1px;}
-QTabBar::tab{background:@WHITE;padding:8px 12px;color:@MUTED;border-bottom:2px solid @GRID;}
-QTabBar::tab:selected{color:@BLUE;border-color:@BLUE;}
-QPlainTextEdit{background:@WHITE;color:@INK;border:1px solid @GRID;border-radius:4px;padding:7px;font:13px "Consolas","Microsoft YaHei UI";}
-QProgressBar{background:@BORDER;border:0;border-radius:2px;}
+QTableWidget::item{border-bottom:1px solid @GRID;padding:4px 6px;}
+QHeaderView::section{background:@SIDE;color:@MUTED;font-size:12px;border:0;border-bottom:1px solid @GRID;padding:8px 4px;}
+QTabBar::tab{background:transparent;padding:8px 14px;color:@MUTED;border:0;border-radius:6px;margin-right:4px;}
+QTabBar::tab:selected{background:#EEF0F4;color:@INK;font-weight:600;}
+QPlainTextEdit{background:@WHITE;color:@INK;border:1px solid @BORDER;border-radius:8px;padding:8px;font:12.5px "Consolas","Microsoft YaHei UI";}
+QProgressBar{background:@GRID;border:0;border-radius:2px;}
 QProgressBar::chunk{background:@BLUE;border-radius:2px;}
-QSlider::groove:horizontal{height:3px;background:@BORDER;border-radius:1px;}
-QSlider::sub-page:horizontal{background:@BLUE;border-radius:1px;}
+QSlider::groove:horizontal{height:3px;background:@BORDER;border-radius:2px;}
+QSlider::sub-page:horizontal{background:@BLUE;border-radius:2px;}
 QSlider::handle:horizontal{background:@BLUE;width:11px;margin:-4px 0;border-radius:5px;}
 QSlider::handle:horizontal:disabled,QSlider::sub-page:horizontal:disabled{background:@BORDER;}
-QScrollBar:vertical{width:9px;background:@SIDE;}
-QScrollBar::handle:vertical{background:@BORDER;min-height:22px;border-radius:4px;}
+QScrollBar:vertical{width:8px;background:@SIDE;}
+QScrollBar::handle:vertical{background:#CBD2D9;min-height:24px;border-radius:4px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;}
-QToolTip{background:@WHITE;color:@INK;padding:5px;border:1px solid @BORDER;}
+QToolTip{background:@WHITE;color:@INK;padding:6px 8px;border:1px solid @BORDER;}
 """
 for _name, _val in list(globals().items()):
     if isinstance(_val, str) and _val.startswith("#"):

@@ -81,13 +81,22 @@ function plot(){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 function rows(records,s){
  const filter=$('filter').value, matches=records.filter(r=>!filter||r[2]===filter)
- const signature=[live.runID,replay,records[0]?.[1],records.length,filter,replay?s.PartNo:0].join('/')
+ const signature=[live.runID,replay,records[0]?.[1],records[0]?.[2],records.length,filter,replay?s.PartNo:0,live.missedCount||0,!!live.incomplete,!!live.unknownGap].join('/')
  if(lastRows===signature)return
  lastRows=signature
- $('count').textContent=matches.length+' / '+records.length+' 件'+(!replay&&records.length===80?' · 最近':'')
+ const isPart=r=>r[2]!=='RESTART'
+ const totalParts=records.filter(isPart).length, matchedParts=matches.filter(isPart).length
+ const gapNote=!replay&&live.incomplete
+  ?(live.missedCount>0
+   ?(live.unknownGap?' · 至少漏记 '+live.missedCount+' 件（重启前数量无法确认）':' · 漏记 '+live.missedCount+' 件（记录不完整）')
+   :' · 重启后记录不完整（漏记数量无法确认）')
+  :''
+ $('count').textContent=matchedParts+' / '+totalParts+' 件'+(!replay&&records.length===80?' · 最近':'')+gapNote
+ $('count').classList.toggle('ng',!replay&&!!live.incomplete)
  $('history').innerHTML=matches.map(([,n,r,tx,er,err,secs,reason])=>{
-  const name=replay?'<button data-part="'+esc(n)+'" title="定位到该工件">'+esc(no(n))+'</button>':esc(no(n))
-  return '<tr class="'+(replay&&+n===s.PartNo?'chosen':'')+'"><td>'+name+'</td><td>'+esc(tx||'—')+'</td><td>'+esc(er||'—')+'</td><td>'+esc(err===''?'—':err)+'</td><td>'+esc(secs||'—')+'</td><td class="'+esc(String(r).toLowerCase())+'">'+esc(r)+'</td><td>'+esc(r==='ABORT'?'中断于 '+(steps[reason]||reason):(reasons[reason]||reason))+'</td></tr>'
+  const name=n===''||r==='RESTART'?'—':replay?'<button data-part="'+esc(n)+'" title="定位到该工件">'+esc(no(n))+'</button>':esc(no(n))
+  const note=r==='ABORT'?'中断于 '+(steps[reason]||reason):(r==='MISSING'||r==='RESTART')?reason:(reasons[reason]||reason)
+  return '<tr class="'+(replay&&+n===s.PartNo?'chosen':'')+'"><td>'+name+'</td><td>'+esc(tx||'—')+'</td><td>'+esc(er||'—')+'</td><td>'+esc(err===''?'—':err)+'</td><td>'+esc(secs||'—')+'</td><td class="'+esc(String(r).toLowerCase())+'">'+esc(r)+'</td><td>'+esc(note)+'</td></tr>'
  }).join('')||'<tr><td colspan="7" class="empty">'+(filter?'没有符合条件的记录':'等待首件完成')+'</td></tr>'
 }
 function render(){
@@ -118,7 +127,7 @@ function render(){
  }
  rows(replay?archive.rows:live.records||[],s)
  const history=replay?archive.events.filter(e=>e.tick<=s.Tick):live.events||[]
- $('events').innerHTML=history.slice(0,60).map(e=>'<div class="'+(/E1\d+/.test(e.msg)?'ng':'')+'"><time>'+esc(e.at)+'</time>'+esc(desc(e))+'</div>').join('')||'<small>等待工步切换</small>'
+ $('events').innerHTML=history.slice(0,60).map(e=>'<div class="'+(/E1\d+|漏记|记录不完整|无法确认/.test(e.msg)?'ng':'')+'"><time>'+esc(e.at)+'</time>'+esc(desc(e))+'</div>').join('')||'<small>等待工步切换</small>'
  points=(replay?archive.samples.slice(0,frame+1):timeline).filter(p=>p.Tick>=s.Tick-310)
  controls(s);machine(s);plot()
 }
@@ -175,14 +184,16 @@ $('filter').onchange=render
 $('chart').onpointermove=e=>{hover=e.offsetX;plot()}
 $('chart').onpointerleave=()=>{hover=null;plot()}
 new ResizeObserver(plot).observe($('chart'))
+function updateLive(state){
+ if(state.runID!==live.runID||state.epoch!==live.epoch)timeline=[]
+ live=state
+ if(state.online&&state.data.Tick!==timeline.at(-1)?.Tick){
+  timeline.push(state.data);timeline=timeline.filter(p=>p.Tick>=state.data.Tick-310)
+ }
+}
 async function refresh(){
  try{
-  const state=await (await fetch('/state',{signal:AbortSignal.timeout(2500)})).json()
-  if(state.runID!==live.runID)timeline=[]
-  live=state
-  if(state.online&&state.data.Tick!==timeline.at(-1)?.Tick){
-   timeline.push(state.data);timeline=timeline.filter(p=>p.Tick>=state.data.Tick-310)
-  }
+  updateLive(await (await fetch('/state',{signal:AbortSignal.timeout(2500)})).json())
   if(live.offline&&!replay)await $('replay').onclick()
  }catch{live.online=false;live.phase='连接中断，请检查工站服务。'}
  if(!stopped){
@@ -198,7 +209,7 @@ async function send(n){
   const res=await fetch(n==='shutdown'?'/shutdown':'/cmd/'+n,{method:'POST',headers:{'X-Station':'08'}})
   if(!res.ok)return notify(await res.text())
   if(n==='shutdown'){stopped=true;playing=replay=false;live={phase:'工站已停止，可以关闭此页。'};timeline=[]}
-  else live=await (await fetch('/state')).json()
+  else updateLive(await (await fetch('/state')).json())
  }catch{notify('连接失败，请检查工站')}finally{sending=false;render()}
 }
 for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>send(+b.dataset.n)

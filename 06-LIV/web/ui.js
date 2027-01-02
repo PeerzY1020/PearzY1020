@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const colors=['#153568','#1165df','#008ab9','#4e5db2','#407895'];
+const colors=['#203f61','#3a6a9b','#177ca0','#5597b9','#6b7280'];
 const fix=(x,k=2)=>Number.isFinite(x)?x.toFixed(k):'—';
 const fmt=x=>String(Number(x.toFixed(3)));
 const states={ready:'待机',running:'扫描中',paused:'已暂停',done:'已完成',stopped:'已停止',error:'扫描错误'};
@@ -185,12 +185,12 @@ function graphs(){
     const l=40,r=w-15,u=29,b=H-42;
     const xs=scale(...ranges[h],w<400?5:8),ys=scale(...ranges[v],6);
     const x=a=>l+(r-l)*(a-xs.min)/(xs.max-xs.min),y=a=>b-(b-u)*(a-ys.min)/(ys.max-ys.min);
-    const line=(x1,y1,x2,y2,stroke='#dfe7ee',extra='')=>`<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${stroke}" ${extra}/>`;
+    const line=(x1,y1,x2,y2,stroke='#eaecef',extra='')=>`<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${stroke}" ${extra}/>`;
     const txt=(X,Y,s,anchor='middle',attr='')=>`<text x="${X}" y="${Y}" text-anchor="${anchor}" ${attr}>${s}</text>`;
     let out=txt(0,14,axis[v],'start')+txt((l+r)/2,H-3,axis[h]);
-    for(const a of xs.marks)out+=line(x(a),u,x(a),b,'#e7edf2')+txt(x(a),b+18,fmt(a));
-    for(const a of ys.marks)out+=line(l,y(a),r,y(a),'#e3ebf0')+txt(l-8,y(a)+4,fmt(a),'end');
-    out+=line(l,b,r,b,'#aabcca')+line(l,u,l,b,'#aabcca');
+    for(const a of xs.marks)out+=line(x(a),u,x(a),b,'#eceef2')+txt(x(a),b+18,fmt(a));
+    for(const a of ys.marks)out+=line(l,y(a),r,y(a),'#eceef2')+txt(l-8,y(a)+4,fmt(a),'end');
+    out+=line(l,b,r,b,'#c5cbd3')+line(l,u,l,b,'#c5cbd3');
     const g=current(),f=g.fit;
     if(v==='p'&&f?.post&&$('showfit').checked){
       const a=x(f.post.lo),z=x(f.post.hi);

@@ -80,19 +80,19 @@ function chart(){
  const grid=[];
  for(let i=0;i<=Math.round((max-min)/delta);i++){
    const v=min+i*delta,yy=y(v);
-   grid.push('<text x="42" y="'+(yy+5)+'" text-anchor="end" fill="#62788a">'+Number(v.toFixed(4))+'</text><path stroke="#e1eaf0" d="M52 '+yy+'H544"/>');
+   grid.push('<text x="42" y="'+(yy+5)+'" text-anchor="end" fill="#6b7280">'+Number(v.toFixed(4))+'</text><path stroke="#eaecef" d="M52 '+yy+'H544"/>');
  }
  const bars=data.lanes.map((l,i)=>{
    const mid=54+slots*(i+.5);
    const w=Math.min(34,slots*.27);
-   return '<g data-lane="'+l+'">'+(l===focusLane?'<rect x="'+(mid-slots/2+1)+'" width="'+(slots-2)+'" y="24" height="264" fill="#105DCE" opacity=".065"/>':'')+['tx','rx'].map((key,j)=>{
+   return '<g data-lane="'+l+'">'+(l===focusLane?'<rect x="'+(mid-slots/2+1)+'" width="'+(slots-2)+'" y="24" height="264" fill="#3A6A9B" opacity=".07"/>':'')+['tx','rx'].map((key,j)=>{
      const r=row(key,l),v=convert(r.value),x=mid+(j?1:-1)*(w/2+2);
-     const col=type(r.status)==='bad'?'#d85145':type(r.status)==='warn'?'#c77a14':j?'#62a7eb':'#154eab';
+     const col=type(r.status)==='bad'?'#b91c1c':type(r.status)==='warn'?'#b45309':j?'#5597b9':'#3a6a9b';
      if(!Number.isFinite(v))return '<text x="'+x+'" y="273" fill="'+col+'" text-anchor="middle">'+(v==null?'—':'−∞')+'</text>';
      const yy=y(v);
      const h=285-yy;
      return '<g><title>'+ch(l)+' '+key.toUpperCase()+' · '+fmt(r,r.value,true)+'</title><rect x="'+(x-w/2)+'" y="'+Math.min(283,yy)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="2" fill="'+col+'"/>'+(j?'<rect x="'+(x-w/2)+'" y="'+Math.min(283,yy)+'" width="'+w+'" height="'+Math.max(2,h)+'" rx="2" fill="url(#rxHatch)"/>':'')+'</g>';
-   }).join('')+'<text x="'+mid+'" y="310" text-anchor="middle" fill="#577084">'+ch(l).slice(3)+'</text></g>';
+   }).join('')+'<text x="'+mid+'" y="310" text-anchor="middle" fill="#6b7280">'+ch(l).slice(3)+'</text></g>';
  }).join('');
  const line=Number.isFinite(ref)?'<path d="M52 '+y(ref)+'H544" stroke="#cd4c3a" stroke-dasharray="5 5" stroke-width="1.8"/>':'';
  const refText=ref==null?'未提供有效阈值':fmt(values.find(r=>r.key==='rx'),values.find(r=>r.key==='rx').thresholds[1],true);

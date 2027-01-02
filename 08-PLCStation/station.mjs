@@ -6,34 +6,34 @@ import {gateway,commands,names,parse,tags} from './engine/gateway.mjs'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
 import {ScanWatchdog} from './engine/watchdog.mjs'
-process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+import {RecordTracker,detectCounterRestart} from './engine/recorder.mjs'
 const host='127.0.0.1', port=18088, url='http://'+host+':'+port
 const runID=new Date().toISOString().replace(/[:.]/g,'-')
-fs.mkdirSync('runtime',{recursive:true})
 const offline=process.argv.includes('--replay')
 const root=process.env.STATION_RECORDS||'runtime'
-fs.mkdirSync(root,{recursive:true})
 const hist=root+'/'+runID+'.csv'
-let phase='正在启动 CODESYS',data=null,stamp=0,records=[],events=[],pending=null,busy=false,stopped=false,session=null,sim=false
+let tcp,server,records=[],events=[],pending=null,busy=false,stopped=false,session=null,sim=false
 const watchdog=new ScanWatchdog(3000)
-function current(){return data&&watchdog.online()&&!stopped?data:null}
+const tracker=new RecordTracker()
+const station={phase:'正在启动 CODESYS',data:null,stamp:0,epoch:0,watchdog,tracker,event,save}
+function current(){return watchdog.online()&&!stopped?station.data:null}
 function event(msg){events.unshift({at:new Date().toLocaleTimeString('zh-CN',{hour12:false}),msg});events.length=Math.min(60,events.length)}
 function command(n){
  if(!current()||busy||pending)throw Object.assign(Error('控制器忙，请稍后再试'),{busy:true})
  if(!commands.includes(n))throw Error('指令无效')
  return new Promise((ok,bad)=>pending={n,ok,bad})
 }
-const tcp=gateway(current,command)
 function openUI(){spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true,stdio:'ignore'}).unref()}
-const server=http.createServer(async(req,res)=>{
+async function handleRequest(req,res){
  function send(text,type='text/plain',status=200){
   res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"});res.end(text)
  }
  if(req.headers.host!==host+':'+port)return send('Invalid host','text/plain',403)
  try{
   if(req.method==='GET'){
+   const {phase,data,stamp}=station
    if(req.url==='/icon.svg')return send('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#285fe4"/><path d="M4 19 17 5h12L16 19h16L19 32H7l13-13Z" fill="#fff"/></svg>','image/svg+xml')
-   if(req.url==='/state')return send(JSON.stringify({phase,offline,instance:process.env.STATION_INSTANCE,online:!!current(),data,records,events,stamp,runID}),'application/json')
+   if(req.url==='/state')return send(JSON.stringify({phase,offline,instance:process.env.STATION_INSTANCE,online:!!current(),data,records,events,stamp,runID,epoch:station.epoch,incomplete:tracker.incomplete,missedCount:tracker.missedCount,unknownGap:tracker.unknownGap}),'application/json')
    if(req.url==='/trace.csv')return send(fs.readFileSync('evidence/trace.csv'),'text/csv')
    if(req.url==='/archive.csv')return send(fs.readFileSync('evidence/records.csv'),'text/csv')
    if(req.url==='/records.csv'){
@@ -49,36 +49,45 @@ const server=http.createServer(async(req,res)=>{
   }
   send('Not found','text/plain',404)
  }catch(e){send(e.message,'text/plain',409)}
-})
+}
 async function stop(){
  if(stopped)return
- stopped=true;phase='已停止';pending?.bad(Error('服务已停止'));tcp.close();server.close()
+ stopped=true;station.phase='已停止';pending?.bad(Error('服务已停止'));tcp.close();server.close()
  try{if(sim)console.log(await session.call('codesys_sim_stop'))}catch(e){console.error(e.message)}
  session?.end()
 }
-for(const s of ['SIGINT','SIGTERM','SIGHUP'])process.on(s,stop)
 async function listen(s,p){return new Promise((ok,bad)=>{s.once('error',bad);s.listen(p,host,ok)})}
-function record(s){
- let d=data
+export function record(state,s,now=Date.now()){
+ state.epoch??=0
+ const {data:prev,watchdog,tracker,event,save}=state
  const resetState=(s.State===0||s.State===10)&&!s.Occupied&&!s.PartNo&&!s.CmdSeq&&!s.Alarm&&!s.RequestID&&!s.LastNo
- const check=watchdog.observe(s.Tick,Date.now(),resetState)
+ const check=watchdog.observe(s.Tick,now,resetState)
  if(!check.advanced){
+  // Keep equal-Tick evidence without accepting a stalled scan or an older frame.
+  if(s.Tick===prev?.Tick&&detectCounterRestart(prev,s))state.pendingRestart=true
   if(check.tripped){
-   phase='控制器数据过期 · 通信看门狗触发'
+   state.phase='控制器数据过期 · 通信看门狗触发'
    event(check.rollback?'扫描号倒退，等待重新同步':'通信看门狗触发 · PLC 扫描号未变化超过 3 s')
   }
-  return
+  return check
  }
- if(check.restarted){d=null;event('检测到控制器重新初始化，已同步空站状态')}
+ const restarted=!!(state.pendingRestart||check.restarted||detectCounterRestart(prev,s))
+ state.pendingRestart=false
+ if(restarted){
+  state.epoch++
+  event(resetState?'检测到控制器重新初始化，已同步空站状态':'检测到控制器计数器回退，已同步重启后的新运行周期')
+ }
  if(check.recovered){
-  phase='CODESYS 仿真已连接'
+  state.phase='CODESYS 仿真已连接'
   event('通信恢复 · PLC 扫描号继续变化')
  }
- if(d?.State!==s.State)event('S'+s.State+' · '+(s.Alarm?'E'+s.Alarm:'工步切换'))
- if(d&&s.CmdSeq!==d.CmdSeq)event('指令 '+s.LastCmd+(s.CmdStatus===1?' 已执行':' 已拦截'))
- if(d&&s.Aborted>d.Aborted)save(s.PartNo,'ABORT','','','','',d.FaultStep)
- if(s.LastNo&&s.LastNo!==d?.LastNo)save(s.LastNo,s.LastReason?'NG':'OK',(s.LastTx/100).toFixed(2),(s.LastER/100).toFixed(2),s.LastErrors,(s.LastTicks*.05).toFixed(2),s.LastReason)
- data=s;stamp=Date.now()
+ if(restarted||prev?.State!==s.State)event('S'+s.State+' · '+(s.Alarm?'E'+s.Alarm:'工步切换'))
+ if(!restarted&&prev&&s.CmdSeq!==prev.CmdSeq)event('指令 '+s.LastCmd+(s.CmdStatus===1?' 已执行':' 已拦截'))
+ const tracked=tracker.observe(prev,s,{restarted})
+ for(const msg of tracked.events)event(msg)
+ for(const r of tracked.rows)save(...r)
+ state.data=s;state.stamp=now
+ return {...check,restarted}
 }
 function save(no,result,tx,er,errors,secs,reason){
  const row=[new Date().toISOString(),no,result,tx,er,errors,secs,reason]
@@ -90,7 +99,7 @@ async function main(){
   if(e.code==='EADDRINUSE'&&!process.argv.includes('--headless')&&await fetch(url+'/state').then(r=>r.json()).then(j=>!!j.runID).catch(()=>false)){openUI();return}
   throw e
  }
- if(offline){phase='离线回放';console.log('REPLAY',url);if(!process.argv.includes('--headless'))openUI();return}
+ if(offline){station.phase='离线回放';console.log('REPLAY',url);if(!process.argv.includes('--headless'))openUI();return}
  await listen(tcp,15028)
  console.log(url,'Modbus TCP 127.0.0.1:15028, unit 1')
  fs.writeFileSync(hist,'\uFEFFutc,part,result,tx_dBm,er_dB,error_bits,active_seconds,reason_or_abort_step\r\n')
@@ -101,12 +110,12 @@ async function main(){
  const {call}=session
  console.log(await call('open_project',{path:'Live.project'}))
  if(stopped){session.end();return}
- phase='正在编译并载入仿真'
+ station.phase='正在编译并载入仿真'
  const message=await call('codesys_sim_start',{run:true})
  console.log(message);sim=true
  if(stopped){session.end();return}
  if(!message.includes('application run'))throw Error(message)
- phase='CODESYS 仿真已连接'
+ station.phase='CODESYS 仿真已连接'
  while(!stopped){
   let job=pending; pending=null
   try{
@@ -115,15 +124,16 @@ async function main(){
     busy=true
     await call('codesys_sim_write',{values:{'PLC_PRG.Cmd':job.n}})
    }
-   const seq=data?.CmdSeq
+   const seq=station.data?.CmdSeq
    for(let i=0;i<(job?25:1);i++){
     const s=parse(await call('codesys_sim_read',{names}))
-    if(!data)console.log('READY',s)
-    record(s)
+    if(!station.data)console.log('READY',s)
+    record(station,s)
     if(!job||(seq!==s.CmdSeq&&s.LastCmd===job.n))break
     await delay(20)
    }
    if(job){
+    const {data}=station
     if(!current()||seq===data.CmdSeq||data.LastCmd!==job.n){
      job.bad(Error('未收到 PLC 命令回执'))
     }else{
@@ -134,6 +144,14 @@ async function main(){
   await delay(35)
  }
 }
-main().catch(async e=>{console.error(e);phase='启动或通信失败 · '+e.message;stamp=0;process.exitCode=1;if(!stopped)await delay(4500);await stop()})
+if(import.meta.main){
+ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+ fs.mkdirSync('runtime',{recursive:true})
+ fs.mkdirSync(root,{recursive:true})
+ tcp=gateway(current,command)
+ server=http.createServer(handleRequest)
+ for(const s of ['SIGINT','SIGTERM','SIGHUP'])process.on(s,stop)
+ main().catch(async e=>{console.error(e);station.phase='启动或通信失败 · '+e.message;station.stamp=0;process.exitCode=1;if(!stopped)await delay(4500);await stop()})
+}
 
 

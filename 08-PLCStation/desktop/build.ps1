@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 param([string]$Sdk="$HOME\.nuget\packages\microsoft.web.webview2\1.0.3179.45")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
@@ -9,7 +9,7 @@ $app=Join-Path $work 'app'
 $null=New-Item -ItemType Directory -Path $app,"$app\evidence","$app\plc","$app\engine"
 Copy-Item -LiteralPath $node,'web','vendor','station.mjs','desktop/node-LICENSE.txt' -Destination $app -Recurse
 Copy-Item -LiteralPath 'evidence/trace.csv','evidence/records.csv' -Destination "$app\evidence"
-Copy-Item -LiteralPath 'engine/mcp.mjs','engine/gateway.mjs','engine/watchdog.mjs' -Destination "$app\engine"
+Copy-Item -LiteralPath 'engine/mcp.mjs','engine/gateway.mjs','engine/watchdog.mjs','engine/recorder.mjs' -Destination "$app\engine"
 Copy-Item -LiteralPath 'plc/Station08.project' -Destination "$app\plc"
 Copy-Item -LiteralPath "$Sdk\lib\net462\Microsoft.Web.WebView2.WinForms.dll","$Sdk\lib\net462\Microsoft.Web.WebView2.Core.dll","$Sdk\runtimes\win-x64\native\WebView2Loader.dll","$Sdk\LICENSE.txt","$Sdk\NOTICE.txt" -Destination $app
 [System.IO.Compression.ZipFile]::CreateFromDirectory($app,"$work\app.zip")
